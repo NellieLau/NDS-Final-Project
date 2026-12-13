@@ -1,0 +1,20 @@
+(a) exact checks on 3000 random instances (n = 2..299, arbitrary PSD Sigma_0, half with information-limiting noise)
+    T1 identity: max relative error 4.3e-16
+    T2 closed form: max relative error 2.2e-15
+    T3 optimal readout: max R = d'^2 b^2 sigma^2 / 4 = 0.986851 (must be <= 1); random readouts max 0.7638
+(b) assumptions, same instances with n >= 150 (1527 instances), fraction with R > 1 / median R:
+    uniform multiplicative gain   0.000 / 0.614
+    heterogeneous coupling CV 1.5 0.547 / 1.240
+    additive shared noise         0.616 / 1.651
+    no shared noise               0.617 / 1.653
+(c) calibration with known truth: Poisson x gamma private noise (1/k = 0.02), mean count 20.1/2 s, sigma^2 = 0.035, T = 75/stimulus, n = 100, 300 replicates per arm
+    uniform: true d'^2 = 79.4, true R = 0.695
+      bias-corrected d'^2: mean/true = 0.976, SD/true = 0.200
+      cross-validated d'^2: mean/true = 0.628, SD/true = 0.119
+      split-half sigma^2: mean/true = 1.020, SD/true = 0.118
+      single-estimate R_unb > 1 in 0.023 of replicates; R_cv > 1 in 0.000
+    heterogeneous CV 1.5: true d'^2 = 149.6, true R = 1.309
+      bias-corrected d'^2: mean/true = 1.006, SD/true = 0.229
+      cross-validated d'^2: mean/true = 0.629, SD/true = 0.120
+      split-half sigma^2: mean/true = 1.031, SD/true = 0.129
+      single-estimate R_unb > 1 in 0.883 of replicates; R_cv > 1 in 0.203

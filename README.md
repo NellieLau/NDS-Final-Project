@@ -3,8 +3,9 @@
 **Neural Data Science (NYU, Fall 2026), final project.** A multi-area Neuropixels test of Rumyantsev et al. (2020, *Nature* 580:100–105), "Fundamental bounds on the fidelity of sensory cortical coding".
 
 - **Author:** Xinyu. **Started:** 2026-12-03.
-- **Status (2026-12-13):** analysis complete on 8 mice; paper and talk not yet written.
-- **Full write-up of results:** [`reports/proposal_v2.md`](reports/proposal_v2.md).
+- **Status (2026-12-13):** research scope **frozen**; validation complete on 8 mice; paper and talk not yet written.
+- **Start here:** [`reports/final_research_report.md`](reports/final_research_report.md), the final research report. It contains the frozen question and hypotheses H1–H3, the QDAFI framework, hypothesis-by-hypothesis evidence, statistics, limitations, and an explicit list of what is and is not established.
+- **Earlier full write-up:** [`reports/proposal_v2.md`](reports/proposal_v2.md). It covers the 8-mouse findings F1–F6 below, plus the κ law and calcium comparison, which are now supplementary.
 - **All derivations:** [`docs/derivations.md`](docs/derivations.md).
 
 ---
@@ -41,6 +42,25 @@ They did not identify what the large mode is. Stringer et al. (2021), using the 
 > Is the shared variability in mouse visual cortex a *ceiling* on linear information about grating direction, or only a *tax*? What is its largest component, and what decides between ceiling and tax?
 
 **Why a gain matters.** A shared multiplicative gain η that scales every neuron's response is the textbook candidate for the large mode (Goris et al. 2014; Lin et al. 2015). The identity ½(μ_Aμ_Aᵀ + μ_Bμ_Bᵀ) = mmᵀ + ¼ΔΔᵀ shows that such a gain creates an exact information-limiting ("differential") correlation along the signal direction Δ. So whether the gain mode is harmless or bound-setting is a precise, testable question.
+
+**Frozen question and hypotheses (2026-12-13).** These supersede the broader framing above; nothing below is retracted.
+
+> Does heterogeneity in neuronal gain coupling weaken the information-limiting effects of shared neural variability?
+
+- **H1.** The dominant noise mode is associated with brain-wide shared gain.
+- **H2.** Uniform multiplicative gain imposes a theoretical ceiling on linear discriminability.
+- **H3.** Heterogeneous gain coupling can weaken this ceiling effect.
+
+**Verdicts** (details in the final report):
+
+- **H1:** supported, on independent trial halves, in 8/8 mice and in the 6 validation mice.
+- **H2:** verified as a theorem; its assumptions are identified.
+- **H3:**
+  - supported as a mechanism (controlled surrogates, 8/8 mice);
+  - in real data, the uniform ceiling is rejected (8 mice, p = 0.027; validation mice alone p = 0.078);
+  - attribution to the *measured* heterogeneity is inconclusive.
+
+The κ law, spike thinning and the calcium comparison are optional supplementary material only.
 
 ## 2. Key findings
 
@@ -156,12 +176,13 @@ NDS-final-project/
 ├── docs/
 │   └── derivations.md          full mathematical derivations (T1–T6, estimators, tests)
 ├── reports/
-│   ├── proposal_v2.md          CURRENT write-up: 8 mice, all findings, caveats
+│   ├── final_research_report.md  FINAL report (frozen H1–H3): evidence table, statistics, established vs not
+│   ├── proposal_v2.md          8-mouse write-up (findings F1–F6, κ law, calcium comparison)
 │   └── proposal_v1.md          2-mouse pilot (historical)
 ├── references/                 course guidance; professor's recommended-paper notes (docx)
 ├── src/                        all analysis code (see table below)
 ├── results/                    every number in the reports (CSV/TXT, ~170 MB)
-├── figures/                    paper figures (PNG); archive_v0_2mice/ = pilot figures
+├── figures/                    paper figures (PNG); final/ = final-report figures F1–F4; archive_v0_2mice/ = pilot figures
 ├── data/                       raw/ interim/ processed/ (git-ignored; filled by the download script)
 └── notebooks/                  (empty)
 ```
@@ -183,6 +204,10 @@ NDS-final-project/
 | `kappa_test.py` | zero-parameter κ-law test across all datasets |
 | `rumyantsev_reanalysis.py` | the same tests on Rumyantsev's calcium data |
 | `make_figures.py` | all paper figures (fig1–fig5, figS1–figS2) |
+| `h_validation.py` | final validation per mouse: H1 split-half test; H3 estimator comparison (bias-corrected vs cross-validated); label-permutation leakage check |
+| `h2_theory_validation.py` | H2: exact checks of T1–T3 on random instances, assumption violations, estimator calibration with known truth (no data needed) |
+| `final_stats.py` | across-mouse statistics for H1–H3 (all 8 and the 6 validation mice), saturation vs ceiling, pre-specified v1 tests |
+| `make_final_figures.py` | final-report figures `figures/final/F1–F4` |
 | `kappa_closed_form_check.py` | κ law vs exact linear algebra (no data needed) |
 | `gain_theory_check.py`, `phi_theory.py` | numerical checks of T1–T4; analytic φ curves (clipped β ≥ 0; superseded by the κ law) |
 
@@ -243,6 +268,15 @@ for f in data/raw/allen_fc/session_*.nwb; do zsh src/run_session.sh "$f"; done
 .venv/bin/python src/make_figures.py         # -> figures/*.png   (fig 2 reads session 766640955)
 ```
 
+**Step 5: final validation** (frozen hypotheses; `reports/final_research_report.md`):
+
+```bash
+for f in data/raw/allen_fc/session_*.nwb; do .venv/bin/python src/h_validation.py "$f"; done   # -> results/validation/
+.venv/bin/python src/h2_theory_validation.py   # -> results/validation/h2_*   (no data needed, ~3 min)
+.venv/bin/python src/final_stats.py            # -> results/final/*.csv, final_stats.txt
+.venv/bin/python src/make_final_figures.py     # -> figures/final/F1–F4
+```
+
 **Theory checks (no data needed):**
 
 ```bash
@@ -274,6 +308,10 @@ for f in data/raw/allen_fc/session_*.nwb; do zsh src/run_session.sh "$f"; done
 | `results/phi_theory*.csv` | analytic φ curves (older model, clipped β) |
 | `results/715093703_static_pilot*.csv` | lab-9 static-grating pilot |
 | `results/archive_v0/` | 2-mouse pilot outputs (historical; used by `proposal_v1.md`) |
+| `results/validation/<id>_h1_splithalf.csv` | H1 split-half: \|cos(e₁ᴬ, c_gainᴮ)\|, null, mean direction, reliabilities, held-out variance, ρ(loading, rate); per split × subset × window × group |
+| `results/validation/<id>_h3_estimators.csv`, `<id>_leakage.csv` | bias-corrected and cross-validated d′² with σ_g² (real and uniform surrogate); label-permutation d′² |
+| `results/validation/h2_*` | exact-theory instances and estimator calibration with known truth |
+| `results/final/` | across-mouse tables used by the final report (`final_stats.txt` is the complete printout) |
 
 Conventions:
 
@@ -283,13 +321,16 @@ Conventions:
 
 ## 8. Next steps for the team
 
-1. **Write the paper.** QDAFI style, ≤ 5 pages including figures. The figures are ready (`figures/fig1`–`fig5`, supplementary `figS1`–`figS2`).
-2. **Prepare the 10-minute talk.** Suggested arc: the question (Rumyantsev's bound) → the gain mode (fig 2) → the ceiling is broken (fig 3) → calcium vs spikes (fig 4) → the κ law (fig 5).
-3. **Optional analyses, if time allows:**
-   - information-weighted CV_β in the κ law;
-   - a factor-model cross-check of σ_g² for the calcium data;
-   - the stationary-state discrepancy;
-   - verifying all references against the originals.
+The research scope is frozen (2026-12-13). No new hypotheses, frameworks or directions.
+
+1. **Write the paper** from `reports/final_research_report.md`. QDAFI style, ≤ 5 pages including figures. Suggested figures (report §13):
+   - theory: F2a + `fig1_theory`;
+   - H1: F1;
+   - ceiling test: `fig3_ceiling_test` + F3a;
+   - heterogeneity and saturation: F3b–c + F4b.
+2. **Prepare the 10-minute talk.** Arc: Q → H1 → H2 → H3 → what is and is not established (report §11).
+3. **Before submission:** verify all references against the originals.
+4. **Not planned** (scope freeze): extending the κ law, thinning or calcium analyses, which stay supplementary; the stationary-state discrepancy; new datasets.
 
 **Working conventions.**
 
@@ -341,6 +382,16 @@ All files were downloaded on 2026-12-13 and verified by size (and MD5 for Zenodo
 
   The Rumyantsev re-analysis moved into the main paper as the comparison regime (`reports/proposal_v2.md` §9).
 - **2026-12-13.** Repository published: download script, pinned dependencies, derivations document, this README. The lab-9 NWB path is now configurable (`LAB9_NWB`); no analysis changed.
+- **2026-12-13.** Scope frozen to H1–H3. Final validation round, all new code and outputs, nothing earlier modified:
+  - H1 split-half test;
+  - H2 exact checks and estimator calibration with known truth;
+  - bias-corrected vs cross-validated comparison;
+  - label-leakage permutation test;
+  - saturation vs ceiling analysis;
+  - across-mouse statistics for all 8 mice and the 6 validation mice separately;
+  - pre-specified v1 tests on the validation mice.
+
+  Written up in `reports/final_research_report.md`, with figures in `figures/final/`.
 
 ## 12. References
 

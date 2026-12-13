@@ -1,0 +1,10 @@
+778998620 H1 split-half (CTX)
+         cross  cross_null  cross_mean  rel_e1  rel_c  heldout_var_ratio  rho_loading_rate
+window                                                                                   
+0-1.11  0.712       0.508       0.629   0.969  0.985              0.799             0.711
+0-2     0.681       0.555       0.610   0.987  0.984              0.741             0.687
+                   d2_unb   d2_cv     s2  R_unb   R_cv
+data                                                  
+real               94.369  54.413  0.081  1.922  1.108
+uniform_surrogate  47.025  33.020  0.063  0.745  0.523
+leakage: true labels {'d2_real_perm': 88.58, 'd2_norm_perm': 137.07}  permuted {'d2_real_perm': -0.02, 'd2_norm_perm': 1.19}
