@@ -1,0 +1,14 @@
+window 0.0-1.11s; gain reference = 360 non-visual units (hippocampus, midbrain, other thalamus)
+group                     CTX            VISp
+n                         40      100     40 
+sep              mean  75.000  75.000  75.000
+lam1_frac        mean   0.526   0.486   0.459
+lam1_over_lam2   mean   4.201   4.513   2.851
+cos_e1_gain      mean   0.978   0.986   0.992
+cos_e1_gain_null mean   0.571   0.538   0.488
+cos_e1_mean      mean   0.838   0.841   0.907
+cos_e1_delta     mean   0.288   0.201   0.311
+snr1_frac        mean   0.003   0.000   0.004
+top_snr_mode     mean   5.967   5.650   6.400
+gain_var_frac    mean   0.399   0.389   0.374
+r_g_speed        mean   0.820   0.820   0.820

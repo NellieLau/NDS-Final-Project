@@ -1,0 +1,16 @@
+# Python >= 3.11 (developed and run with CPython 3.14.7 on macOS).
+# Exact versions of the environment that produced every result: requirements-lock.txt
+#   python -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+# Core scientific stack (used by src/)
+numpy>=2.0
+scipy>=1.13
+pandas>=2.2
+matplotlib>=3.9
+scikit-learn>=1.5     # Ledoit-Wolf shrinkage for the cross-validated decoder (validate_cv.py)
+h5py>=3.11            # reads Allen NWB files directly (no AllenSDK needed)
+
+# Optional: notebooks
+jupyterlab
+ipykernel
+ipywidgets

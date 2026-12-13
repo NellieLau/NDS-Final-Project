@@ -1,0 +1,46 @@
+# ---- Data: never commit raw/intermediate data (download with scripts/download_data.py)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+*.nwb
+*.mat
+*.h5
+*.hdf5
+*.npz
+*.pkl
+*.joblib
+*.part
+*.bad
+
+# ---- Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# ---- Secrets / credentials
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+*cookie*
+cookies.txt
+.netrc
+
+# ---- Personal assistant / editor state
+.claude/
+CLAUDE.local.md
+.vscode/
+.idea/
+
+# ---- OS / temporary files
+.DS_Store
+*.tmp
+*.temp
+*.swp
+*~
+*.log
