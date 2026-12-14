@@ -117,7 +117,7 @@ txt = '\n'.join(L); open('results/prof/fair_summary.txt', 'w').write(txt); print
 col = dict(div2='#9db7e6', div10='#1f5fbf', sub2='#9fd39f', sub10='#2e7d32', orig='#8a8a8a')
 lab = dict(div2='division, 2-fold', div10='division, 10-fold', sub2='subtraction, 2-fold', sub10='subtraction, 10-fold', orig='original')
 fig, ax = plt.subplots(1, 3, figsize=(16, 4.2))
-sc_lab = ['Gaussian', 'Poisson-like', 'fully mult.', 'cross-area ĝ', 'Gauss., true g', 'Poisson, true g']
+sc_lab = ['Gaussian', 'Poisson-\nlike', 'fully\nmult.', 'cross-\narea ĝ', 'Gaussian,\ntrue g', 'Poisson,\ntrue g']
 for j, c in enumerate(CELLS):
     ax[0].bar(np.arange(6) + (j - 1.5) * 0.2, [abs(T[sc, c].end.median()) * 100 for sc in SCEN], 0.19, color=col[c], label=lab[c])
 ax[0].set_xticks(range(6), sc_lab, fontsize=8)
