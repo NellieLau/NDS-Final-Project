@@ -1,0 +1,2 @@
+2026-12-13 22:35:13 URL:https://allen-brain-observatory.s3.amazonaws.com/visual-coding-neuropixels/ecephys-cache/session_750749662/session_750749662.nwb [2818447324/2818447324] -> "results/exp_factors/nwb_tmp/session_750749662.nwb" [1]
+{'session': '750749662', 'has_eye_tracking': True, 'has_gaze': True, 'has_pupil': True, 'n_v1': 60, 'full_window_matches': True, 'pupil_nan_frac': 0.011666666666666667}

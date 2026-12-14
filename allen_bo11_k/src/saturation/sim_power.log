@@ -1,0 +1,15 @@
+N50_nhalfNone {'N': 50, 'nhalf': None, 'dAIC_gt2': 0.0, 'intercept_pos': 0.575, 'pooled5_power': 0.095, 'nhalf_hat_med': 1673.5202528449804}
+N50_nhalf1000 {'N': 50, 'nhalf': 1000, 'dAIC_gt2': 0.0, 'intercept_pos': 0.775, 'pooled5_power': 0.46, 'nhalf_hat_med': 552.843455314822}
+N50_nhalf500 {'N': 50, 'nhalf': 500, 'dAIC_gt2': 0.0, 'intercept_pos': 0.85, 'pooled5_power': 0.615, 'nhalf_hat_med': 500.82396582754325}
+N50_nhalf250 {'N': 50, 'nhalf': 250, 'dAIC_gt2': 0.0, 'intercept_pos': 1.0, 'pooled5_power': 1.0, 'nhalf_hat_med': 234.23924661010068}
+N50_nhalf100 {'N': 50, 'nhalf': 100, 'dAIC_gt2': 0.0, 'intercept_pos': 1.0, 'pooled5_power': 1.0, 'nhalf_hat_med': 106.44007671997585}
+N85_nhalfNone {'N': 85, 'nhalf': None, 'dAIC_gt2': 0.0, 'intercept_pos': 0.55, 'pooled5_power': 0.1, 'nhalf_hat_med': 7512.621238928592}
+N85_nhalf1000 {'N': 85, 'nhalf': 1000, 'dAIC_gt2': 0.0, 'intercept_pos': 0.875, 'pooled5_power': 0.675, 'nhalf_hat_med': 867.4679135926581}
+N85_nhalf500 {'N': 85, 'nhalf': 500, 'dAIC_gt2': 0.0, 'intercept_pos': 0.975, 'pooled5_power': 0.955, 'nhalf_hat_med': 489.8980340229263}
+N85_nhalf250 {'N': 85, 'nhalf': 250, 'dAIC_gt2': 0.0, 'intercept_pos': 1.0, 'pooled5_power': 1.0, 'nhalf_hat_med': 231.8925844431615}
+N85_nhalf100 {'N': 85, 'nhalf': 100, 'dAIC_gt2': 0.2, 'intercept_pos': 1.0, 'pooled5_power': 1.0, 'nhalf_hat_med': 104.86175444957468}
+N146_nhalfNone {'N': 146, 'nhalf': None, 'dAIC_gt2': 0.0, 'intercept_pos': 0.35, 'pooled5_power': 0.0, 'nhalf_hat_med': 1000000.0}
+N146_nhalf1000 {'N': 146, 'nhalf': 1000, 'dAIC_gt2': 0.0, 'intercept_pos': 0.975, 'pooled5_power': 0.93, 'nhalf_hat_med': 1025.6539943702962}
+N146_nhalf500 {'N': 146, 'nhalf': 500, 'dAIC_gt2': 0.0, 'intercept_pos': 1.0, 'pooled5_power': 1.0, 'nhalf_hat_med': 541.516346450519}
+N146_nhalf250 {'N': 146, 'nhalf': 250, 'dAIC_gt2': 0.425, 'intercept_pos': 1.0, 'pooled5_power': 1.0, 'nhalf_hat_med': 254.20053098994094}
+N146_nhalf100 {'N': 146, 'nhalf': 100, 'dAIC_gt2': 1.0, 'intercept_pos': 1.0, 'pooled5_power': 1.0, 'nhalf_hat_med': 100.29176980454429}

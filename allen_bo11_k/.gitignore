@@ -1,0 +1,10 @@
+data/
+*.zip
+*.pdf
+*.nwb
+*.npz
+__pycache__/
+.venv/
+docs/fig_refs/
+docs/site/*.html
+!*.log

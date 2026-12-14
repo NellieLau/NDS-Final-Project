@@ -1,0 +1,839 @@
+<title>Information-Limit Blueprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: lab-notebook column, sticky Q-D-A-F-I rail; each part = big letter + one line + one visual + paper strip */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --ink:#15222b; --muted:#56666f; --line:#d3dcdf; --soft:#e7efed;
+  --v1:#0d6b66; --pm:#6a4fc0; --am:#bf6410; --warn:#b4432f; --ok:#2e7a3a;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1418; --surface:#152027; --ink:#e2eaee; --muted:#9aaab3; --line:#2a3842; --soft:#1a2a31;
+  --v1:#4cc0b6; --pm:#a993f2; --am:#f0a04b; --warn:#f07f69; --ok:#72c67f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1418; --surface:#152027; --ink:#e2eaee; --muted:#9aaab3; --line:#2a3842; --soft:#1a2a31;
+  --v1:#4cc0b6; --pm:#a993f2; --am:#f0a04b; --warn:#f07f69; --ok:#72c67f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:28px 80px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:28px}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding-inline:16px}}
+nav.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:8px}
+nav.rail a{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 21px var(--mono);text-decoration:none}
+nav.rail a:hover,nav.rail a:focus-visible{border-color:var(--v1);color:var(--v1);outline:none}
+@media (max-width:760px){nav.rail{flex-direction:row;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;justify-content:center}nav.rail a{width:44px;height:44px;font-size:18px}}
+main{min-width:0;display:flex;flex-direction:column;gap:64px}
+h1,h2,h3{text-wrap:balance;margin:0}
+.eyebrow{font:500 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header.top{display:flex;flex-direction:column;gap:10px}
+header.top h1{font-size:clamp(25px,3.6vw,34px);line-height:1.3;font-weight:700}
+header.top .sub{color:var(--muted)}
+section{display:flex;flex-direction:column;gap:26px;scroll-margin-top:80px}
+.sechead{display:flex;align-items:flex-start;gap:18px}
+.big{font:600 60px/0.9 var(--mono);color:var(--v1)}
+.sechead h2{font-size:24px}
+.kt{font-weight:600;font-size:18px;border-left:3px solid var(--v1);padding:4px 0 4px 12px;margin-top:6px}
+h3{font-size:18px}
+.block{display:flex;flex-direction:column;gap:12px}
+ul.b{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+.mq{display:flex;flex-direction:column;gap:6px}
+.mq .q{font-size:21px;font-weight:600;line-height:1.45}
+.mq .en{color:var(--muted);font-size:15px}
+.tag{font:500 12.5px var(--mono);padding:1px 8px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);white-space:nowrap}
+.tag.ok{border-color:var(--ok);color:var(--ok)}
+.tag.todo{border-color:var(--muted);color:var(--muted)}
+/* gain concept */
+.concept{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center}
+@media (max-width:820px){.concept{grid-template-columns:minmax(0,1fr)}}
+svg.plot{width:100%;height:auto;display:block}
+.eq{font:500 16px var(--mono);background:var(--soft);border-radius:8px;padding:8px 12px;overflow-x:auto;white-space:nowrap}
+/* SQ chain */
+.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+@media (max-width:880px){.chain{grid-template-columns:minmax(0,1fr);gap:24px}}
+.sq{position:relative;display:flex;flex-direction:column;gap:8px}
+.sq .id{font:600 14px var(--mono);color:var(--v1)}
+.sq .n{font-weight:700;font-size:19px}
+.sq .how{font-size:15px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.sq .nl{font:500 13px var(--mono);color:var(--pm)}
+.chain .sq:not(:last-child)::after{content:"→";position:absolute;right:-25px;top:40%;font:600 22px var(--mono);color:var(--muted)}
+@media (max-width:880px){.chain .sq:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-25px}}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.tile .v{font:600 28px var(--mono);font-variant-numeric:tabular-nums}
+.tile .l{font-size:14px;color:var(--muted)}
+.shape{font:500 19px var(--mono);overflow-x:auto;white-space:nowrap}
+.shape b{color:var(--v1)}
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{padding:9px 13px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--muted);background:var(--soft)}
+tr:last-child td{border-bottom:none}
+td.us{font-weight:600}
+td.num,th.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+/* charts */
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:880px){.panels{grid-template-columns:minmax(0,1fr)}}
+.panel{display:flex;flex-direction:column;gap:6px}
+.panel .st{font-size:14.5px}
+.panel .st b{font-family:var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--muted)}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg i{display:inline-block;width:22px;height:0;border-top:2px solid var(--muted)}
+.lg i.thin{border-top-width:1px;opacity:.6}
+.lg i.thick{border-top-width:3.5px;border-color:var(--ink)}
+.lg i.dash{border-top-style:dashed}
+.lg i.dot{border-top-style:dotted;border-top-width:2.5px}
+svg.plot text{fill:var(--ink);font-family:var(--sans)}
+svg.plot .mu{fill:var(--muted)}
+.ax{stroke:var(--muted);stroke-width:1.2}
+.gr{stroke:var(--line);stroke-dasharray:3 4}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:880px){.two{grid-template-columns:minmax(0,1fr)}}
+.why{display:flex;flex-direction:column;gap:8px}
+.why .h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700}
+/* flow */
+.flow{display:flex;flex-direction:column;gap:10px}
+.frow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.fb{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15.5px;flex:1 1 180px;min-width:0}
+.fb b{display:block;font-size:13px;font-family:var(--mono);color:var(--muted);font-weight:500}
+.fb.sq{border-color:var(--v1)}
+.fb.sq b{color:var(--v1)}
+.fa{align-self:center;font:600 20px var(--mono);color:var(--muted);flex:0 0 auto}
+.down{text-align:center;font:600 20px var(--mono);color:var(--muted);line-height:1}
+/* known results */
+.known{display:flex;flex-direction:column;gap:10px}
+.kr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:620px){.kr{grid-template-columns:minmax(0,1fr);gap:4px}}
+.kr .tag{justify-self:start;margin-top:3px}
+.ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:880px){.ph{grid-template-columns:minmax(0,1fr)}}
+.phc{border:1.5px dashed var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.phc .t{font-weight:700}
+.phc .ax2{font:500 13.5px var(--mono);color:var(--muted)}
+/* references */
+.refs{border-top:2px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.refs .hd{font:600 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.ref{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.ref button{all:unset;cursor:zoom-in;display:block;background:#fff;border-bottom:1px solid var(--line)}
+.ref button:focus-visible{outline:2px solid var(--v1);outline-offset:-2px}
+.ref img{display:block;width:100%;height:130px;object-fit:contain;background:#fff}
+.ref .m{padding:9px 11px;display:flex;flex-direction:column;gap:3px}
+.ref .src{font:600 13px var(--mono)}
+.ref .src.k{color:var(--v1)}
+.ref .src.r{color:var(--am)}
+.ref .use{font-size:14.5px}
+.ref.txt .quote{padding:12px;font-size:14px;font-family:var(--mono);background:var(--soft);border-bottom:1px solid var(--line);min-height:130px}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:min(1100px,94vw);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog img{display:block;max-width:100%;max-height:80vh;background:#fff}
+dialog .bar2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;font-size:14px}
+dialog button{font:inherit;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:4px 12px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+/* v3 additions */
+.why3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:880px){.why3{grid-template-columns:minmax(0,1fr)}}
+.why3>div{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:16px;min-width:0}
+.why3 .k{display:block;font:600 13px var(--mono);color:var(--v1);margin-bottom:2px}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+@media (max-width:880px){.steps3{grid-template-columns:minmax(0,1fr);gap:24px}}
+.st3{position:relative;display:flex;flex-direction:column;gap:10px}
+.steps3 .st3:not(:last-child)::after{content:"→";position:absolute;right:-25px;top:22px;font:600 22px var(--mono);color:var(--muted)}
+@media (max-width:880px){.steps3 .st3:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-25px}}
+.st3 .hd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.st3 .hd .id{font:600 14px var(--mono);color:var(--v1)}
+.st3 .hd .n{font-weight:700;font-size:18px}
+.st3 .why1{font-size:15.5px;color:var(--muted)}
+.st3 .crit{font-size:15.5px;border-top:1px dashed var(--line);padding-top:8px}
+.st3 .lbl,.st3 .out>span:first-child{display:inline-block;font:600 12.5px var(--mono);padding:1px 8px;border-radius:999px;margin-right:8px}
+.st3 .lbl{background:var(--soft);color:var(--muted)}
+.st3 .out{font-size:15.5px}
+.ok2{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.mid2{background:color-mix(in srgb,var(--am) 18%,transparent);color:var(--am)}
+.no2{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.st3 .pre{display:block;font:500 13px var(--mono);color:var(--am);margin-top:2px}
+.st3 .out.hit{background:var(--soft);border-radius:8px;padding:6px 8px;margin-inline:-8px;outline:1.5px solid var(--v1)}
+.st3 .res{display:block;font:600 12.5px var(--mono);color:var(--v1);margin-top:2px}
+
+.fig3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:880px){.fig3{grid-template-columns:minmax(0,1fr)}}
+.fig3b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:16px;align-items:start}
+@media (max-width:880px){.fig3b{grid-template-columns:minmax(0,1fr)}}
+.cap{font-size:14px;color:var(--muted);line-height:1.5}
+.concl{border-left:4px solid var(--v1);background:var(--soft);border-radius:0 10px 10px 0;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.card.concl{border:1px solid var(--line);border-left:4px solid var(--v1)}
+.concl .ch{font:600 13.5px var(--mono);color:var(--v1);letter-spacing:.04em}
+.concl .stat{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px}
+.key{border:2px solid var(--v1)}
+.key .ch{font:600 14px var(--mono);color:var(--v1);letter-spacing:.08em}
+#c_key{max-width:760px;width:100%;margin-inline:auto}
+.big1{font-size:21px;font-weight:700;line-height:1.5;text-wrap:balance}
+.ga{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.gb{flex:1 1 150px;min-width:0;border-radius:10px;padding:10px 12px;font-weight:600;font-size:15.5px;border:1.5px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:3px}
+.gb small{font-weight:400;font-size:13.5px;color:var(--muted)}
+.gb.st{border-color:var(--muted)}
+.gb.g{border-color:var(--v1)} .gb.g.out{background:color-mix(in srgb,var(--v1) 14%,var(--surface))}
+.gb.ad{border-color:var(--pm)} .gb.ad.out{background:color-mix(in srgb,var(--pm) 12%,var(--surface))}
+.gb.r{border-color:var(--am)} .gb.r.out{background:color-mix(in srgb,var(--am) 14%,var(--surface))}
+.ga-ar{align-self:center;font:600 20px var(--mono);color:var(--muted)}
+@media (max-width:620px){.ga{flex-direction:column}.ga-ar{transform:rotate(90deg)}}
+mjx-container{color:inherit}
+mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.mathblock{overflow-x:auto;padding:4px 2px}
+.mathblock mjx-container{margin:6px 0!important}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px 20px;align-items:start}
+@media (max-width:820px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.fgrid .lab{font-weight:600}
+.fgrid .exp{font-size:15px;color:var(--muted)}
+.sqm{display:flex;flex-direction:column;gap:10px}
+.sqm .hd{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.sqm .hd .id{font:600 15px var(--mono);color:var(--v1)}
+.sqm .hd .n{font-weight:700;font-size:18px}
+.sqm .src2{font-size:14px;color:var(--muted)}
+details.more{border:1px dashed var(--line);border-radius:10px;padding:10px 14px;background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600;color:var(--v1)}
+details.more[open] summary{margin-bottom:10px}
+.fig2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:880px){.fig2{grid-template-columns:minmax(0,1fr)}}
+.fig2 .col{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fig2 .col h4{margin:0;font-size:17px}
+.fig2 .col .st{font-size:14.5px}
+.rowlab{font:600 13px var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.lg i.real{border-top:3.5px solid var(--ink)}
+.lg i.shuf{border-top:3px dashed var(--muted)}
+.lg i.mouse{border-top:1px solid var(--ink);opacity:.35}
+.eyebrow a,main a{color:var(--v1)}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},startup:{typeset:true}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.min.js" async></script>
+
+<div class="wrap">
+<nav class="rail" aria-label="QDAFI">
+  <a href="#q">Q</a><a href="#d">D</a><a href="#a">A</a><a href="#f">F</a><a href="#i">I</a>
+</nav>
+<main>
+
+<header class="top">
+  <div class="eyebrow">NDS Final · K + Nellie · updated 2026-12-14 · <a href="https://claude.ai/artifact/35xZPGucgYQFszS7AJP6DQ" target="_blank" rel="noopener">中文版</a></div>
+  <h1>Brain-wide shared modulation and information saturation in V1</h1>
+  <div class="sub">Allen Neuropixels · 32 mice · merged with H1–H3 from Nellie's repo</div>
+</header>
+
+<!-- ================= Q ================= -->
+<section id="q">
+  <div class="sechead"><div class="big">Q</div><div><h2>Question</h2><div class="kt">How much of V1's information saturation comes from brain-wide shared modulation, and where does the rest come from?</div></div></div>
+
+  <div class="card mq">
+    <div class="q">In mouse V1, linear Fisher information about grating direction grows with the number of neurons \(N\) and saturates. How much of this saturation is caused by brain-wide shared modulation driven by behavioural state (running, arousal)? Once that part is removed, which noise components set the saturation that remains?</div>
+  </div>
+
+  <div class="card concept">
+    <div class="block">
+      <h3>Brain-wide shared modulation (gain)</h3>
+      <ul class="b">
+        <li>During running and arousal, neurons across the brain scale up or down together by one common factor \(g_t\)</li>
+        <li>It varies across trials of the same stimulus, so it counts as noise</li>
+      </ul>
+      <div class="mathblock">\[ r_{t,i} = g_t\,\mu_{c(t),i} + \eta_{t,i} \]</div>
+      <ul class="b">
+        <li>For a stimulus pair A, B, its covariance contains a term that lies exactly along the signal direction \(\Delta=\mu_A-\mu_B\):</li>
+      </ul>
+      <div class="mathblock">\[ \tfrac12\left(\mu_A\mu_A^{\top}+\mu_B\mu_B^{\top}\right)= m\,m^{\top}+\tfrac14\,\Delta\Delta^{\top} \]</div>
+      <ul class="b">
+        <li>If every neuron follows \(g_t\) equally, \(d'^2 \le 4/\sigma_g^2\) (H2); if the coupling differs across neurons, this bound no longer holds (H3)</li>
+      </ul>
+    </div>
+    <svg class="plot" viewBox="0 0 360 250" role="img" aria-label="Response clouds for two stimuli; gain fluctuations run along the mean-response direction, and part of them lies along the signal direction Δ">
+      <line x1="40" y1="220" x2="340" y2="220" class="ax"/><line x1="40" y1="220" x2="40" y2="20" class="ax"/>
+      <text x="335" y="240" text-anchor="end" font-size="13" class="mu">neuron 1</text>
+      <text transform="translate(22 30) rotate(-90)" text-anchor="end" font-size="13" class="mu">neuron 2</text>
+      <line x1="40" y1="220" x2="320" y2="40" stroke="var(--muted)" stroke-dasharray="4 4"/>
+      <text x="340" y="34" text-anchor="end" font-size="13" class="mu">gain direction</text>
+      <ellipse cx="160" cy="150" rx="70" ry="16" transform="rotate(-33 160 150)" fill="var(--v1)" fill-opacity=".22" stroke="var(--v1)"/>
+      <ellipse cx="230" cy="122" rx="70" ry="16" transform="rotate(-33 230 122)" fill="var(--am)" fill-opacity=".22" stroke="var(--am)"/>
+      <text x="104" y="190" font-size="14" style="fill:var(--v1)">stimulus A</text>
+      <text x="252" y="160" font-size="14" style="fill:var(--am)">stimulus B</text>
+      <line x1="160" y1="150" x2="226" y2="124" stroke="var(--warn)" stroke-width="2.4"/>
+      <polygon points="230,122 219,122 224,131" fill="var(--warn)"/>
+      <text x="178" y="126" font-size="15" font-weight="600" style="fill:var(--warn)">Δ</text>
+    </svg>
+  </div>
+
+  <div class="chain">
+    <div class="card sq">
+      <div class="id">SQ1 · Identity</div>
+      <div class="n">Is the largest-variance component of V1 noise the brain-wide shared modulation?</div>
+      <div class="how">What share of the noise variance does it carry? How strongly does it track running speed?</div>
+      <div class="nl">Nellie H1</div>
+    </div>
+    <div class="card sq">
+      <div class="id">SQ2 · Effect</div>
+      <div class="n">How does saturation change once it is removed from V1?</div>
+      <div class="how">How much do \(n_{1/2}\), \(I_\infty\) and \(c\) change?</div>
+      <div class="nl">Nellie H2, H3</div>
+    </div>
+    <div class="card sq">
+      <div class="id">SQ3 · Remainder</div>
+      <div class="n">Which noise components cause the remaining saturation? Why only in V1?</div>
+      <div class="how">Does noise along the signal direction grow with \(N\)? Is V1 different from the other areas?</div>
+      <div class="nl">Rumyantsev Fig. 4</div>
+    </div>
+  </div>
+
+  <div class="refs">
+    <div class="hd">Paper references · Q</div>
+    <div class="rgrid">
+      <div class="ref"><button type="button" data-cap="Rumyantsev 2020 Nature · Fig. 4a–g · p.104"><img src="{{R_fig4}}" alt="Rumyantsev Fig 4"></button>
+        <div class="m"><span class="src r">Rumyantsev 2020 · Fig. 4 · p.104</span><span class="use">The largest noise mode is orthogonal to the signal; small signal-aligned modes set the limit. The paper does not say what the largest mode is → SQ1, SQ3</span></div></div>
+      <div class="ref"><button type="button" data-cap="Rumyantsev 2020 Nature · Extended Data Fig. 1a–f · PDF p.15"><img src="{{R_ed1}}" alt="Rumyantsev ED Fig 1"></button>
+        <div class="m"><span class="src r">Rumyantsev 2020 · ED Fig. 1 · PDF p.15</span><span class="use">Whether a correlation helps or hurts depends on its direction relative to the signal</span></div></div>
+      <div class="ref"><button type="button" data-cap="Kafashan 2021 Nat Commun · Fig. 1a–b · p.2"><img src="{{K_fig1ab}}" alt="Kafashan Fig 1a-b"></button>
+        <div class="m"><span class="src k">Kafashan 2021 · Fig. 1a–b · p.2</span><span class="use">With few neurons a limit is hard to detect → test across many mice</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= D ================= -->
+<section id="d">
+  <div class="sechead"><div class="big">D</div><div><h2>Data and methods</h2><div class="kt">One saturation metric; each SQ adds one step.</div></div></div>
+
+  <div class="tiles">
+    <div class="card tile"><div class="v">32</div><div class="l">mice (all of BO1.1)</div></div>
+    <div class="card tile"><div class="v">8</div><div class="l">areas recorded together</div></div>
+    <div class="card tile"><div class="v">163</div><div class="l">area × mouse sets with N ≥ 30</div></div>
+    <div class="card tile"><div class="v">15</div><div class="l">repeats per condition</div></div>
+    <div class="card tile"><div class="v">287</div><div class="l">non-visual units per mouse (median)</div></div>
+  </div>
+
+  <div class="card block">
+    <h3>One dataset (one area × one mouse)</h3>
+    <div class="mathblock">\[ X \in \mathbb{R}^{C\times R\times N},\qquad C = 40\ (8\ \text{directions}\times 5\ \text{TF}),\quad R\approx 15,\quad N_{\text{V1}} = 35\text{–}113 \]</div>
+    <ul class="b small">
+      <li>Each entry is the spike count in 0.05–2.0 s divided by 1.95 s (Hz); QC: isi &lt; 0.5, amplitude cutoff &lt; 0.1, presence &gt; 0.9</li>
+      <li>Each trial also has the running speed and the units in non-visual areas of the same mouse (used to measure \(g_t\))</li>
+    </ul>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th></th><th>Ours · BO1.1</th><th>Nellie · FC</th><th>Kafashan 2021</th><th>Rumyantsev 2020</th></tr></thead>
+      <tbody>
+        <tr><td>Recording</td><td class="us">Neuropixels</td><td>Neuropixels</td><td>two-photon calcium</td><td>two-photon calcium</td></tr>
+        <tr><td>Mice / sessions</td><td class="us">32 / 32</td><td>8 / 8</td><td>4 / 16</td><td>5 / 5</td></tr>
+        <tr><td>Areas</td><td class="us">8 areas, analysed separately</td><td>7 visual cortical areas pooled</td><td>V1 L2/3</td><td>V1 L2/3</td></tr>
+        <tr><td>N per analysis</td><td class="us">30–198 (V1 35–113)</td><td>≤ 120</td><td>273–386</td><td>1,031–2,191</td></tr>
+        <tr><td>Conditions × repeats</td><td class="us">40 × 15</td><td>4 directions × 2 contrasts × 75</td><td>8 directions × ≥ N</td><td>2 × 217–332</td></tr>
+        <tr><td>Running</td><td class="us">kept</td><td>kept</td><td>kept</td><td>excluded</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card why">
+    <div class="h">Premise: why the main analysis uses only V1 <span class="tag">to double-check</span></div>
+    <ul class="b">
+      <li>Across 8 areas in 32 mice, only V1 saturates significantly: \(n_{1/2}\approx 370\), intercept &gt; 0 in 21/30 mice, \(p = 0.003\) (see F)</li>
+      <li>Not a lack of data: saturation with \(n_{1/2}\le 1{,}000\) is detected 95–100% of the time in every area (expand below)</li>
+      <li>Not because V1 has more neurons: truncated to \(N = 60\), V1 is still significant (\(p = 0.001\)) and the other areas are still not</li>
+      <li>Both papers study only V1, so the results compare directly; the other 7 areas serve as controls in SQ3</li>
+    </ul>
+    <details class="more">
+      <summary>Supporting evidence: calibration on synthetic data with a known answer — how weak a saturation can we detect?</summary>
+      <div class="block">
+        <div id="power" class="chart"></div>
+        <div class="muted small">Each mouse's \(N\), trial count and tuning are taken from the real data; only the noise is replaced with a version whose answer is known. The same pipeline is run 20 times per setting. Without saturation, false positives are about 5%; with \(n_{1/2}\le 1{,}000\), detection is ≥ 95%; the 80%-detection limit lies between 1,300 (PM) and 2,500 (V1); estimation bias ≤ 0.0002.</div>
+      </div>
+    </details>
+  </div>
+
+  <div class="flow" aria-label="Pipeline">
+    <div class="frow">
+      <div class="fb"><b>Data</b>32 mice · 8 areas</div><span class="fa">→</span>
+      <div class="fb"><b>Saturation metric</b>\(I(N)\) and \(n_{1/2}\) for each mouse and area</div><span class="fa">→</span>
+      <div class="fb"><b>Area choice</b>only V1 is significant → main analysis on V1</div><span class="fa">→</span>
+      <div class="fb"><b>Measure \(g_t\)</b>non-visual units; wheel → running speed</div>
+    </div>
+    <div class="down">↓</div>
+    <div class="frow">
+      <div class="fb sq"><b>SQ1 Identity</b>first noise axis of V1 vs the direction of \(g_t\)</div><span class="fa">→</span>
+      <div class="fb sq"><b>SQ2 Effect</b>\(n_{1/2}\) for raw / divided by \(g_t\) / stationary trials only</div><span class="fa">→</span>
+      <div class="fb sq"><b>SQ3 Remainder</b>information split by noise component; signal-direction noise vs \(N\)</div>
+    </div>
+  </div>
+
+  <div class="card block">
+    <h3>Saturation metric (shared by all SQs)</h3>
+    <div class="fgrid">
+      <div class="lab">Signal: response difference between adjacent 45° directions</div>
+      <div class="mathblock">\[ f' = \frac{1}{5}\sum_{\text{TF}}\frac{\mu_{\theta+\delta\theta,\text{TF}}-\mu_{\theta,\text{TF}}}{\delta\theta},\quad \delta\theta=\frac{\pi}{4} \]</div>
+      <div class="lab">Noise: residual covariance pooled over 40 conditions</div>
+      <div class="mathblock">\[ \hat\Sigma=\frac{1}{\nu}\sum_{t}\big(r_t-\mu_{c(t)}\big)\big(r_t-\mu_{c(t)}\big)^{\top},\quad \nu=T-40 \]</div>
+      <div class="lab">Linear Fisher information (bias-corrected, Kanitscheider 2015)<div class="exp">averaged over 8 direction pairs and over 400 random neuron orderings</div></div>
+      <div class="mathblock">\[ \hat I(N)=\frac{\nu-N-1}{\nu}\,f'^{\top}\hat\Sigma^{-1}f'-\frac{N}{\delta\theta^{2}}\Big(\frac{1}{T_1}+\frac{1}{T_2}\Big) \]</div>
+      <div class="lab">Saturation model (Kafashan 2021)</div>
+      <div class="mathblock">\[ I(N)=\frac{cN}{1+cN/I_\infty}\;\Longleftrightarrow\;\frac{1}{I(N)}=\frac{1}{c}\cdot\frac{1}{N}+\frac{1}{I_\infty} \]</div>
+      <div class="lab">Saturation metric<div class="exp">number of neurons at which information reaches half its limit</div></div>
+      <div class="mathblock">\[ n_{1/2}=\frac{I_\infty}{c},\qquad I(n_{1/2})=\tfrac12 I_\infty \]</div>
+    </div>
+    <ul class="b small">
+      <li><b>Why it measures saturation</b>: if neurons are independent, information adds linearly and \(1/I\) vs \(1/N\) passes through the origin (intercept 0, \(n_{1/2}=\infty\)). With correlated noise along the signal direction, information approaches a finite \(I_\infty\) and the intercept is &gt; 0. \(n_{1/2}\) is measured in neurons, so it compares directly with the papers.</li>
+      <li><b>Test</b>: for each mouse, fit a line over \(N\ge 10\) to get \(q = \text{intercept}/\text{slope} = 1/n_{1/2}\); across mice, one-sided \(t\) test of \(q &gt; 0\).</li>
+      <li><b>Shuffle control</b>: within each condition, permute trials independently for each neuron. This removes noise correlations, i.e. it makes the neurons independent.</li>
+    </ul>
+  </div>
+
+  <div class="card sqm">
+    <div class="hd"><span class="id">SQ1</span><span class="n">Is the largest noise component of V1 \(g_t\)?</span></div>
+    <div class="fgrid">
+      <div class="lab">Shared modulation on each trial<div class="exp">\(\mathcal{R}\) = non-visual units, disjoint from V1; the denominator uses condition means that leave out trial \(t\) (Nellie <code>gain_estimate</code>)</div></div>
+      <div class="mathblock">\[ \hat g_t=\frac{\sum_{j\in\mathcal{R}} r_{t,j}}{\sum_{j\in\mathcal{R}}\bar\mu^{(-t)}_{c(t),j}} \]</div>
+      <div class="lab">How strongly each V1 neuron follows \(g_t\)</div>
+      <div class="mathblock">\[ \beta_i=\frac{\operatorname{Cov}\!\big(r_{t,i}-\mu_{c(t),i},\,\hat g_t\big)}{\operatorname{Var}(\hat g_t)} \]</div>
+      <div class="lab">Alignment with the first noise axis<div class="exp">\(e_1\): eigenvector with the largest eigenvalue of the V1 noise covariance \(\hat\Sigma\). Null: \(\hat g_t\) shuffled within condition</div></div>
+      <div class="mathblock">\[ \big|\cos(e_1,\beta)\big|,\qquad \frac{\lambda_1}{\sum_\alpha\lambda_\alpha},\qquad \operatorname{corr}\big(\hat g_t,\ \text{speed}_t\big) \]</div>
+    </div>
+    <div class="src2">Why measure \(g_t\) in non-visual areas: measuring it in V1 and then using it to explain V1 noise would guarantee alignment (circular). Non-visual areas do not encode the grating, so they give a clean state signal.</div>
+  </div>
+
+  <div class="card sqm">
+    <div class="hd"><span class="id">SQ2</span><span class="n">How does saturation change after removing \(g_t\)?</span></div>
+    <div class="fgrid">
+      <div class="lab">Three versions, same saturation metric</div>
+      <div class="mathblock">\[ \text{raw } r_{t,i};\qquad \tilde r_{t,i}=\frac{r_{t,i}}{\hat g_t};\qquad \text{only trials with speed}\lt 1\ \text{cm/s} \]</div>
+      <div class="lab">Three numbers per mouse, paired comparison across mice (Wilcoxon)</div>
+      <div class="mathblock">\[ n_{1/2},\qquad I_\infty\ (\text{intercept}^{-1}),\qquad c\ (\text{slope}^{-1}) \]</div>
+    </div>
+    <div class="src2">Stationary trials are only a subset and are unbalanced across conditions, so the main version divides by \(\hat g_t\); the synthetic-data calibration confirmed that the estimate stays unbiased with half the trials.</div>
+  </div>
+
+  <div class="card sqm">
+    <div class="hd"><span class="id">SQ3</span><span class="n">Which noise components cause the remaining saturation?</span></div>
+    <div class="fgrid">
+      <div class="lab">Split information by noise axis<div class="exp">\(\lambda_\alpha, e_\alpha\): eigenvalues and eigenvectors of the noise covariance after removing \(g_t\)</div></div>
+      <div class="mathblock">\[ I=\sum_\alpha\frac{\big(f'^{\top}e_\alpha\big)^2}{\lambda_\alpha} \]</div>
+      <div class="lab">Noise along the signal direction vs \(N\)<div class="exp">With information-limiting correlations, it grows with \(N\) in real data but not in shuffle (Rumyantsev Fig. 4d–g)</div></div>
+      <div class="mathblock">\[ \sigma^2_{\parallel}(N)=\hat u^{\top}\hat\Sigma\,\hat u,\qquad \hat u=\frac{f'}{\lVert f'\rVert} \]</div>
+    </div>
+    <div class="src2">The same analysis runs in V1 and the other 7 areas: if \(\sigma^2_{\parallel}\) grows with \(N\) only in V1, that explains why only V1 saturates.</div>
+  </div>
+
+  <div class="refs">
+    <div class="hd">Paper references · D</div>
+    <div class="rgrid">
+      <div class="ref"><button type="button" data-cap="Kafashan 2021 Nat Commun · Fig. 4b · p.6"><img src="{{K_fig4b}}" alt="Kafashan Fig 4b"></button>
+        <div class="m"><span class="src k">Kafashan 2021 · Fig. 4b · p.6</span><span class="use">\(1/I\) vs \(1/N\) is a straight line with intercept \(1/I_\infty\) → our saturation metric</span></div></div>
+      <div class="ref"><button type="button" data-cap="Rumyantsev 2020 Nature · Fig. 3f–g · p.103"><img src="{{R_fig3f}}" alt="Rumyantsev Fig 3f"></button>
+        <div class="m"><span class="src r">Rumyantsev 2020 · Fig. 3f · p.103</span><span class="use">\(d'^2 = sn/(1+\varepsilon n)\), \(n_{1/2}=1/\varepsilon\approx 530\)</span></div></div>
+      <div class="ref"><button type="button" data-cap="Kafashan 2021 Nat Commun · Fig. 8a–d · p.10"><img src="{{K_fig8}}" alt="Kafashan Fig 8"></button>
+        <div class="m"><span class="src k">Kafashan 2021 · Fig. 8 · p.10</span><span class="use">Information split by noise axis → SQ3</span></div></div>
+      <div class="ref"><button type="button" data-cap="Rumyantsev 2020 Nature · Extended Data Fig. 8c–f · PDF p.28"><img src="{{R_ed8}}" alt="Rumyantsev ED Fig 8"></button>
+        <div class="m"><span class="src r">Rumyantsev 2020 · ED Fig. 8 · PDF p.28</span><span class="use">Method tested on a model with a known answer (including gain) → our synthetic-data calibration</span></div></div>
+      <div class="ref txt"><div class="quote">“because locomotion modulates vision we analysed only trials with locomotor speeds of less than 0.2 mm s⁻¹”</div>
+        <div class="m"><span class="src r">Rumyantsev 2020 · main text · p.101</span><span class="use">They excluded running; we make it the object of study</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= A ================= -->
+<section id="a">
+  <div class="sechead"><div class="big">A</div><div><h2>Why this design</h2><div class="kt">Find the largest noise, remove it and re-measure saturation, then ask what remains.</div></div></div>
+
+  <div class="card block">
+    <h3>Why ask this question</h3>
+    <div class="why3">
+      <div><span class="k">Known</span>Information in V1 saturates with \(N\); the cause is noise along the signal direction (Rumyantsev, Kafashan)</div>
+      <div><span class="k">Unknown</span>What that noise is. The papers do not identify the largest noise component, and running trials were excluded</div>
+      <div><span class="k">What we add</span>Spike data keep the running trials; non-visual areas in the same mouse give an independent measure of brain-wide shared modulation \(\hat g_t\)</div>
+    </div>
+  </div>
+
+  <div class="steps3">
+    <div class="card st3">
+      <div class="hd"><span class="id">SQ1</span><span class="n">Confirm the suspect</span></div>
+      <div class="why1">Removing brain-wide shared modulation is only worth testing if it is the largest noise in V1.</div>
+      <div class="crit"><span class="lbl">Criterion</span>\(|\cos(e_1,\beta)|\) significantly above the null with \(\hat g_t\) shuffled, and \(\hat g_t\) correlated with running speed</div>
+      <div class="out hit"><span class="ok2">Yes</span>largest noise = running-related brain-wide modulation → go to SQ2<span class="res">Actual result</span></div>
+      <div class="out"><span class="no2">No</span>largest noise is local to V1 → SQ2 removes the first noise axis directly</div>
+    </div>
+    <div class="card st3">
+      <div class="hd"><span class="id">SQ2</span><span class="n">Remove it: does saturation remain?</span></div>
+      <div class="why1">Largest does not mean harmful. Only removing it and re-measuring saturation shows how much it contributes.</div>
+      <div class="crit"><span class="lbl">Criterion</span>paired comparison of \(q=1/n_{1/2}\) across the three versions in each mouse; also \(I_\infty\) and \(c\)</div>
+      <div class="out"><span class="ok2">Gone</span>\(q\to 0\): V1 saturation comes mainly from it</div>
+      <div class="out hit"><span class="mid2">Weaker</span>\(q\) smaller but \(&gt;0\): it contributes part → SQ3 looks for the rest<span class="res">Actual result</span></div>
+      <div class="out"><span class="no2">Unchanged</span>saturation is unrelated to it → SQ3 looks for the real source</div>
+    </div>
+    <div class="card st3">
+      <div class="hd"><span class="id">SQ3</span><span class="n">What remains</span></div>
+      <div class="why1">Unless SQ2 says “gone”, other noise still limits information. This step also asks why only V1 saturates.</div>
+      <div class="crit"><span class="lbl">Criterion</span>\(\sigma^2_\parallel(N)\) grows with \(N\) in real data but not in shuffle; which axes carry the loss</div>
+      <div class="out"><span class="ok2">Only in V1</span>signal-aligned noise accumulates only in V1 → explains the area difference</div>
+      <div class="out hit"><span class="mid2">All areas</span>in other areas it is offset by helpful correlations → the difference lies in the correlation structure<span class="res">Actual result</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= F ================= -->
+<section id="f">
+  <div class="sechead"><div class="big">F</div><div><h2>Findings</h2><div class="kt">About half of V1's saturation comes from brain-wide shared modulation; the other half comes from signal-aligned noise that is present in every area.</div></div></div>
+
+  <div class="card block">
+    <h3>Saturation metric: V1 saturates, PM is borderline, AM does not</h3>
+    <div class="legend">
+      <span class="lg"><i class="real"></i>real data (median, colour)</span>
+      <span class="lg"><i class="shuf"></i>shuffle: trials permuted, neurons independent (median, grey)</span>
+      <span class="lg"><i class="mouse"></i>single mouse (real data)</span>
+    </div>
+    <div class="rowlab">Top: information vs number of neurons · Bottom: the same data as \(1/I\) vs \(1/N\); where the line meets the y-axis = intercept \(1/I_\infty\)</div>
+    <div class="fig2" id="fig2"></div>
+    <div class="muted small">So that each curve uses the same set of mice, the figure shows only mice with \(N\ge 50\), truncated at 50 neurons. The statistics under each figure use all mice and each mouse's full \(N\). Y-axis units: rad⁻².</div>
+  </div>
+
+  <div class="two">
+    <div class="card block chart">
+      <h3>V1's \(n_{1/2}\) is of the same order as in both papers</h3>
+      <div id="nhalf"></div>
+      <div class="muted small">Kafashan report only N95 as “tens of thousands”; it is converted here with \(n_{1/2}=N_{95}/19\), so it is a rough range.</div>
+    </div>
+    <div class="card concl">
+      <div class="ch">Baseline</div>
+      <div>Of the 8 areas, only V1 shows significant saturation of linear Fisher information with \(N\) (\(n_{1/2}\approx 370\), the same order as in calcium-imaging studies). In the other areas, real information exceeds shuffle (1.2–1.7×): within the recorded range of \(N\), noise correlations increase information overall.</div>
+      <div class="stat">V1: intercept &gt; 0 in 21/30 mice, one-sided \(t\) test \(p=0.003\); PM \(p=0.05\); synthetic-data calibration: false positives ≈ 5%, detection ≥ 95% for \(n_{1/2}\le 1{,}000\)</div>
+    </div>
+  </div>
+
+  <div class="card block">
+    <div class="sqm"><div class="hd"><span class="id">SQ1</span><span class="n">Is the largest-variance noise component in V1 the brain-wide shared modulation?</span></div></div>
+    <div class="fig3"><div id="c1a"></div><div id="c1b"></div><div id="c1c"></div></div>
+    <div class="cap">(a) Eigenvalue spectrum of the noise covariance. (b) \(|\cos|\) between each mode \(e_\alpha\) and the coupling vector \(\beta\); dashed line = null with \(\hat g_t\) shuffled. (a)(b) Median over 30 mice; shading = interquartile range. (c) Variance share vs signal-projection share of each mode (30 mice × first 15 modes); red = first mode. Layout after Rumyantsev 2020 Fig. 4e–g.</div>
+    <div class="concl">
+      <div class="ch">Answer · Yes</div>
+      <div>The first principal component of V1 noise is nearly collinear with \(\beta\), each neuron's coupling to brain-wide shared modulation; from the second component on, the alignment disappears. The first component alone holds 36% of the noise variance but only 0.1% of the information. The shared modulation is positively correlated with running speed. The largest-variance noise component in V1 is therefore brain-wide shared modulation driven by behavioural state.</div>
+      <div class="stat">\(|\cos(e_1,\beta)|=0.94\) (null 0.46), second component 0.23; \(n=30\), Wilcoxon \(p=6.5\times10^{-8}\); \(\operatorname{corr}(\hat g_t,\text{speed})=0.68\) (30/30 &gt; 0)</div>
+    </div>
+  </div>
+
+  <div class="card block">
+    <div class="sqm"><div class="hd"><span class="id">SQ2</span><span class="n">How does saturation change after removing brain-wide shared modulation?</span></div></div>
+    <div class="fig3"><div id="c2a"></div><div id="c2b"></div><div id="c2c"></div></div>
+    <div class="cap">(a)(b) V1 \(I(N)\) on log–log axes. Solid = measured (median of the 23 mice with \(N\ge 50\); shading = interquartile range); dashed = saturation-model extrapolation (\(c\) = median, \(n_{1/2}\) from the across-mouse mean \(q\)); dotted = \(I_\infty\). Red = shuffle (independent neurons). (c) Per mouse, \(q=1/n_{1/2}\) raw vs after dividing by \(\hat g_t\); below the diagonal = weaker saturation. Layout after Kafashan 2021 Fig. 3c–d.</div>
+    <div class="concl">
+      <div class="ch">Answer · About half weaker</div>
+      <div>After each trial's responses are normalised by \(\hat g_t\), V1 saturation weakens significantly and \(n_{1/2}\) roughly doubles; using only stationary trials gives a change in the same direction. After normalisation, \(q&gt;0\) is no longer significant. Brain-wide shared modulation therefore accounts for about half of the saturation; whether the remainder is zero cannot be decided with the current sample.</div>
+      <div class="stat">\(q\) decreases in 23/30 mice, paired Wilcoxon \(p=0.002\); median 1.83 → 0.86 (×10⁻³, −53%); \(n_{1/2}\) 417 → 768; stationary 19/24, \(p=0.004\); after normalisation \(q&gt;0\): \(p=0.11\)</div>
+    </div>
+  </div>
+
+  <div class="card block">
+    <div class="sqm"><div class="hd"><span class="id">SQ3</span><span class="n">Which noise components cause the remaining saturation?</span></div></div>
+    <div class="fig3b"><div id="c3a"></div><div id="c3b"></div></div>
+    <div class="cap">(a) After dividing by \(\hat g_t\), V1 noise modes are added in order of decreasing variance: cumulative share of noise variance and of information (median of 30 mice). After Kafashan 2021 Fig. 8d. (b) Noise along the signal direction, \(\sigma^2_\parallel(N)=\hat u^{\top}\hat\Sigma\hat u\), set to 1 at \(N=10\); solid = measured, red dashed = shuffle, median per area; top right = number of mice in which measured noise grows faster than shuffle. After Rumyantsev 2020 Fig. 4d.</div>
+    <div class="concl">
+      <div class="ch">Answer · Low-variance signal-aligned noise, in every area</div>
+      <div>After brain-wide shared modulation is removed, V1 noise variance is concentrated in a few modes, while information comes mainly from low-variance modes. Noise along the signal direction grows with \(N\) significantly faster than in shuffle, which indicates information-limiting noise. However, this accumulation is significant in 7 of 8 areas, and its growth rate in V1 does not differ from the other areas. It therefore cannot explain why only V1 saturates.</div>
+      <div class="stat">First 10% of modes: 73% of variance, 7% of information; V1 \(\sigma^2_\parallel\) grows faster than shuffle in 26/30 mice, \(p=7\times10^{-7}\); V1 vs other areas Mann–Whitney \(p=0.84\)</div>
+    </div>
+  </div>
+
+  <div class="card block key">
+    <div class="ch">Main finding</div>
+    <div class="big1">About half of V1's information saturation comes from brain-wide shared modulation driven by behavioural state; the other half comes from noise along the signal direction, and this noise is not unique to V1.</div>
+    <div id="c_key"></div>
+  </div>
+
+  <div class="refs">
+    <div class="hd">Paper references · F</div>
+    <div class="rgrid">
+      <div class="ref"><button type="button" data-cap="Kafashan 2021 Nat Commun · Fig. 3c–d · p.4"><img src="{{K_fig3cd}}" alt="Kafashan Fig 3c-d"></button>
+        <div class="m"><span class="src k">Kafashan 2021 · Fig. 3c–d · p.4</span><span class="use">Real vs shuffle \(I(N)\) in calcium-imaged V1, to compare with the figures above</span></div></div>
+      <div class="ref"><button type="button" data-cap="Rumyantsev 2020 Nature · Fig. 3f–g · p.103"><img src="{{R_fig3f}}" alt="Rumyantsev Fig 3f"></button>
+        <div class="m"><span class="src r">Rumyantsev 2020 · Fig. 3f · p.103</span><span class="use">\(d'^2(n)\) saturation curve in calcium-imaged V1</span></div></div>
+      <div class="ref"><button type="button" data-cap="Rumyantsev 2020 Nature · Fig. 4a–g · p.104"><img src="{{R_fig4}}" alt="Rumyantsev Fig 4"></button>
+        <div class="m"><span class="src r">Rumyantsev 2020 · Fig. 4 · p.104</span><span class="use">Layout source for SQ1 (a)–(c) and SQ3 (b)</span></div></div>
+      <div class="ref"><button type="button" data-cap="Kafashan 2021 Nat Commun · Fig. 8a–d · p.10"><img src="{{K_fig8}}" alt="Kafashan Fig 8"></button>
+        <div class="m"><span class="src k">Kafashan 2021 · Fig. 8 · p.10</span><span class="use">Layout source for SQ3 (a)</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= I ================= -->
+<section id="i">
+  <div class="sechead"><div class="big">I</div><div><h2>Interpretation</h2><div class="kt">Multiplicative brain-wide gain limits information; the rest of the limit comes from signal-aligned noise found in every area.</div></div></div>
+
+  <div class="card block">
+    <h3>The picture</h3>
+    <div class="ga">
+      <div class="gb st">Behavioural state<small>running · arousal · pupil</small></div><span class="ga-ar">→</span>
+      <div class="gb g">Brain-wide shared modulation \(g_t\)<small>first noise mode of V1 · 36% of variance · \(|\cos|=0.94\)</small></div><span class="ga-ar">→</span>
+      <div class="gb g">Multiplicative term \(\tfrac14\Delta\Delta^{\top}\)<small>exactly along the signal</small></div><span class="ga-ar">→</span>
+      <div class="gb out g">About half of V1 saturation<small>\(n_{1/2}\) 417 → 768</small></div>
+    </div>
+    <div class="ga">
+      <div class="gb ad">Additive term \(m\,m^{\top}\)<small>along the mean response, orthogonal to the signal</small></div><span class="ga-ar">→</span>
+      <div class="gb out ad">Helps instead<small>regressing it out makes saturation stronger</small></div>
+    </div>
+    <div class="ga">
+      <div class="gb r">Low-variance signal-aligned noise<small>accumulates with \(N\) in 7 of 8 areas</small></div><span class="ga-ar">→</span>
+      <div class="gb out r">The other half of V1 saturation<small>not unique to V1</small></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card concl">
+      <div class="ch">Answer to RQ (1): how much comes from shared modulation</div>
+      <div>About half. What matters is that the gain is multiplicative: it produces noise \(\tfrac14\sigma_g^2\Delta\Delta^{\top}\) along the signal direction. Removing the same \(\hat g_t\) by division weakens saturation; removing it by regression, which takes out only the part orthogonal to the signal, makes saturation stronger.</div>
+      <div class="stat">Divide by \(\hat g_t\): \(\Delta q=-1.88\); regress out \(\hat g_t\): \(+1.20\) (×10⁻³, 30 mice; plan C on the comparison page)</div>
+    </div>
+    <div class="card concl">
+      <div class="ch">Answer to RQ (2): where the rest comes from</div>
+      <div>From low-variance noise components along the signal direction. This noise accumulates with \(N\) in every area, so “only V1 saturates” needs another explanation. One testable candidate: other areas have stronger helpful correlations (real &gt; shuffle by 1.2–1.7×) that offset the accumulation for \(N\le 200\).</div>
+      <div class="stat">Next step: divide by \(\hat g_t\) in the other areas too, and check whether real/shuffle drops below 1</div>
+    </div>
+  </div>
+
+  <details class="more">
+    <summary>Limitations</summary>
+    <ul class="b">
+      <li>\(q&gt;0\) not being significant after normalisation (\(p=0.11\)) does not mean the saturation is gone; the synthetic-data calibration covers only the raw data, not the data divided by \(\hat g_t\)</li>
+      <li>A single mouse's \(q\) varies by about ±0.6×10⁻³ with the neuron ordering, so only paired comparisons are interpreted</li>
+      <li>At most about 200 neurons per area: saturation with \(n_{1/2}&gt;2{,}000\) cannot be detected, and the extrapolation in the figures is only illustrative</li>
+      <li>Per-mode information shares are plug-in estimates without bias correction; in 3/30 mice \(\hat g_t\) comes from visual areas outside V1</li>
+    </ul>
+  </details>
+
+  <div class="card block">
+    <div>Side-by-side comparison with the two other approaches (K's original plan B, multi-factor decomposition C): <a href="https://claude.ai/artifact/RLyqd4sqaRRTwcgPSsjGYb" target="_blank" rel="noopener">A / B / C comparison</a></div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<dialog id="dlg"><img id="dlgimg" alt=""><div class="bar2"><span id="dlgcap"></span><button id="dlgx" type="button">Close</button></div></dialog>
+
+
+<script>
+(function(){
+  var D = {{DATA}};
+{{INC_charts}}
+
+  // ---- F figure: I(N) (top) and 1/I vs 1/N (bottom)
+  var areas=[['V1','--v1'],['PM','--pm'],['AM','--am']];
+  var host=document.getElementById('fig2');
+  areas.forEach(function(a){
+    var d=D[a[0]], col='var('+a[1]+')', NC=D.NC;
+    var col_=document.createElement('div');col_.className='col';
+    var h=document.createElement('h4');h.textContent=a[0];h.style.color=col;col_.appendChild(h);
+    // top
+    var W=360,H=250,L=48,R=346,T=10,B=208;
+    var ymax=0;d.curves.forEach(function(c){c.forEach(function(v){ymax=Math.max(ymax,v);});});
+    var ys=nice(ymax/4),yt=Math.ceil(ymax/ys)*ys;
+    var X=function(n){return L+(n/NC)*(R-L);},Y=function(v){return B-(Math.max(v,0)/yt)*(B-T);};
+    var s=el('svg',{'class':'plot',viewBox:'0 0 '+W+' '+H,role:'img','aria-label':a[0]+': information vs number of neurons, real and shuffle'});
+    for(var y=0;y<=yt+1e-9;y+=ys){s.appendChild(el('line',{x1:L,x2:R,y1:Y(y),y2:Y(y),'class':y?'gr':'ax'}));s.appendChild(el('text',{x:L-6,y:Y(y)+4,'text-anchor':'end','font-size':12,'class':'mu'},Math.round(y)));}
+    [0,10,20,30,40,50].forEach(function(x){s.appendChild(el('text',{x:X(x),y:B+17,'text-anchor':'middle','font-size':12,'class':'mu'},x));});
+    s.appendChild(el('line',{x1:L,x2:L,y1:T,y2:B,'class':'ax'}));
+    s.appendChild(el('text',{x:(L+R)/2,y:H-6,'text-anchor':'middle','font-size':13,'class':'mu'},'N (neurons)'));
+    s.appendChild(el('text',{transform:'translate(13 '+((T+B)/2)+') rotate(-90)','text-anchor':'middle','font-size':13,'class':'mu'},'Fisher information I'));
+    function path(arr){return arr.map(function(v,i){return (i?'L':'M')+X(i+1).toFixed(1)+','+Y(v).toFixed(1);}).join('');}
+    d.curves.forEach(function(c){s.appendChild(el('path',{d:path(c),fill:'none',stroke:col,'stroke-width':1,'stroke-opacity':.25}));});
+    s.appendChild(el('path',{d:path(d.meds),fill:'none',stroke:'var(--muted)','stroke-width':3,'stroke-dasharray':'7 5'}));
+    s.appendChild(el('path',{d:path(d.med),fill:'none',stroke:col,'stroke-width':3.5}));
+    var e1=d.med[NC-1],e2=d.meds[NC-1];
+    s.appendChild(el('text',{x:R-2,y:Y(e1)-8,'text-anchor':'end','font-size':12.5,'font-weight':600,style:'fill:'+col},'real'));
+    s.appendChild(el('text',{x:R-2,y:Y(e2)+(e2>e1?-8:16),'text-anchor':'end','font-size':12.5,'class':'mu'},'shuffle'));
+    col_.appendChild(s);
+    // bottom: 1/I vs 1/N for n>=10
+    var W2=360,H2=250,L2=58,R2=346,T2=10,B2=208,xm=0.1;
+    var pts=[],ptsS=[];for(var n=10;n<=NC;n++){pts.push([1/n,1/d.med[n-1]]);ptsS.push([1/n,1/d.meds[n-1]]);}
+    var fr=d.fit_real,fs=d.fit_shuf;
+    var vals=pts.concat(ptsS).map(function(p){return p[1];}).concat([fr[0],fs[0],0]);
+    var y1=Math.max.apply(null,vals),y0=Math.min.apply(null,vals);
+    var st2=nice((y1-y0)/4),yb=Math.floor(y0/st2)*st2,ytp=Math.ceil(y1/st2)*st2;
+    var X2=function(x){return L2+(x/xm)*(R2-L2);},Y2=function(v){return B2-((v-yb)/(ytp-yb))*(B2-T2);};
+    var s2=el('svg',{'class':'plot',viewBox:'0 0 '+W2+' '+H2,role:'img','aria-label':a[0]+': 1/I vs 1/N; the intercept is 1/I∞'});
+    for(var v=yb;v<=ytp+1e-12;v+=st2){s2.appendChild(el('line',{x1:L2,x2:R2,y1:Y2(v),y2:Y2(v),'class':Math.abs(v)<1e-12?'ax':'gr'}));s2.appendChild(el('text',{x:L2-6,y:Y2(v)+4,'text-anchor':'end','font-size':11.5,'class':'mu'},fmt(v)));}
+    [0,0.02,0.04,0.06,0.08,0.1].forEach(function(x){s2.appendChild(el('text',{x:X2(x),y:B2+17,'text-anchor':'middle','font-size':12,'class':'mu'},x===0?'0':x.toFixed(2)));});
+    s2.appendChild(el('line',{x1:L2,x2:L2,y1:T2,y2:B2,'class':'ax'}));
+    s2.appendChild(el('text',{x:(L2+R2)/2,y:H2-6,'text-anchor':'middle','font-size':13,'class':'mu'},'1/N'));
+    s2.appendChild(el('text',{transform:'translate(13 '+((T2+B2)/2)+') rotate(-90)','text-anchor':'middle','font-size':13,'class':'mu'},'1/I'));
+    s2.appendChild(el('line',{x1:X2(0),y1:Y2(fs[0]),x2:X2(xm),y2:Y2(fs[0]+fs[1]*xm),stroke:'var(--muted)','stroke-width':2,'stroke-dasharray':'7 5'}));
+    s2.appendChild(el('line',{x1:X2(0),y1:Y2(fr[0]),x2:X2(xm),y2:Y2(fr[0]+fr[1]*xm),stroke:col,'stroke-width':2.5}));
+    ptsS.forEach(function(p){s2.appendChild(el('circle',{cx:X2(p[0]),cy:Y2(p[1]),r:2.6,fill:'var(--surface)',stroke:'var(--muted)','stroke-width':1.2}));});
+    pts.forEach(function(p){s2.appendChild(el('circle',{cx:X2(p[0]),cy:Y2(p[1]),r:2.8,fill:col}));});
+    s2.appendChild(el('circle',{cx:X2(0),cy:Y2(fr[0]),r:5.5,fill:'var(--surface)',stroke:col,'stroke-width':2.5}));
+    s2.appendChild(el('text',{x:X2(0)+10,y:Y2(fr[0])+(fr[0]>=0?-10:18),'font-size':12.5,'font-weight':600,style:'fill:'+col},'intercept '+(fr[0]>0?'> 0':'≤ 0')));
+    col_.appendChild(s2);
+    var st=document.createElement('div');st.className='st';
+    st.innerHTML='All '+d.kfull+' mice: <b>'+d.posfull+'/'+d.kfull+'</b> intercept &gt; 0 · n½ <b>'+(d.nhalf?('≈ '+d.nhalf):'∞')+'</b> · p = <b>'+d.pfull.toFixed(3)+'</b><br><span class="muted">plotted: '+d.k+' mice (N ≥ 50)</span>';
+    col_.appendChild(st);host.appendChild(col_);
+  });
+
+  // ---- n_half comparison (log x)
+  (function(){
+    var rows=[['Ours · V1 (Neuropixels)',370,220,830,'--v1',false],['Rumyantsev 2020 (calcium)',530,385,830,'--am',false],['Kafashan 2021 (calcium)',null,500,2600,'--pm',true]];
+    var W=480,H=190,L=12,R=404,T=10,lo=100,hi=5000;
+    var X=function(v){return L+(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*(R-L);};
+    var s=el('svg',{'class':'plot',viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'n½ from three sources, log scale'});
+    [100,200,500,1000,2000,5000].forEach(function(t){s.appendChild(el('line',{x1:X(t),x2:X(t),y1:T,y2:150,'class':'gr'}));s.appendChild(el('text',{x:X(t),y:166,'text-anchor':'middle','font-size':12,'class':'mu'},t.toLocaleString()));});
+    s.appendChild(el('text',{x:(L+R)/2,y:184,'text-anchor':'middle','font-size':13,'class':'mu'},'n½ (neurons, log scale)'));
+    rows.forEach(function(r,i){
+      var y=T+22+i*44,c='var('+r[4]+')';
+      s.appendChild(el('text',{x:X(r[2]),y:y-9,'font-size':13.5},r[0]));
+      s.appendChild(el('line',{x1:X(r[2]),x2:X(r[3]),y1:y+4,y2:y+4,stroke:c,'stroke-width':r[5]?3:2.5,'stroke-dasharray':r[5]?'3 4':'none','stroke-linecap':'round'}));
+      if(r[1]){s.appendChild(el('circle',{cx:X(r[1]),cy:y+4,r:6,fill:c}));s.appendChild(el('text',{x:X(r[3])+8,y:y+9,'font-size':13.5,'font-weight':600,style:'fill:'+c},'≈ '+r[1]));}
+      else s.appendChild(el('text',{x:X(r[3])+8,y:y+9,'font-size':13.5,'font-weight':600,style:'fill:'+c},'~500–2,600'));
+    });
+    document.getElementById('nhalf').appendChild(s);
+  })();
+
+  // ---- detection power vs true n_half (in the V1 prerequisite, collapsible)
+  (function(){
+    var xs=[138,256,486,943,1841,3854];
+    var P2={V1:[100,100,100,100,100,50],PM:[100,100,100,100,55,15],AM:[100,100,100,100,90,40]};
+    var W=640,H=270,L=50,R=600,T=14,B=220,lo=100,hi=5000;
+    var X=function(v){return L+(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*(R-L);};
+    var Y=function(p){return B-p/100*(B-T);};
+    var s=el('svg',{'class':'plot',viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Detection rate vs true n½ for V1, PM and AM'});
+    [0,25,50,80,100].forEach(function(p){s.appendChild(el('line',{x1:L,x2:R,y1:Y(p),y2:Y(p),'class':p?'gr':'ax'}));s.appendChild(el('text',{x:L-8,y:Y(p)+4,'text-anchor':'end','font-size':12,'class':'mu'},p+'%'));});
+    s.appendChild(el('line',{x1:L,x2:R,y1:Y(5),y2:Y(5),stroke:'var(--warn)','stroke-dasharray':'2 4'}));
+    s.appendChild(el('text',{x:L+6,y:Y(5)-6,'font-size':12,style:'fill:var(--warn)'},'false positives ≈ 5%'));
+    [100,200,500,1000,2000,5000].forEach(function(t){s.appendChild(el('text',{x:X(t),y:B+18,'text-anchor':'middle','font-size':12,'class':'mu'},t.toLocaleString()));});
+    s.appendChild(el('line',{x1:X(500),x2:X(500),y1:T,y2:B,stroke:'var(--muted)','stroke-dasharray':'5 4'}));
+    s.appendChild(el('text',{x:X(500)+6,y:T+14,'font-size':12.5,'class':'mu'},'papers: n½ ≈ 500'));
+    s.appendChild(el('text',{x:(L+R)/2,y:H-12,'text-anchor':'middle','font-size':13,'class':'mu'},'true n½ set in the synthetic data (further right = weaker saturation)'));
+    s.appendChild(el('text',{transform:'translate(14 '+((T+B)/2)+') rotate(-90)','text-anchor':'middle','font-size':13,'class':'mu'},'detection rate'));
+    [['V1','--v1'],['PM','--pm'],['AM','--am']].forEach(function(a,j){
+      var c='var('+a[1]+')',p=P2[a[0]];
+      s.appendChild(el('path',{d:xs.map(function(x,i){return (i?'L':'M')+X(x).toFixed(1)+','+Y(p[i]).toFixed(1);}).join(''),fill:'none',stroke:c,'stroke-width':2.5}));
+      xs.forEach(function(x,i){s.appendChild(el('circle',{cx:X(x),cy:Y(p[i]),r:4,fill:c}));});
+      s.appendChild(el('text',{x:X(3854)+8,y:Y(p[5])+5+(j===0?-6:j===2?6:0),'font-size':13.5,'font-weight':600,style:'fill:'+c},a[0]));
+    });
+    document.getElementById('power').appendChild(s);
+  })();
+
+  // ---- SQ1-SQ3 paper-style panels (agent A, 2026-12-13; spectra from src/exp_merged/spectra.py)
+  var Rz=D.res, G=D.fig, pc=function(t){return t===0?'0%':(t<0.1?(t*100).toFixed(t<0.01?1:0):Math.round(t*100))+'%';};
+  var RED='var(--warn)', V1='var(--v1)', INK='var(--ink)', MU='var(--muted)';
+  function put(id,f){document.getElementById(id).appendChild(f.s);}
+  // SQ1 a: eigenvalue spectrum
+  (function(){
+    var sp=G.spec_orig,K=sp.lam[1].length,rk=range(1,K,K);
+    var f=frame({panel:'a',title:'Noise eigenvalue spectrum',x:{lo:1,hi:K,ticks:[1,10,20,30],label:'mode index α'},y:{lo:0.004,hi:0.7,log:true,ticks:[0.01,0.03,0.1,0.3],fmt:pc,label:'variance share λα / Σλ'}});
+    band(f,rk,sp.lam[0],sp.lam[2],V1);line(f,rk,sp.lam[1],{col:V1});
+    dot(f,1,sp.lam[1][0],{col:RED,r:5.5});label(f,1,sp.lam[1][0],'e₁ holds '+pc(sp.lam[1][0]),{dx:10,dy:5,col:RED});
+    put('c1a',f);
+  })();
+  // SQ1 b: alignment of each mode with beta
+  (function(){
+    var sp=G.spec_orig,K=sp.cos[1].length,rk=range(1,K,K);
+    var f=frame({panel:'b',title:'Alignment with gain coupling β',x:{lo:1,hi:K,ticks:[1,10,20,30],label:'mode index α'},y:{lo:0,hi:1,ticks:[0,0.25,0.5,0.75,1],label:'|cos(eα, β)|'}});
+    line(f,[1,K],[0.46,0.46],{col:MU,dash:'5 4',w:1.5});label(f,K,0.46,'null (e₁)',{anchor:'end',dy:-6,col:MU,bold:false});
+    band(f,rk,sp.cos[0],sp.cos[2],V1);line(f,rk,sp.cos[1],{col:V1});
+    dot(f,1,sp.cos[1][0],{col:RED,r:5.5});label(f,1,sp.cos[1][0],'e₁: '+sp.cos[1][0].toFixed(2),{dx:10,dy:5,col:RED});
+    label(f,2,sp.cos[1][1],'e₂: '+sp.cos[1][1].toFixed(2),{dx:8,dy:-6,col:V1,bold:false});
+    put('c1b',f);
+  })();
+  // SQ1 c: variance vs signal projection per mode (Rumyantsev 4g)
+  (function(){
+    var f=frame({panel:'c',title:'High variance ≠ signal',x:{lo:0,hi:0.35,ticks:[0,0.1,0.2,0.3],fmt:pc,label:'signal share (f′·eα)² / ‖f′‖²'},y:{lo:0.003,hi:0.8,log:true,ticks:[0.01,0.03,0.1,0.3],fmt:pc,label:'variance share λα / Σλ'}});
+    G.scatter.forEach(function(p){if(!p[2])dot(f,p[0],p[1],{col:MU,r:2.4,op:.45});});
+    G.scatter.forEach(function(p){if(p[2])dot(f,p[0],p[1],{col:RED,r:3.4,op:.85});});
+    label(f,0.232,0.55,'● e₁ (30 mice)',{col:RED,size:12});label(f,0.232,0.36,'● e₂–e₁₅',{col:MU,size:12,bold:false});
+    put('c1c',f);
+  })();
+  // SQ2 a,b: I(N) log-log, data + model extrapolation (Kafashan 3c)
+  function satPanel(id,pl,ttl,key,skey,m){
+    var cv=G.curves,n=range(1,50,50),xs=lrange(50,3000,40);
+    var f=frame({panel:pl,title:ttl,x:{lo:1,hi:3000,log:true,ticks:[1,10,100,1000],label:'N (neurons)'},y:{lo:1,hi:12000,log:true,ticks:[1,10,100,1000,10000],fmt:function(t){return t>=1000?(t/1000)+'k':t;},label:'Fisher information I (rad⁻²)'}});
+    f.s.insertBefore(el('rect',{x:f.X(1),y:f.T,width:f.X(50)-f.X(1),height:f.B-f.T,fill:'var(--soft)'}),f.s.childNodes[1]);
+    label(f,7,9000,'measured range',{anchor:'middle',col:MU,size:11.5,bold:false});
+    var Iinf=m.c*m.nh;
+    line(f,[1,3000],[Iinf,Iinf],{col:INK,dash:'2 4',w:1.3});label(f,1.3,Iinf,'I∞ ≈ '+Math.round(Iinf).toLocaleString(),{dy:-6,size:12,bold:false});
+    band(f,n,cv[skey].q[0],cv[skey].q[2],RED);line(f,n,cv[skey].q[1],{col:RED});
+    line(f,xs,xs.map(function(x){return m.cs*x;}),{col:RED,dash:'6 4',w:2});
+    band(f,n,cv[key].q[0],cv[key].q[2],INK);line(f,n,cv[key].q[1],{col:INK,w:3});
+    line(f,xs,xs.map(function(x){return m.c*x/(1+x/m.nh);}),{col:INK,dash:'6 4',w:2.5});
+    dot(f,m.nh,Iinf/2,{col:V1,r:5.5});label(f,m.nh,Iinf/2,'n½ ≈ '+Math.round(m.nh),{dx:-8,dy:20,anchor:'middle',col:V1});
+    label(f,3000,m.cs*3000,'shuffle',{anchor:'end',dx:-4,dy:-4,col:RED});
+    label(f,3000,m.c*3000/(1+3000/m.nh),'measured',{anchor:'end',dx:-4,dy:16});
+    put(id,f);
+  }
+  satPanel('c2a','a','Raw','orig','shuf',G.curves.model.orig);
+  satPanel('c2b','b','After dividing by ĝ','norm','shufn',G.curves.model.norm);
+  // SQ2 c: per-mouse q before vs after (Kafashan 3d)
+  (function(){
+    var f=frame({panel:'c',title:'Per mouse: saturation strength q',x:{lo:-4,hi:8,ticks:[-4,0,4,8],label:'raw q (×10⁻³)'},y:{lo:-4,hi:8,ticks:[-4,0,4,8],label:'q after ÷ ĝ (×10⁻³)'}});
+    line(f,[-4,8],[-4,8],{col:MU,w:1.2});line(f,[0,0],[-4,8],{col:MU,w:0.8,dash:'2 3'});line(f,[-4,8],[0,0],{col:MU,w:0.8,dash:'2 3'});
+    var below=0;Rz.sq2.forEach(function(r){var b=r[1]<r[0];if(b)below++;var clip=r[0]<-4||r[0]>8||r[1]<-4||r[1]>8;dot(f,r[0],r[1],{col:b?V1:MU,r:clip?4:3.6,op:clip?0:.8,sw:clip?1.5:0,fill:clip?'var(--surface)':null});});
+    label(f,7.6,-2.6,below+'/'+Rz.sq2.length+' below the diagonal',{anchor:'end',col:V1});label(f,7.6,-3.5,'paired p = 0.002',{anchor:'end',col:V1,bold:false});
+    label(f,-3.6,7,'stronger saturation',{col:MU,bold:false,size:12});
+    put('c2c',f);
+  })();
+  // SQ3 a: cumulative variance vs information (Kafashan 8d)
+  (function(){
+    var c=G.cum,x=c.x;
+    var f=frame({panel:'a',R:24,title:'Variance early, information late',x:{lo:0,hi:1,ticks:[0,0.25,0.5,0.75,1],fmt:pc,label:'fraction of modes, sorted by variance'},y:{lo:0,hi:1,ticks:[0,0.25,0.5,0.75,1],fmt:pc,label:'cumulative share'}});
+    line(f,[0,1],[0,1],{col:MU,w:1,dash:'2 4'});
+    band(f,x,c.var[0],c.var[2],MU);line(f,x,c.var[1],{col:MU,w:3});
+    band(f,x,c.info[0],c.info[2],V1);line(f,x,c.info[1],{col:V1,w:3});
+    line(f,[0.1,0.1],[0,1],{col:RED,w:1.2,dash:'4 3'});
+    label(f,0.13,c.var[1][4],'noise variance '+pc(c.var[1][4]),{dy:-2,col:INK});label(f,0.13,c.info[1][4],'information '+pc(c.info[1][4]),{dy:4,col:V1});
+    label(f,0.55,0.86,'noise variance',{col:MU,bold:false});label(f,0.62,0.42,'information',{col:V1});
+    put('c3a',f);
+  })();
+  // SQ3 b: sigma_par(N)/sigma_par(10), small multiples (Rumyantsev 4d)
+  (function(){
+    var W=640,H=322,cw=146,ch=150,ox=52,oy=8,lo=0.9,hi=2.0;
+    var s=el('svg',{'class':'plot',viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Growth of signal-aligned noise with N in each area, measured vs shuffle'});
+    var pmap={};Rz.par.forEach(function(r){pmap[r.a]=r;});
+    G.par_curves.forEach(function(a,i){
+      var cx=ox+(i%4)*cw,cy=oy+Math.floor(i/4)*ch,L=cx+16,R=cx+cw-12,T=cy+24,B=cy+ch-30;
+      var X=scaler({lo:10,hi:60},L,R),Y=scaler({lo:lo,hi:hi},B,T),isV=a.a==='V1',col=isV?V1:INK;
+      [1,1.5,2].forEach(function(t){s.appendChild(el('line',{x1:L,x2:R,y1:Y(t),y2:Y(t),'class':t===1?'ax':'gr'}));if(i%4===0)s.appendChild(el('text',{x:L-5,y:Y(t)+4,'text-anchor':'end','font-size':11.5,'class':'mu'},t));});
+      [10,60].forEach(function(t){s.appendChild(el('text',{x:X(t),y:B+15,'text-anchor':'middle','font-size':11,'class':'mu'},t));});
+      if(isV)s.appendChild(el('rect',{x:L-4,y:cy+2,width:R-L+8,height:ch-8,fill:'none',stroke:V1,'stroke-width':1.5,rx:6}));
+      s.appendChild(el('text',{x:L,y:cy+17,'font-size':13.5,'font-weight':700,style:'fill:'+col},a.a));
+      var st=pmap[a.a];s.appendChild(el('text',{x:R,y:cy+17,'text-anchor':'end','font-size':11.5,'class':'mu'},st.pos+'/'+st.n+(st.p<0.05?' *':'')));
+      var pth=function(v){return v.map(function(y,j){return (j?'L':'M')+X(a.grid[j]).toFixed(1)+','+Y(y).toFixed(1);}).join('');};
+      s.appendChild(el('path',{d:pth(a.shuf),fill:'none',stroke:RED,'stroke-width':2,'stroke-dasharray':'5 4'}));
+      s.appendChild(el('path',{d:pth(a.real),fill:'none',stroke:col,'stroke-width':isV?3:2.4}));
+    });
+    s.appendChild(el('text',{x:ox+2*cw,y:H-6,'text-anchor':'middle','font-size':13,'class':'mu'},'N (neurons)'));
+    s.appendChild(el('text',{transform:'translate(14 '+(oy+ch)+') rotate(-90)','text-anchor':'middle','font-size':13,'class':'mu'},'σ²∥(N) / σ²∥(10)'));
+    document.getElementById('c3b').appendChild(s);
+  })();
+  // key finding: waterfall of V1 saturation strength
+  (function(){
+    var W=680,H=300,L=70,R=W-20,T=20,B=220,Y=scaler({lo:0,hi:2.2},B,T),bw=96,q0=1.83,q1=0.86;
+    var s=el('svg',{'class':'plot',viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Decomposition of V1 saturation strength: about half from brain-wide shared modulation, half remaining'});
+    [0,0.5,1,1.5,2].forEach(function(t){s.appendChild(el('line',{x1:L,x2:R,y1:Y(t),y2:Y(t),'class':t?'gr':'ax'}));s.appendChild(el('text',{x:L-8,y:Y(t)+4,'text-anchor':'end','font-size':12,'class':'mu'},t));});
+    s.appendChild(el('text',{transform:'translate(16 '+((T+B)/2)+') rotate(-90)','text-anchor':'middle','font-size':13,'class':'mu'},'saturation strength q (×10⁻³)'));
+    var cols=[['Raw V1',0,q0,INK,'1.83','n½ ≈ 417'],['Shared modulation',q1,q0,V1,'−53%','removed by ÷ ĝ (SQ1–2)'],['Remainder',0,q1,'var(--am)','0.86','signal-aligned noise (SQ3)'],['shuffle',0,0.03,MU,'≈ 0','independent neurons']];
+    var gap=(R-L-4*bw)/4;
+    cols.forEach(function(c,i){var x=L+gap/2+i*(bw+gap);
+      s.appendChild(el('rect',{x:x,y:Y(c[2]),width:bw,height:Y(c[1])-Y(c[2]),fill:c[3],'fill-opacity':i===1?.85:1,rx:3}));
+      s.appendChild(el('text',{x:x+bw/2,y:i===1?(Y(c[1])+Y(c[2]))/2+6:Y(c[2])-8,'text-anchor':'middle','font-size':i===1?17:15,'font-weight':700,style:'fill:'+(i===1?'var(--surface)':c[3])},c[4]));
+      s.appendChild(el('text',{x:x+bw/2,y:B+20,'text-anchor':'middle','font-size':14,'font-weight':600},c[0]));
+      s.appendChild(el('text',{x:x+bw/2,y:B+38,'text-anchor':'middle','font-size':12,'class':'mu'},c[5]));
+      if(i<2){var nx=x+bw+gap,yy=Y(i===0?q0:q1);s.appendChild(el('line',{x1:x+bw,x2:nx,y1:yy,y2:yy,stroke:MU,'stroke-dasharray':'4 3'}));}
+    });
+    s.appendChild(el('text',{x:(L+R)/2,y:H-8,'text-anchor':'middle','font-size':12.5,'class':'mu'},'median of q = 1/n½ over 30 mice; q decreases in 23/30 mice, paired p = 0.002'));
+    document.getElementById('c_key').appendChild(s);
+  })();
+
+  // ---- reference lightbox
+  var dlg=document.getElementById('dlg'),img=document.getElementById('dlgimg'),cap=document.getElementById('dlgcap');
+  document.querySelectorAll('.ref button').forEach(function(b){b.addEventListener('click',function(){img.src=b.querySelector('img').src;img.alt=b.getAttribute('data-cap');cap.textContent=b.getAttribute('data-cap');if(dlg.showModal)dlg.showModal();});});
+  document.getElementById('dlgx').addEventListener('click',function(){dlg.close();});
+  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
+})();
+</script>

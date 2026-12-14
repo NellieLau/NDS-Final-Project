@@ -1,0 +1,63 @@
+
+<!-- ============ C: paper comparison (added 2026-12-13) ============ -->
+<section id="cmp">
+  <div class="sechead"><div class="big">C</div><div><h2>论文 × 我们：逐项对比</h2><div class="kt">两篇论文问的是同一件事，只是做法不同：Kafashan 研究"上限由什么决定"，Rumyantsev 研究"为什么会有上限"。我们的 project 用他们的方法，换成新数据：7 个脑区同时记录、ephys，并把 running 当作一个变量来研究。</div></div></div>
+
+  <div class="tw"><table>
+    <thead><tr><th style="width:120px"></th><th>Kafashan 2021 · Nat Commun<br><span class="muted">方法基础</span></th><th>Rumyantsev 2020 · Nature<br><span class="muted">talk 论文</span></th><th>Stringer 2021 · Cell<br><span class="muted">反方（凭记忆，未逐条核实）</span></th><th>我们 · Allen Neuropixels</th></tr></thead>
+    <tbody>
+      <tr><td><b>问题</b></td><td>信息会随 N 饱和吗？上限 I∞ 由什么决定（contrast、角度、running）？</td><td>感觉皮层编码的精度有没有根本上限？限制来自哪种 noise mode？</td><td>极大群体（约 5 万个 neuron）能否达到很高的辨别精度？</td><td>7 个视觉区的信息会饱和吗？上限沿视觉层级怎么变？running 改变的是什么？</td></tr>
+      <tr><td><b>数据</b></td><td>小鼠 V1 L2/3 · 双光子 GCaMP6s</td><td>小鼠 V1 L2/3 · 自制 16 光束双光子</td><td>小鼠 V1 · 双光子大视野</td><td>小鼠 LGd、V1、LM、RL、AL、LP、PM、AM · <b>Neuropixels spike</b></td></tr>
+      <tr><td><b>规模</b></td><td>4 只小鼠，16 个 session（另有 2 只小鼠、7 个 session 做 contrast）；每个 session 273–386 个 neuron；trial 数 ≥ neuron 数</td><td>10 只小鼠（5 只 ±30°、5 只 ±6°）；每只 1,031–2,191 个 cell；每个刺激 217–332 个 trial</td><td>约 5 万个 neuron/次</td><td>目前 1 只小鼠（session 715093703），正在加到 5 只；每个区 34–151 个 unit；每个方向约 70 个 trial</td></tr>
+      <tr><td><b>刺激 / 辨别</b></td><td>drifting grating，8 个方向，相邻 δθ = 45°；10% 和 25% contrast</td><td>±30° 和 ±6° 两个方向</td><td>静态 grating，细角度</td><td>drifting grating，8 个方向 × 5 个 TF，相邻 δθ = 45°，contrast 固定</td></tr>
+      <tr><td><b>行为状态</b></td><td>补充材料 S4–S5：按 running 速度中位数分组，高速时信息更多、I∞ 更高，N95 没有显著变化</td><td><b>剔除 running trial</b>（&gt;0.2 mm/s）</td><td>—</td><td>把 running 当作变量：全部 trial 和 stationary 分开算；下一步比较 running 改变的是 c 还是 ε</td></tr>
+      <tr><td><b>信息量</b></td><td>线性 Fisher information，单位 rad⁻²；用 Kanitscheider 方法去偏；每个方向 pair 用各自的协方差</td><td>先用 PLS 降到 5 维，再算最优线性 d′²；50/50 训练和测试，重复 100 次随机抽样</td><td>decoder 的辨别阈值</td><td>同 Kafashan，但<b>协方差在所有条件之间合并</b>（因为 T ≈ 70 &lt; N）；也做了每个 pair 单独协方差的对照</td></tr>
+      <tr><td><b>N 的扫描</b></td><td>10⁴ 种随机加入顺序，拟合信息增量 ΔI_N</td><td>每个 n 随机抽 100 个子集</td><td>—</td><td>400 种随机顺序（用 Cholesky 前缀求和，一次算完）</td></tr>
+      <tr><td><b>shuffle 对照</b></td><td>在同一方向内打乱 trial</td><td>在同一刺激内打乱 trial</td><td>—</td><td>在同一 方向 × TF 条件内打乱 trial</td></tr>
+      <tr><td><b>公式</b></td><td class="mono">I_N = 1/(1/(cN) + 1/I∞)</td><td class="mono">d′² = s·n/(1+εn)</td><td>无饱和（或上限很高）</td><td class="mono">同一个公式；用 n½ = I∞/c = 1/ε 跨论文比较</td></tr>
+      <tr><td><b>判定饱和</b></td><td>Bayesian 拟合 + WAIC 比较 lin / lim / lim-exp；1/I 对 1/N 回归的截距，t 检验跨 16 个 session × 4 个 pair（t₆₃）</td><td>两参数拟合，ε = 0.0019 ± 0.0007，跨 5 只小鼠</td><td>—</td><td>lin / lim / pow 用 AIC 比较 + <b>1/I 截距</b> + <b>遮掉后半段做预测</b>；模拟显示应以"截距跨 session 检验"为主</td></tr>
+      <tr><td><b>关键数</b></td><td>N95 ≈ 10⁴，所以 n½ ≈ 500 个 neuron；c ≈ 0.0042·I∞^0.72</td><td>n½ = 1/ε ≈ 530 个 cell；θmin ≈ 2.4°，与行为阈值 2.3° 接近</td><td>阈值约 0.35°，远好于行为</td><td>见上方 B 部分（单个 session 检测不到；需要 5 个 session）</td></tr>
+      <tr><td><b>结论</b></td><td>存在 information-limiting correlation，但上限很高；contrast 能提高上限</td><td>约 90% 的 noise 不限制信息；真正限制信息的 mode 小约 10 倍，但确实存在</td><td>没看到饱和</td><td>待定</td></tr>
+      <tr><td><b>代码 / 数据</b></td><td><a href="https://github.com/DrugowitschLab/SensoryInformationScaling">GitHub · MATLAB</a>；数据在 figshare</td><td>论文链接了 Zenodo 3593520（内容未核实）；数据需向作者申请</td><td>—</td><td>Allen 数据公开（S3）；代码在 project files</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="block">
+    <h3>其他相近的研究 <span class="tag">标 ✓ 的读过原文或摘要；标 ? 的凭记忆，引用前要核实</span></h3>
+    <div class="tw"><table>
+      <thead><tr><th>论文</th><th>和我们的关系</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Moreno-Bote et al. 2014 Nat Neurosci</td><td>理论：只有 differential correlation（ε·f′f′ᵀ）会限制信息，也是公式 I = I₀/(1+εI₀) 的来源</td><td>✓</td></tr>
+        <tr><td>Kanitscheider et al. 2015 PLoS Comput Biol</td><td>Fisher information 的去偏估计方法，Kafashan 和我们都用它</td><td>?</td></tr>
+        <tr><td>Stringer et al. 2019 Science</td><td>行为（含 running）相关的维度和刺激维度正交，支持"running 的 noise 可以被抵消"</td><td>✓</td></tr>
+        <tr><td>Akella et al. 2025 Nat Commun</td><td>同一个 Allen Neuropixels 数据集，研究状态和 variability，但没拟合 I(N)</td><td>✓</td></tr>
+        <tr><td>Landemard et al. 2026 Nature（Carandini 组）</td><td>约 1.9 万个 Neuropixels neuron 分成 arousal+ 和 arousal− 两群，可以作为 NMF 那一步的对照</td><td>✓</td></tr>
+        <tr><td>Silvernagel / Nuyujukian 2026 bioRxiv</td><td>运动皮层的维度 D ∝ N^0.8–0.9，到约 1000 个通道仍不饱和</td><td>✓</td></tr>
+        <tr><td>Science Advances 2026（京都团队）</td><td>信息无上限，∝ N^0.52；作者说其他脑区和状态还没测过，这正是我们的切入点</td><td>?（作者未核实）</td></tr>
+        <tr><td>Bartolo et al. 2020（猴前额叶）</td><td>大群体中的 information-limiting correlation，非视觉区的对照</td><td>?</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ R: research questions for discussion ============ -->
+<section id="rq">
+  <div class="sechead"><div class="big">R</div><div><h2>RQ 和 sub-RQ（给 Nellie 讨论用）</h2><div class="kt">主问题不变，三个子问题对应 paper 的三张主图。上面 Q 部分的 SQ2（噪声几何）合并进 SQ3，作为"机制"证据。</div></div></div>
+  <div class="mq">
+    <div class="eyebrow">Main RQ</div>
+    <div class="q">在小鼠视觉通路的 7 个脑区里，群体信息随 neuron 数 N 的增长会不会被共享噪声封顶？这个上限由什么决定？</div>
+    <div class="en">In seven simultaneously recorded mouse visual areas, does shared noise cap how stimulus information grows with N, and what sets that cap?</div>
+  </div>
+  <div class="chain">
+    <div class="sq"><div class="id">SQ1 · 现象</div><div class="n">会饱和吗？</div>
+      <div class="qq">把 5 只小鼠合在一起，每个区 1/I 对 1/N 的截距是否大于 0？只用前半段 N 拟合时，能不能预测后半段？</div>
+      <div class="adds">图 1：各区的 I(N)，real 和 shuffle 对比 + 截距</div></div>
+    <div class="sq"><div class="id">SQ2 · 层级</div><div class="n">上限沿层级怎么排？</div>
+      <div class="qq">n½（= I∞/c）在 LGd → V1 → 高级区 → LP 之间有没有系统性差异？</div>
+      <div class="adds">图 2：各区 n½ 及其区间，加上 c 对 I∞ 的散点（Kafashan Fig 7d 风格）</div></div>
+    <div class="sq"><div class="id">SQ3 · 来源</div><div class="n">running 改变了什么？</div>
+      <div class="qq">running 和 stationary 分开后，变的是 c（涨得快不快）还是 ε（上限高不高）？running 成分和 f′ 的夹角有多大？</div>
+      <div class="adds">图 3：running 对 stationary 的 y = x 散点；noise PC 分解，加 NMF 小图</div></div>
+  </div>
+  <div class="band"><b>可选扩展：</b>计数窗口长度 0.05 → 2 s，看信息上限是不是随时间累积 · 每个方向 pair 单独估协方差的稳健性检查 · 增加更多 session</div>
+</section>

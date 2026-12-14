@@ -1,0 +1,838 @@
+<title>信息上限实验蓝图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* Layout: lab-notebook column, sticky Q-D-A-F-I rail; each part = big letter + one line + one visual + paper strip */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --ink:#15222b; --muted:#56666f; --line:#d3dcdf; --soft:#e7efed;
+  --v1:#0d6b66; --pm:#6a4fc0; --am:#bf6410; --warn:#b4432f; --ok:#2e7a3a;
+  --sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1418; --surface:#152027; --ink:#e2eaee; --muted:#9aaab3; --line:#2a3842; --soft:#1a2a31;
+  --v1:#4cc0b6; --pm:#a993f2; --am:#f0a04b; --warn:#f07f69; --ok:#72c67f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1418; --surface:#152027; --ink:#e2eaee; --muted:#9aaab3; --line:#2a3842; --soft:#1a2a31;
+  --v1:#4cc0b6; --pm:#a993f2; --am:#f0a04b; --warn:#f07f69; --ok:#72c67f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:28px 80px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:28px}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding-inline:16px}}
+nav.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:8px}
+nav.rail a{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 21px var(--mono);text-decoration:none}
+nav.rail a:hover,nav.rail a:focus-visible{border-color:var(--v1);color:var(--v1);outline:none}
+@media (max-width:760px){nav.rail{flex-direction:row;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;justify-content:center}nav.rail a{width:44px;height:44px;font-size:18px}}
+main{min-width:0;display:flex;flex-direction:column;gap:64px}
+h1,h2,h3{text-wrap:balance;margin:0}
+.eyebrow{font:500 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header.top{display:flex;flex-direction:column;gap:10px}
+header.top h1{font-size:clamp(25px,3.6vw,34px);line-height:1.3;font-weight:700}
+header.top .sub{color:var(--muted)}
+section{display:flex;flex-direction:column;gap:26px;scroll-margin-top:80px}
+.sechead{display:flex;align-items:flex-start;gap:18px}
+.big{font:600 60px/0.9 var(--mono);color:var(--v1)}
+.sechead h2{font-size:24px}
+.kt{font-weight:600;font-size:18px;border-left:3px solid var(--v1);padding:4px 0 4px 12px;margin-top:6px}
+h3{font-size:18px}
+.block{display:flex;flex-direction:column;gap:12px}
+ul.b{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+.mq{display:flex;flex-direction:column;gap:6px}
+.mq .q{font-size:21px;font-weight:600;line-height:1.45}
+.mq .en{color:var(--muted);font-size:15px}
+.tag{font:500 12.5px var(--mono);padding:1px 8px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);white-space:nowrap}
+.tag.ok{border-color:var(--ok);color:var(--ok)}
+.tag.todo{border-color:var(--muted);color:var(--muted)}
+/* gain concept */
+.concept{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center}
+@media (max-width:820px){.concept{grid-template-columns:minmax(0,1fr)}}
+svg.plot{width:100%;height:auto;display:block}
+.eq{font:500 16px var(--mono);background:var(--soft);border-radius:8px;padding:8px 12px;overflow-x:auto;white-space:nowrap}
+/* SQ chain */
+.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+@media (max-width:880px){.chain{grid-template-columns:minmax(0,1fr);gap:24px}}
+.sq{position:relative;display:flex;flex-direction:column;gap:8px}
+.sq .id{font:600 14px var(--mono);color:var(--v1)}
+.sq .n{font-weight:700;font-size:19px}
+.sq .how{font-size:15px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.sq .nl{font:500 13px var(--mono);color:var(--pm)}
+.chain .sq:not(:last-child)::after{content:"→";position:absolute;right:-25px;top:40%;font:600 22px var(--mono);color:var(--muted)}
+@media (max-width:880px){.chain .sq:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-25px}}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.tile .v{font:600 28px var(--mono);font-variant-numeric:tabular-nums}
+.tile .l{font-size:14px;color:var(--muted)}
+.shape{font:500 19px var(--mono);overflow-x:auto;white-space:nowrap}
+.shape b{color:var(--v1)}
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{padding:9px 13px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--muted);background:var(--soft)}
+tr:last-child td{border-bottom:none}
+td.us{font-weight:600}
+td.num,th.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+/* charts */
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:880px){.panels{grid-template-columns:minmax(0,1fr)}}
+.panel{display:flex;flex-direction:column;gap:6px}
+.panel .st{font-size:14.5px}
+.panel .st b{font-family:var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--muted)}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg i{display:inline-block;width:22px;height:0;border-top:2px solid var(--muted)}
+.lg i.thin{border-top-width:1px;opacity:.6}
+.lg i.thick{border-top-width:3.5px;border-color:var(--ink)}
+.lg i.dash{border-top-style:dashed}
+.lg i.dot{border-top-style:dotted;border-top-width:2.5px}
+svg.plot text{fill:var(--ink);font-family:var(--sans)}
+svg.plot .mu{fill:var(--muted)}
+.ax{stroke:var(--muted);stroke-width:1.2}
+.gr{stroke:var(--line);stroke-dasharray:3 4}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:880px){.two{grid-template-columns:minmax(0,1fr)}}
+.why{display:flex;flex-direction:column;gap:8px}
+.why .h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700}
+/* flow */
+.flow{display:flex;flex-direction:column;gap:10px}
+.frow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.fb{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15.5px;flex:1 1 180px;min-width:0}
+.fb b{display:block;font-size:13px;font-family:var(--mono);color:var(--muted);font-weight:500}
+.fb.sq{border-color:var(--v1)}
+.fb.sq b{color:var(--v1)}
+.fa{align-self:center;font:600 20px var(--mono);color:var(--muted);flex:0 0 auto}
+.down{text-align:center;font:600 20px var(--mono);color:var(--muted);line-height:1}
+/* known results */
+.known{display:flex;flex-direction:column;gap:10px}
+.kr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:620px){.kr{grid-template-columns:minmax(0,1fr);gap:4px}}
+.kr .tag{justify-self:start;margin-top:3px}
+.ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:880px){.ph{grid-template-columns:minmax(0,1fr)}}
+.phc{border:1.5px dashed var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.phc .t{font-weight:700}
+.phc .ax2{font:500 13.5px var(--mono);color:var(--muted)}
+/* references */
+.refs{border-top:2px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.refs .hd{font:600 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.ref{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.ref button{all:unset;cursor:zoom-in;display:block;background:#fff;border-bottom:1px solid var(--line)}
+.ref button:focus-visible{outline:2px solid var(--v1);outline-offset:-2px}
+.ref img{display:block;width:100%;height:130px;object-fit:contain;background:#fff}
+.ref .m{padding:9px 11px;display:flex;flex-direction:column;gap:3px}
+.ref .src{font:600 13px var(--mono)}
+.ref .src.k{color:var(--v1)}
+.ref .src.r{color:var(--am)}
+.ref .use{font-size:14.5px}
+.ref.txt .quote{padding:12px;font-size:14px;font-family:var(--mono);background:var(--soft);border-bottom:1px solid var(--line);min-height:130px}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:min(1100px,94vw);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog img{display:block;max-width:100%;max-height:80vh;background:#fff}
+dialog .bar2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;font-size:14px}
+dialog button{font:inherit;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:4px 12px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+/* v3 additions */
+.why3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:880px){.why3{grid-template-columns:minmax(0,1fr)}}
+.why3>div{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:16px;min-width:0}
+.why3 .k{display:block;font:600 13px var(--mono);color:var(--v1);margin-bottom:2px}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+@media (max-width:880px){.steps3{grid-template-columns:minmax(0,1fr);gap:24px}}
+.st3{position:relative;display:flex;flex-direction:column;gap:10px}
+.steps3 .st3:not(:last-child)::after{content:"→";position:absolute;right:-25px;top:22px;font:600 22px var(--mono);color:var(--muted)}
+@media (max-width:880px){.steps3 .st3:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-25px}}
+.st3 .hd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.st3 .hd .id{font:600 14px var(--mono);color:var(--v1)}
+.st3 .hd .n{font-weight:700;font-size:18px}
+.st3 .why1{font-size:15.5px;color:var(--muted)}
+.st3 .crit{font-size:15.5px;border-top:1px dashed var(--line);padding-top:8px}
+.st3 .lbl,.st3 .out>span:first-child{display:inline-block;font:600 12.5px var(--mono);padding:1px 8px;border-radius:999px;margin-right:8px}
+.st3 .lbl{background:var(--soft);color:var(--muted)}
+.st3 .out{font-size:15.5px}
+.ok2{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.mid2{background:color-mix(in srgb,var(--am) 18%,transparent);color:var(--am)}
+.no2{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.st3 .pre{display:block;font:500 13px var(--mono);color:var(--am);margin-top:2px}
+.st3 .out.hit{background:var(--soft);border-radius:8px;padding:6px 8px;margin-inline:-8px;outline:1.5px solid var(--v1)}
+.st3 .res{display:block;font:600 12.5px var(--mono);color:var(--v1);margin-top:2px}
+
+.fig3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:880px){.fig3{grid-template-columns:minmax(0,1fr)}}
+.fig3b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:16px;align-items:start}
+@media (max-width:880px){.fig3b{grid-template-columns:minmax(0,1fr)}}
+.cap{font-size:14px;color:var(--muted);line-height:1.5}
+.concl{border-left:4px solid var(--v1);background:var(--soft);border-radius:0 10px 10px 0;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.card.concl{border:1px solid var(--line);border-left:4px solid var(--v1)}
+.concl .ch{font:600 13.5px var(--mono);color:var(--v1);letter-spacing:.04em}
+.concl .stat{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px}
+.key{border:2px solid var(--v1)}
+.key .ch{font:600 14px var(--mono);color:var(--v1);letter-spacing:.08em}
+#c_key{max-width:760px;width:100%;margin-inline:auto}
+.big1{font-size:21px;font-weight:700;line-height:1.5;text-wrap:balance}
+.ga{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.gb{flex:1 1 150px;min-width:0;border-radius:10px;padding:10px 12px;font-weight:600;font-size:15.5px;border:1.5px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:3px}
+.gb small{font-weight:400;font-size:13.5px;color:var(--muted)}
+.gb.st{border-color:var(--muted)}
+.gb.g{border-color:var(--v1)} .gb.g.out{background:color-mix(in srgb,var(--v1) 14%,var(--surface))}
+.gb.ad{border-color:var(--pm)} .gb.ad.out{background:color-mix(in srgb,var(--pm) 12%,var(--surface))}
+.gb.r{border-color:var(--am)} .gb.r.out{background:color-mix(in srgb,var(--am) 14%,var(--surface))}
+.ga-ar{align-self:center;font:600 20px var(--mono);color:var(--muted)}
+@media (max-width:620px){.ga{flex-direction:column}.ga-ar{transform:rotate(90deg)}}
+mjx-container{color:inherit}
+mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.mathblock{overflow-x:auto;padding:4px 2px}
+.mathblock mjx-container{margin:6px 0!important}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px 20px;align-items:start}
+@media (max-width:820px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.fgrid .lab{font-weight:600}
+.fgrid .exp{font-size:15px;color:var(--muted)}
+.sqm{display:flex;flex-direction:column;gap:10px}
+.sqm .hd{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.sqm .hd .id{font:600 15px var(--mono);color:var(--v1)}
+.sqm .hd .n{font-weight:700;font-size:18px}
+.sqm .src2{font-size:14px;color:var(--muted)}
+details.more{border:1px dashed var(--line);border-radius:10px;padding:10px 14px;background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600;color:var(--v1)}
+details.more[open] summary{margin-bottom:10px}
+.fig2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:880px){.fig2{grid-template-columns:minmax(0,1fr)}}
+.fig2 .col{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fig2 .col h4{margin:0;font-size:17px}
+.fig2 .col .st{font-size:14.5px}
+.rowlab{font:600 13px var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.lg i.real{border-top:3.5px solid var(--ink)}
+.lg i.shuf{border-top:3px dashed var(--muted)}
+.lg i.mouse{border-top:1px solid var(--ink);opacity:.35}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},startup:{typeset:true}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.min.js" async></script>
+
+<div class="wrap">
+<nav class="rail" aria-label="QDAFI">
+  <a href="#q">Q</a><a href="#d">D</a><a href="#a">A</a><a href="#f">F</a><a href="#i">I</a>
+</nav>
+<main>
+
+<header class="top">
+  <div class="eyebrow">NDS Final · K + Nellie · 更新 2026-12-14</div>
+  <h1>全脑共享调制与 V1 的信息饱和</h1>
+  <div class="sub">Allen Neuropixels · 32 只鼠 · 与 Nellie repo 的 H1–H3 合并</div>
+</header>
+
+<!-- ================= Q ================= -->
+<section id="q">
+  <div class="sechead"><div class="big">Q</div><div><h2>问题</h2><div class="kt">V1 的信息饱和，有多少来自全脑共享调制？剩下的来自哪？</div></div></div>
+
+  <div class="card mq">
+    <div class="q">在小鼠 V1 中，关于光栅方向的线性 Fisher 信息随神经元数 \(N\) 增长并趋于饱和。这种饱和有多大比例来自由行为状态（跑步、觉醒）驱动的全脑共享调制？除去这部分后，剩余的饱和由哪些噪声成分决定？</div>
+    <div class="en">In mouse V1, linear Fisher information about grating direction saturates with population size N. How much of this saturation is attributable to brain-wide, behavioural-state-driven shared modulation, and which noise components set the saturation that remains once it is removed?</div>
+  </div>
+
+  <div class="card concept">
+    <div class="block">
+      <h3>全脑共享调制（gain）</h3>
+      <ul class="b">
+        <li>跑步、觉醒时，全脑 neuron 按同一个倍数 \(g_t\) 一起变强或变弱</li>
+        <li>同一个刺激、不同 trial 都在变，所以它属于噪声</li>
+      </ul>
+      <div class="mathblock">\[ r_{t,i} = g_t\,\mu_{c(t),i} + \eta_{t,i} \]</div>
+      <ul class="b">
+        <li>对一对刺激 A、B，它的协方差里有一项正好沿信号方向 \(\Delta=\mu_A-\mu_B\)：</li>
+      </ul>
+      <div class="mathblock">\[ \tfrac12\left(\mu_A\mu_A^{\top}+\mu_B\mu_B^{\top}\right)= m\,m^{\top}+\tfrac14\,\Delta\Delta^{\top} \]</div>
+      <ul class="b">
+        <li>每个 neuron 跟随 \(g_t\) 的程度相同时，\(d'^2 \le 4/\sigma_g^2\)（H2）；程度不同时，这个上界不再成立（H3）</li>
+      </ul>
+    </div>
+    <svg class="plot" viewBox="0 0 360 250" role="img" aria-label="两个刺激的响应云，gain 波动沿平均响应方向，其中一部分沿信号方向 Δ">
+      <line x1="40" y1="220" x2="340" y2="220" class="ax"/><line x1="40" y1="220" x2="40" y2="20" class="ax"/>
+      <text x="335" y="240" text-anchor="end" font-size="13" class="mu">neuron 1</text>
+      <text transform="translate(22 30) rotate(-90)" text-anchor="end" font-size="13" class="mu">neuron 2</text>
+      <line x1="40" y1="220" x2="320" y2="40" stroke="var(--muted)" stroke-dasharray="4 4"/>
+      <text x="296" y="34" font-size="13" class="mu">gain 方向</text>
+      <ellipse cx="160" cy="150" rx="70" ry="16" transform="rotate(-33 160 150)" fill="var(--v1)" fill-opacity=".22" stroke="var(--v1)"/>
+      <ellipse cx="230" cy="122" rx="70" ry="16" transform="rotate(-33 230 122)" fill="var(--am)" fill-opacity=".22" stroke="var(--am)"/>
+      <text x="118" y="190" font-size="14" style="fill:var(--v1)">刺激 A</text>
+      <text x="262" y="160" font-size="14" style="fill:var(--am)">刺激 B</text>
+      <line x1="160" y1="150" x2="226" y2="124" stroke="var(--warn)" stroke-width="2.4"/>
+      <polygon points="230,122 219,122 224,131" fill="var(--warn)"/>
+      <text x="178" y="126" font-size="15" font-weight="600" style="fill:var(--warn)">Δ</text>
+    </svg>
+  </div>
+
+  <div class="chain">
+    <div class="card sq">
+      <div class="id">SQ1 · 身份</div>
+      <div class="n">V1 噪声里方差最大的成分，是不是全脑共享调制？</div>
+      <div class="how">它占噪声方差多少？和跑速相关多少？</div>
+      <div class="nl">对应 Nellie H1</div>
+    </div>
+    <div class="card sq">
+      <div class="id">SQ2 · 作用</div>
+      <div class="n">从 V1 中除去它之后，饱和怎么变？</div>
+      <div class="how">\(n_{1/2}\)、\(I_\infty\)、\(c\) 各变多少？</div>
+      <div class="nl">对应 H2、H3</div>
+    </div>
+    <div class="card sq">
+      <div class="id">SQ3 · 剩余</div>
+      <div class="n">剩下的饱和来自哪些噪声成分？为什么只有 V1 有？</div>
+      <div class="how">沿信号方向的噪声随 \(N\) 增长吗？V1 和其他区一样吗？</div>
+      <div class="nl">对应 Rumyantsev Fig. 4</div>
+    </div>
+  </div>
+
+  <div class="refs">
+    <div class="hd">论文参考 · Q</div>
+    <div class="rgrid">
+      <div class="ref"><button type="button" data-cap="Rumyantsev 2020 Nature · Fig. 4a–g · p.104"><img src="{{R_fig4}}" alt="Rumyantsev Fig 4"></button>
+        <div class="m"><span class="src r">Rumyantsev 2020 · Fig. 4 · p.104</span><span class="use">最大的噪声模式和信号垂直；设上限的是沿信号的小模式。没说最大的是什么 → SQ1、SQ3</span></div></div>
+      <div class="ref"><button type="button" data-cap="Rumyantsev 2020 Nature · Extended Data Fig. 1a–f · PDF p.15"><img src="{{R_ed1}}" alt="Rumyantsev ED Fig 1"></button>
+        <div class="m"><span class="src r">Rumyantsev 2020 · ED Fig. 1 · PDF p.15</span><span class="use">相关是帮忙还是有害，取决于它和信号的方向</span></div></div>
+      <div class="ref"><button type="button" data-cap="Kafashan 2021 Nat Commun · Fig. 1a–b · p.2"><img src="{{K_fig1ab}}" alt="Kafashan Fig 1a-b"></button>
+        <div class="m"><span class="src k">Kafashan 2021 · Fig. 1a–b · p.2</span><span class="use">neuron 少时，有没有上限很难区分 → 要跨多只鼠检验</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= D ================= -->
+<section id="d">
+  <div class="sechead"><div class="big">D</div><div><h2>数据与方法</h2><div class="kt">一个饱和指标，三个 SQ 各加一步。</div></div></div>
+
+  <div class="tiles">
+    <div class="card tile"><div class="v">32</div><div class="l">只鼠（BO1.1 全部）</div></div>
+    <div class="card tile"><div class="v">8</div><div class="l">个区同时记录</div></div>
+    <div class="card tile"><div class="v">163</div><div class="l">个“区 × 鼠”，N ≥ 30</div></div>
+    <div class="card tile"><div class="v">15</div><div class="l">次重复 / 条件</div></div>
+    <div class="card tile"><div class="v">287</div><div class="l">个非视觉 unit / 鼠（中位数）</div></div>
+  </div>
+
+  <div class="card block">
+    <h3>一份数据（一个区 × 一只鼠）</h3>
+    <div class="mathblock">\[ X \in \mathbb{R}^{C\times R\times N},\qquad C = 40\ (8\ \text{方向}\times 5\ \text{TF}),\quad R\approx 15,\quad N_{\text{V1}} = 35\text{–}113 \]</div>
+    <ul class="b small">
+      <li>每格是 0.05–2.0 s 内的 spike 数 / 1.95 s（Hz）；QC：isi &lt; 0.5，amp cutoff &lt; 0.1，presence &gt; 0.9</li>
+      <li>每个 trial 还有跑速，以及同一只鼠非视觉区的 unit（用来量 \(g_t\)）</li>
+    </ul>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th></th><th>我们 · BO1.1</th><th>Nellie · FC</th><th>Kafashan 2021</th><th>Rumyantsev 2020</th></tr></thead>
+      <tbody>
+        <tr><td>记录</td><td class="us">Neuropixels</td><td>Neuropixels</td><td>双光子 calcium</td><td>双光子 calcium</td></tr>
+        <tr><td>鼠 / session</td><td class="us">32 / 32</td><td>8 / 8</td><td>4 / 16</td><td>5 / 5</td></tr>
+        <tr><td>区</td><td class="us">8 个区，分开分析</td><td>7 个视觉皮层区合并</td><td>V1 L2/3</td><td>V1 L2/3</td></tr>
+        <tr><td>N（每次）</td><td class="us">30–198（V1 35–113）</td><td>≤ 120</td><td>273–386</td><td>1,031–2,191</td></tr>
+        <tr><td>条件 × 重复</td><td class="us">40 × 15</td><td>4 方向 × 2 contrast × 75</td><td>8 方向 × ≥ N</td><td>2 × 217–332</td></tr>
+        <tr><td>跑步</td><td class="us">保留</td><td>保留</td><td>保留</td><td>排除</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card why">
+    <div class="h">前提：为什么主分析只用 V1 <span class="tag">待 double-check</span></div>
+    <ul class="b">
+      <li>32 只鼠 8 个区里，只有 V1 的饱和显著：\(n_{1/2}\approx 370\)，21/30 只鼠截距 &gt; 0，\(p = 0.003\)（见 F）</li>
+      <li>不是数据不够：\(n_{1/2}\le 1{,}000\) 的饱和，在每个区都能 95–100% 测出（下方展开）</li>
+      <li>不是 V1 的 neuron 更多：都截到 \(N = 60\)，V1 仍显著（\(p = 0.001\)），其他区仍不显著</li>
+      <li>两篇论文都只看 V1，结果能直接对比；其他 7 个区留作 SQ3 的对照</li>
+    </ul>
+    <details class="more">
+      <summary>补充证据：用答案已知的假数据校准，能测出多弱的饱和？</summary>
+      <div class="block">
+        <div id="power" class="chart"></div>
+        <div class="muted small">每只鼠的 \(N\)、trial 数和 tuning 都照真实数据，只把噪声换成答案已知的版本，跑同一套流程，各重复 20 次。没有饱和时误报约 5%；\(n_{1/2}\le 1{,}000\) 时检出 ≥ 95%；80% 检出界限在 1,300（PM）到 2,500（V1）之间；估计偏差 ≤ 0.0002。</div>
+      </div>
+    </details>
+  </div>
+
+  <div class="flow" aria-label="流程">
+    <div class="frow">
+      <div class="fb"><b>数据</b>32 只鼠 · 8 个区</div><span class="fa">→</span>
+      <div class="fb"><b>饱和指标</b>每只鼠每个区算 \(I(N)\) 和 \(n_{1/2}\)</div><span class="fa">→</span>
+      <div class="fb"><b>选区</b>只有 V1 显著 → 主分析用 V1</div><span class="fa">→</span>
+      <div class="fb"><b>量 \(g_t\)</b>非视觉区 unit；跑轮 → 跑速</div>
+    </div>
+    <div class="down">↓</div>
+    <div class="frow">
+      <div class="fb sq"><b>SQ1 身份</b>V1 噪声第一主轴 vs \(g_t\) 的方向</div><span class="fa">→</span>
+      <div class="fb sq"><b>SQ2 作用</b>原始 / 除以 \(g_t\) / 只用静止 trial，各算 \(n_{1/2}\)</div><span class="fa">→</span>
+      <div class="fb sq"><b>SQ3 剩余</b>按噪声成分拆信息；沿信号的噪声 vs \(N\)</div>
+    </div>
+  </div>
+
+  <div class="card block">
+    <h3>饱和指标（所有 SQ 共用）</h3>
+    <div class="fgrid">
+      <div class="lab">信号：相邻 45° 方向的响应差</div>
+      <div class="mathblock">\[ f' = \frac{1}{5}\sum_{\text{TF}}\frac{\mu_{\theta+\delta\theta,\text{TF}}-\mu_{\theta,\text{TF}}}{\delta\theta},\quad \delta\theta=\frac{\pi}{4} \]</div>
+      <div class="lab">噪声：40 个条件合并的残差协方差</div>
+      <div class="mathblock">\[ \hat\Sigma=\frac{1}{\nu}\sum_{t}\big(r_t-\mu_{c(t)}\big)\big(r_t-\mu_{c(t)}\big)^{\top},\quad \nu=T-40 \]</div>
+      <div class="lab">线性 Fisher 信息（去偏，Kanitscheider 2015）<div class="exp">8 对方向取平均；神经元随机加入 400 次取平均</div></div>
+      <div class="mathblock">\[ \hat I(N)=\frac{\nu-N-1}{\nu}\,f'^{\top}\hat\Sigma^{-1}f'-\frac{N}{\delta\theta^{2}}\Big(\frac{1}{T_1}+\frac{1}{T_2}\Big) \]</div>
+      <div class="lab">饱和模型（Kafashan 2021）</div>
+      <div class="mathblock">\[ I(N)=\frac{cN}{1+cN/I_\infty}\;\Longleftrightarrow\;\frac{1}{I(N)}=\frac{1}{c}\cdot\frac{1}{N}+\frac{1}{I_\infty} \]</div>
+      <div class="lab">饱和指标<div class="exp">信息达到上限一半时的神经元数</div></div>
+      <div class="mathblock">\[ n_{1/2}=\frac{I_\infty}{c},\qquad I(n_{1/2})=\tfrac12 I_\infty \]</div>
+    </div>
+    <ul class="b small">
+      <li><b>为什么它能衡量饱和</b>：神经元相互独立时信息线性相加，\(1/I\) 对 \(1/N\) 过原点（截距 0，\(n_{1/2}=\infty\)）。有沿信号方向的相关噪声时，信息趋向有限的 \(I_\infty\)，截距 &gt; 0。\(n_{1/2}\) 的单位是“个神经元”，可以直接和论文比。</li>
+      <li><b>检验</b>：每只鼠在 \(N\ge 10\) 上拟合直线，得到 \(q = \text{截距}/\text{斜率} = 1/n_{1/2}\)；跨鼠做单侧 \(t\) 检验 \(q &gt; 0\)。</li>
+      <li><b>shuffle 对照</b>：每个条件内，对每个 neuron 独立打乱 trial，去掉噪声相关，相当于“神经元相互独立”。</li>
+    </ul>
+  </div>
+
+  <div class="card sqm">
+    <div class="hd"><span class="id">SQ1</span><span class="n">V1 最大的噪声成分是不是 \(g_t\)？</span></div>
+    <div class="fgrid">
+      <div class="lab">每个 trial 的共享调制<div class="exp">\(\mathcal{R}\) = 非视觉区 unit，和 V1 不重叠；分母用不含 trial \(t\) 的条件均值（Nellie <code>gain_estimate</code>）</div></div>
+      <div class="mathblock">\[ \hat g_t=\frac{\sum_{j\in\mathcal{R}} r_{t,j}}{\sum_{j\in\mathcal{R}}\bar\mu^{(-t)}_{c(t),j}} \]</div>
+      <div class="lab">每个 V1 neuron 跟随 \(g_t\) 的程度</div>
+      <div class="mathblock">\[ \beta_i=\frac{\operatorname{Cov}\!\big(r_{t,i}-\mu_{c(t),i},\,\hat g_t\big)}{\operatorname{Var}(\hat g_t)} \]</div>
+      <div class="lab">和噪声第一主轴的对齐<div class="exp">\(e_1\)：V1 噪声协方差 \(\hat\Sigma\) 最大特征值的特征向量。null：在条件内打乱 \(\hat g_t\)</div></div>
+      <div class="mathblock">\[ \big|\cos(e_1,\beta)\big|,\qquad \frac{\lambda_1}{\sum_\alpha\lambda_\alpha},\qquad \operatorname{corr}\big(\hat g_t,\ \text{跑速}_t\big) \]</div>
+    </div>
+    <div class="src2">为什么用非视觉区量 \(g_t\)：用 V1 自己量，再拿来解释 V1 的噪声，结果必然对齐（循环论证）；非视觉区不编码光栅，量到的是纯粹的状态波动。</div>
+  </div>
+
+  <div class="card sqm">
+    <div class="hd"><span class="id">SQ2</span><span class="n">除去 \(g_t\) 后，饱和怎么变？</span></div>
+    <div class="fgrid">
+      <div class="lab">三个版本，同一个饱和指标</div>
+      <div class="mathblock">\[ \text{原始 } r_{t,i};\qquad \tilde r_{t,i}=\frac{r_{t,i}}{\hat g_t};\qquad \text{只用跑速}\lt 1\ \text{cm/s 的 trial} \]</div>
+      <div class="lab">每只鼠读三个数，跨鼠配对比较（Wilcoxon）</div>
+      <div class="mathblock">\[ n_{1/2},\qquad I_\infty\ (\text{截距}^{-1}),\qquad c\ (\text{斜率}^{-1}) \]</div>
+    </div>
+    <div class="src2">静止 trial 只占一部分，而且各条件不齐，所以主版本用除以 \(\hat g_t\)；假数据校准已确认 trial 减半时估计仍无偏。</div>
+  </div>
+
+  <div class="card sqm">
+    <div class="hd"><span class="id">SQ3</span><span class="n">剩下的饱和来自哪些噪声成分？</span></div>
+    <div class="fgrid">
+      <div class="lab">把信息按噪声主轴拆开<div class="exp">\(\lambda_\alpha, e_\alpha\)：除去 \(g_t\) 后噪声协方差的特征值和特征向量</div></div>
+      <div class="mathblock">\[ I=\sum_\alpha\frac{\big(f'^{\top}e_\alpha\big)^2}{\lambda_\alpha} \]</div>
+      <div class="lab">沿信号方向的噪声随 \(N\) 的变化<div class="exp">有信息限制性相关时，real 随 \(N\) 增长，shuffle 不增长（Rumyantsev Fig. 4d–g）</div></div>
+      <div class="mathblock">\[ \sigma^2_{\parallel}(N)=\hat u^{\top}\hat\Sigma\,\hat u,\qquad \hat u=\frac{f'}{\lVert f'\rVert} \]</div>
+    </div>
+    <div class="src2">V1 和其他 7 个区做同样的分析：如果 \(\sigma^2_{\parallel}\) 只在 V1 随 \(N\) 增长，就解释了为什么只有 V1 饱和。</div>
+  </div>
+
+  <div class="refs">
+    <div class="hd">论文参考 · D</div>
+    <div class="rgrid">
+      <div class="ref"><button type="button" data-cap="Kafashan 2021 Nat Commun · Fig. 4b · p.6"><img src="{{K_fig4b}}" alt="Kafashan Fig 4b"></button>
+        <div class="m"><span class="src k">Kafashan 2021 · Fig. 4b · p.6</span><span class="use">\(1/I\) 对 \(1/N\) 是直线，截距 \(=1/I_\infty\) → 我们的饱和指标</span></div></div>
+      <div class="ref"><button type="button" data-cap="Rumyantsev 2020 Nature · Fig. 3f–g · p.103"><img src="{{R_fig3f}}" alt="Rumyantsev Fig 3f"></button>
+        <div class="m"><span class="src r">Rumyantsev 2020 · Fig. 3f · p.103</span><span class="use">\(d'^2 = sn/(1+\varepsilon n)\)，\(n_{1/2}=1/\varepsilon\approx 530\)</span></div></div>
+      <div class="ref"><button type="button" data-cap="Kafashan 2021 Nat Commun · Fig. 8a–d · p.10"><img src="{{K_fig8}}" alt="Kafashan Fig 8"></button>
+        <div class="m"><span class="src k">Kafashan 2021 · Fig. 8 · p.10</span><span class="use">把信息按噪声主轴拆开 → SQ3</span></div></div>
+      <div class="ref"><button type="button" data-cap="Rumyantsev 2020 Nature · Extended Data Fig. 8c–f · PDF p.28"><img src="{{R_ed8}}" alt="Rumyantsev ED Fig 8"></button>
+        <div class="m"><span class="src r">Rumyantsev 2020 · ED Fig. 8 · PDF p.28</span><span class="use">用答案已知的模型（含 gain）检验方法 → 我们的假数据校准</span></div></div>
+      <div class="ref txt"><div class="quote">“because locomotion modulates vision we analysed only trials with locomotor speeds of less than 0.2 mm s⁻¹”</div>
+        <div class="m"><span class="src r">Rumyantsev 2020 · 正文 · p.101</span><span class="use">他们排除了跑步；我们把它当研究对象</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= A ================= -->
+<section id="a">
+  <div class="sechead"><div class="big">A</div><div><h2>为什么这样设计</h2><div class="kt">先找到最大的噪声，再拿掉它看饱和，最后看剩下的是什么。</div></div></div>
+
+  <div class="card block">
+    <h3>为什么问这个问题</h3>
+    <div class="why3">
+      <div><span class="k">已知</span>V1 的信息随 \(N\) 饱和；原因是沿信号方向的噪声（Rumyantsev、Kafashan）</div>
+      <div><span class="k">不知道</span>这部分噪声是什么。最大的噪声成分是谁，论文没说；跑步 trial 还被排除了</div>
+      <div><span class="k">我们能补</span>spike 数据保留了跑步；同一只鼠有非视觉区，可以独立量出全脑共享调制 \(\hat g_t\)</div>
+    </div>
+  </div>
+
+  <div class="steps3">
+    <div class="card st3">
+      <div class="hd"><span class="id">SQ1</span><span class="n">先确认嫌疑对象</span></div>
+      <div class="why1">全脑共享调制是 V1 最大的噪声，才值得拿掉它看饱和怎么变。</div>
+      <div class="crit"><span class="lbl">判据</span>\(|\cos(e_1,\beta)|\) 显著高于打乱 \(\hat g_t\) 的 null，且 \(\hat g_t\) 与跑速相关</div>
+      <div class="out hit"><span class="ok2">是</span>最大噪声 = 跑步相关的全脑调制 → 进入 SQ2<span class="res">实际结果</span></div>
+      <div class="out"><span class="no2">否</span>最大噪声是 V1 局部的 → SQ2 改为直接拿掉噪声第一主轴</div>
+    </div>
+    <div class="card st3">
+      <div class="hd"><span class="id">SQ2</span><span class="n">拿掉它，饱和还在吗</span></div>
+      <div class="why1">最大不等于有害。只有拿掉以后看饱和指标，才知道它贡献了多少。</div>
+      <div class="crit"><span class="lbl">判据</span>同一只鼠，三个版本的 \(q=1/n_{1/2}\) 配对比较；另看 \(I_\infty\)、\(c\)</div>
+      <div class="out"><span class="ok2">消失</span>\(q\to 0\)：V1 的饱和主要来自它</div>
+      <div class="out hit"><span class="mid2">减弱</span>\(q\) 变小但 \(&gt;0\)：它贡献一部分 → SQ3 找剩下的<span class="res">实际结果</span></div>
+      <div class="out"><span class="no2">不变</span>饱和和它无关 → SQ3 找真正的来源</div>
+    </div>
+    <div class="card st3">
+      <div class="hd"><span class="id">SQ3</span><span class="n">剩下的是什么</span></div>
+      <div class="why1">SQ2 只要不是“消失”，就还有别的噪声在限制信息。这一步也回答：为什么只有 V1 饱和。</div>
+      <div class="crit"><span class="lbl">判据</span>\(\sigma^2_\parallel(N)\) 在 real 里随 \(N\) 增长、shuffle 里不增长；损失集中在哪些主轴</div>
+      <div class="out"><span class="ok2">只在 V1</span>沿信号的噪声只在 V1 累积 → 解释了区域差异</div>
+      <div class="out hit"><span class="mid2">各区都有</span>其他区被“帮忙”的相关抵消了 → 区别在相关结构<span class="res">实际结果</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= F ================= -->
+<section id="f">
+  <div class="sechead"><div class="big">F</div><div><h2>结果</h2><div class="kt">V1 的饱和约一半来自全脑共享调制；另一半来自沿信号方向的噪声，而这种噪声各区都有。</div></div></div>
+
+  <div class="card block">
+    <h3>饱和指标：V1 饱和，PM 边界，AM 不饱和</h3>
+    <div class="legend">
+      <span class="lg"><i class="real"></i>真实数据（中位数，彩色）</span>
+      <span class="lg"><i class="shuf"></i>shuffle：打乱 trial，神经元相互独立（中位数，灰色）</span>
+      <span class="lg"><i class="mouse"></i>单只鼠（真实数据）</span>
+    </div>
+    <div class="rowlab">上：信息随神经元数增长 · 下：同一数据画成 \(1/I\) 对 \(1/N\)，直线和纵轴的交点 = 截距 \(1/I_\infty\)</div>
+    <div class="fig2" id="fig2"></div>
+    <div class="muted small">为了让每条曲线由同一批鼠组成，图里只画 \(N\ge 50\) 的鼠，都截到 50 个神经元。图下的统计量来自全部鼠、各自全部的 \(N\)。纵轴单位 rad⁻²。</div>
+  </div>
+
+  <div class="two">
+    <div class="card block chart">
+      <h3>V1 的 \(n_{1/2}\) 和两篇论文同一量级</h3>
+      <div id="nhalf"></div>
+      <div class="muted small">Kafashan 只报了 N95“数万”，这里按 \(n_{1/2}=N_{95}/19\) 换算，是粗略范围。</div>
+    </div>
+    <div class="card concl">
+      <div class="ch">基线结论</div>
+      <div>在 8 个区中，只有 V1 的线性 Fisher 信息随 \(N\) 显著饱和（\(n_{1/2}\approx 370\)，与 calcium 研究同一量级）。其他区的 real 信息高于 shuffle（1.2–1.7 倍），即在已记录的 \(N\) 范围内，噪声相关总体上提高了信息。</div>
+      <div class="stat">V1：21/30 只鼠截距 &gt; 0，单侧 \(t\) 检验 \(p=0.003\)；PM \(p=0.05\)；假数据校准：误报 ≈ 5%，\(n_{1/2}\le 1{,}000\) 检出 ≥ 95%</div>
+    </div>
+  </div>
+
+  <div class="card block">
+    <div class="sqm"><div class="hd"><span class="id">SQ1</span><span class="n">V1 方差最大的噪声成分是否为全脑共享调制？</span></div></div>
+    <div class="fig3"><div id="c1a"></div><div id="c1b"></div><div id="c1c"></div></div>
+    <div class="cap">(a) 噪声协方差的特征值谱。(b) 各主成分 \(e_\alpha\) 与耦合向量 \(\beta\) 的 \(|\cos|\)；虚线 = 打乱 \(\hat g_t\) 的 null。(a)(b) 为 30 只鼠的中位数，阴影 = 四分位距。(c) 每个主成分的方差占比 vs 信号投影占比（30 只鼠 × 前 15 个主成分），红 = 第一主成分。版式仿 Rumyantsev 2020 Fig. 4e–g。</div>
+    <div class="concl">
+      <div class="ch">结论 · 是</div>
+      <div>V1 噪声的第一主成分与各神经元对全脑共享调制的耦合向量 \(\beta\) 高度共线，从第二主成分起共线性即消失。第一主成分单独占噪声方差的 36%，却只携带 0.1% 的信息。全脑共享调制与跑速正相关，因此 V1 方差最大的噪声成分是由行为状态驱动的全脑共享调制。</div>
+      <div class="stat">\(|\cos(e_1,\beta)|=0.94\)（null 0.46），第二主成分 0.23；\(n=30\)，Wilcoxon \(p=6.5\times10^{-8}\)；\(\operatorname{corr}(\hat g_t,\text{跑速})=0.68\)（30/30 &gt; 0）</div>
+    </div>
+  </div>
+
+  <div class="card block">
+    <div class="sqm"><div class="hd"><span class="id">SQ2</span><span class="n">除去全脑共享调制后，饱和如何变化？</span></div></div>
+    <div class="fig3"><div id="c2a"></div><div id="c2b"></div><div id="c2c"></div></div>
+    <div class="cap">(a)(b) V1 的 \(I(N)\)，双对数坐标。实线 = 实测（\(N\ge 50\) 的 23 只鼠的中位数，阴影 = 四分位距）；虚线 = 饱和模型外推（\(c\) 取中位数，\(n_{1/2}\) 由跨鼠平均 \(q\) 得到）；点线 = \(I_\infty\)。红 = shuffle（神经元相互独立）。(c) 每只鼠原始 vs 除以 \(\hat g_t\) 后的 \(q=1/n_{1/2}\)；对角线下方 = 饱和减弱。版式仿 Kafashan 2021 Fig. 3c–d。</div>
+    <div class="concl">
+      <div class="ch">结论 · 减弱约一半</div>
+      <div>用 \(\hat g_t\) 对每个 trial 的响应归一化后，V1 的饱和显著减弱，\(n_{1/2}\) 约增加一倍；只用静止 trial 得到同向结果。归一化后 \(q&gt;0\) 不再显著，所以全脑共享调制解释了约一半的饱和；剩余部分是否为零，现有样本不能确定。</div>
+      <div class="stat">\(q\) 下降：23/30 只鼠，配对 Wilcoxon \(p=0.002\)；中位数 1.83 → 0.86（×10⁻³，−53%）；\(n_{1/2}\) 417 → 768；静止 19/24，\(p=0.004\)；归一化后 \(q&gt;0\)：\(p=0.11\)</div>
+    </div>
+  </div>
+
+  <div class="card block">
+    <div class="sqm"><div class="hd"><span class="id">SQ3</span><span class="n">剩余的饱和来自哪些噪声成分？</span></div></div>
+    <div class="fig3b"><div id="c3a"></div><div id="c3b"></div></div>
+    <div class="cap">(a) 除以 \(\hat g_t\) 后，按方差从大到小累加 V1 的噪声主成分：噪声方差和信息的累积比例（30 只鼠中位数）。仿 Kafashan 2021 Fig. 8d。(b) 沿信号方向的噪声 \(\sigma^2_\parallel(N)=\hat u^{\top}\hat\Sigma\hat u\)，以 \(N=10\) 为 1；实线 = 实测，红虚线 = shuffle，各区中位数；右上角 = 实测增长快于 shuffle 的鼠数。仿 Rumyantsev 2020 Fig. 4d。</div>
+    <div class="concl">
+      <div class="ch">结论 · 低方差的沿信号噪声，且各区都有</div>
+      <div>除去全脑共享调制后，V1 的噪声方差集中在少数主成分上，而信息主要来自低方差的主成分。沿信号方向的噪声随 \(N\) 的增长显著快于 shuffle，说明存在 information-limiting 噪声。但这种累积在 8 个区中的 7 个都显著，V1 的增长率与其他区没有差异。因此，它不能解释为什么只有 V1 饱和。</div>
+      <div class="stat">前 10% 的主成分：方差 73%，信息 7%；V1 \(\sigma^2_\parallel\) 增长快于 shuffle 26/30，\(p=7\times10^{-7}\)；V1 vs 其他区 Mann–Whitney \(p=0.84\)</div>
+    </div>
+  </div>
+
+  <div class="card block key">
+    <div class="ch">主要发现</div>
+    <div class="big1">V1 的信息饱和，约一半来自行为状态驱动的全脑共享调制；另一半来自沿信号方向的噪声，而这种噪声并非 V1 独有。</div>
+    <div id="c_key"></div>
+  </div>
+
+  <div class="refs">
+    <div class="hd">论文参考 · F</div>
+    <div class="rgrid">
+      <div class="ref"><button type="button" data-cap="Kafashan 2021 Nat Commun · Fig. 3c–d · p.4"><img src="{{K_fig3cd}}" alt="Kafashan Fig 3c-d"></button>
+        <div class="m"><span class="src k">Kafashan 2021 · Fig. 3c–d · p.4</span><span class="use">calcium V1 的 real vs shuffle \(I(N)\)，和上图对照</span></div></div>
+      <div class="ref"><button type="button" data-cap="Rumyantsev 2020 Nature · Fig. 3f–g · p.103"><img src="{{R_fig3f}}" alt="Rumyantsev Fig 3f"></button>
+        <div class="m"><span class="src r">Rumyantsev 2020 · Fig. 3f · p.103</span><span class="use">calcium V1 的 \(d'^2(n)\) 饱和曲线</span></div></div>
+      <div class="ref"><button type="button" data-cap="Rumyantsev 2020 Nature · Fig. 4a–g · p.104"><img src="{{R_fig4}}" alt="Rumyantsev Fig 4"></button>
+        <div class="m"><span class="src r">Rumyantsev 2020 · Fig. 4 · p.104</span><span class="use">SQ1 (a)–(c)、SQ3 (b) 的版式来源</span></div></div>
+      <div class="ref"><button type="button" data-cap="Kafashan 2021 Nat Commun · Fig. 8a–d · p.10"><img src="{{K_fig8}}" alt="Kafashan Fig 8"></button>
+        <div class="m"><span class="src k">Kafashan 2021 · Fig. 8 · p.10</span><span class="use">SQ3 (a) 的版式来源</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= I ================= -->
+<section id="i">
+  <div class="sechead"><div class="big">I</div><div><h2>解读</h2><div class="kt">乘法的全脑 gain 限制信息；剩下的限制来自各区都有的沿信号噪声。</div></div></div>
+
+  <div class="card block">
+    <h3>一张图</h3>
+    <div class="ga">
+      <div class="gb st">行为状态<small>跑步 · 觉醒 · 瞳孔</small></div><span class="ga-ar">→</span>
+      <div class="gb g">全脑共享调制 \(g_t\)<small>V1 噪声第一主成分 · 36% 方差 · \(|\cos|=0.94\)</small></div><span class="ga-ar">→</span>
+      <div class="gb g">乘法分量 \(\tfrac14\Delta\Delta^{\top}\)<small>正好沿信号方向</small></div><span class="ga-ar">→</span>
+      <div class="gb out g">V1 饱和的约一半<small>\(n_{1/2}\) 417 → 768</small></div>
+    </div>
+    <div class="ga">
+      <div class="gb ad">加法分量 \(m\,m^{\top}\)<small>沿平均响应、与信号垂直</small></div><span class="ga-ar">→</span>
+      <div class="gb out ad">反而帮忙<small>回归去掉后饱和变强</small></div>
+    </div>
+    <div class="ga">
+      <div class="gb r">沿信号的低方差噪声<small>8 区中 7 区随 \(N\) 累积</small></div><span class="ga-ar">→</span>
+      <div class="gb out r">V1 饱和的另一半<small>不是 V1 独有</small></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card concl">
+      <div class="ch">回答 RQ（1）多少来自全脑共享调制</div>
+      <div>约一半。起作用的是 gain 的乘法性质：它在信号方向上产生 \(\tfrac14\sigma_g^2\Delta\Delta^{\top}\) 的噪声。同一个 \(\hat g_t\) 用除法去掉，饱和减弱；用回归去掉（只去掉与信号垂直的部分），饱和反而增强。</div>
+      <div class="stat">除以 \(\hat g_t\)：\(\Delta q=-1.88\)；回归 \(\hat g_t\)：\(+1.20\)（×10⁻³，30 只鼠，见对比页 C）</div>
+    </div>
+    <div class="card concl">
+      <div class="ch">回答 RQ（2）剩下的来自哪</div>
+      <div>来自方差小、但沿信号方向的噪声成分。这类噪声在各区都随 \(N\) 累积，所以“只有 V1 饱和”需要另一个解释。一个可检验的候选：其他区有更强的帮忙相关（real &gt; shuffle 1.2–1.7 倍），在 \(N\le 200\) 内抵消了累积。</div>
+      <div class="stat">下一步：在其他区同样除以 \(\hat g_t\)，看 real/shuffle 是否降到 1 以下</div>
+    </div>
+  </div>
+
+  <details class="more">
+    <summary>局限</summary>
+    <ul class="b">
+      <li>归一化后 \(q&gt;0\) 不显著（\(p=0.11\)）不等于饱和消失；假数据校准只覆盖原始数据，没有覆盖“除以 \(\hat g_t\)”后的数据</li>
+      <li>单只鼠的 \(q\) 随神经元加入顺序波动约 ±0.6×10⁻³，因此只解读配对比较</li>
+      <li>每区最多约 200 个神经元；\(n_{1/2}&gt;2{,}000\) 的饱和测不出；图中外推只作示意</li>
+      <li>主成分的信息占比为 plug-in 估计，未去偏；\(\hat g_t\) 在 3/30 只鼠中来自 V1 以外的视觉区</li>
+    </ul>
+  </details>
+
+  <div class="card block">
+    <div>另外两种做法（K 最初的方案 B、多因素拆解 C）的并排比较：<a href="https://claude.ai/artifact/En47tafDkz5HpcvVSS2ST9" target="_blank" rel="noopener">A / B / C 三方案对比</a></div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<dialog id="dlg"><img id="dlgimg" alt=""><div class="bar2"><span id="dlgcap"></span><button id="dlgx" type="button">关闭</button></div></dialog>
+
+<script>
+(function(){
+  var D = {{DATA}};
+{{INC_charts}}
+
+  // ---- F figure: I(N) (top) and 1/I vs 1/N (bottom)
+  var areas=[['V1','--v1'],['PM','--pm'],['AM','--am']];
+  var host=document.getElementById('fig2');
+  areas.forEach(function(a){
+    var d=D[a[0]], col='var('+a[1]+')', NC=D.NC;
+    var col_=document.createElement('div');col_.className='col';
+    var h=document.createElement('h4');h.textContent=a[0];h.style.color=col;col_.appendChild(h);
+    // top
+    var W=360,H=250,L=48,R=346,T=10,B=208;
+    var ymax=0;d.curves.forEach(function(c){c.forEach(function(v){ymax=Math.max(ymax,v);});});
+    var ys=nice(ymax/4),yt=Math.ceil(ymax/ys)*ys;
+    var X=function(n){return L+(n/NC)*(R-L);},Y=function(v){return B-(Math.max(v,0)/yt)*(B-T);};
+    var s=el('svg',{'class':'plot',viewBox:'0 0 '+W+' '+H,role:'img','aria-label':a[0]+'：信息随神经元数增长，真实与 shuffle'});
+    for(var y=0;y<=yt+1e-9;y+=ys){s.appendChild(el('line',{x1:L,x2:R,y1:Y(y),y2:Y(y),'class':y?'gr':'ax'}));s.appendChild(el('text',{x:L-6,y:Y(y)+4,'text-anchor':'end','font-size':12,'class':'mu'},Math.round(y)));}
+    [0,10,20,30,40,50].forEach(function(x){s.appendChild(el('text',{x:X(x),y:B+17,'text-anchor':'middle','font-size':12,'class':'mu'},x));});
+    s.appendChild(el('line',{x1:L,x2:L,y1:T,y2:B,'class':'ax'}));
+    s.appendChild(el('text',{x:(L+R)/2,y:H-6,'text-anchor':'middle','font-size':13,'class':'mu'},'N（神经元数）'));
+    s.appendChild(el('text',{transform:'translate(13 '+((T+B)/2)+') rotate(-90)','text-anchor':'middle','font-size':13,'class':'mu'},'Fisher 信息 I'));
+    function path(arr){return arr.map(function(v,i){return (i?'L':'M')+X(i+1).toFixed(1)+','+Y(v).toFixed(1);}).join('');}
+    d.curves.forEach(function(c){s.appendChild(el('path',{d:path(c),fill:'none',stroke:col,'stroke-width':1,'stroke-opacity':.25}));});
+    s.appendChild(el('path',{d:path(d.meds),fill:'none',stroke:'var(--muted)','stroke-width':3,'stroke-dasharray':'7 5'}));
+    s.appendChild(el('path',{d:path(d.med),fill:'none',stroke:col,'stroke-width':3.5}));
+    var e1=d.med[NC-1],e2=d.meds[NC-1];
+    s.appendChild(el('text',{x:R-2,y:Y(e1)-8,'text-anchor':'end','font-size':12.5,'font-weight':600,style:'fill:'+col},'真实'));
+    s.appendChild(el('text',{x:R-2,y:Y(e2)+(e2>e1?-8:16),'text-anchor':'end','font-size':12.5,'class':'mu'},'shuffle'));
+    col_.appendChild(s);
+    // bottom: 1/I vs 1/N for n>=10
+    var W2=360,H2=250,L2=58,R2=346,T2=10,B2=208,xm=0.1;
+    var pts=[],ptsS=[];for(var n=10;n<=NC;n++){pts.push([1/n,1/d.med[n-1]]);ptsS.push([1/n,1/d.meds[n-1]]);}
+    var fr=d.fit_real,fs=d.fit_shuf;
+    var vals=pts.concat(ptsS).map(function(p){return p[1];}).concat([fr[0],fs[0],0]);
+    var y1=Math.max.apply(null,vals),y0=Math.min.apply(null,vals);
+    var st2=nice((y1-y0)/4),yb=Math.floor(y0/st2)*st2,ytp=Math.ceil(y1/st2)*st2;
+    var X2=function(x){return L2+(x/xm)*(R2-L2);},Y2=function(v){return B2-((v-yb)/(ytp-yb))*(B2-T2);};
+    var s2=el('svg',{'class':'plot',viewBox:'0 0 '+W2+' '+H2,role:'img','aria-label':a[0]+'：1/I 对 1/N，直线截距表示 1/I∞'});
+    for(var v=yb;v<=ytp+1e-12;v+=st2){s2.appendChild(el('line',{x1:L2,x2:R2,y1:Y2(v),y2:Y2(v),'class':Math.abs(v)<1e-12?'ax':'gr'}));s2.appendChild(el('text',{x:L2-6,y:Y2(v)+4,'text-anchor':'end','font-size':11.5,'class':'mu'},fmt(v)));}
+    [0,0.02,0.04,0.06,0.08,0.1].forEach(function(x){s2.appendChild(el('text',{x:X2(x),y:B2+17,'text-anchor':'middle','font-size':12,'class':'mu'},x===0?'0':x.toFixed(2)));});
+    s2.appendChild(el('line',{x1:L2,x2:L2,y1:T2,y2:B2,'class':'ax'}));
+    s2.appendChild(el('text',{x:(L2+R2)/2,y:H2-6,'text-anchor':'middle','font-size':13,'class':'mu'},'1/N'));
+    s2.appendChild(el('text',{transform:'translate(13 '+((T2+B2)/2)+') rotate(-90)','text-anchor':'middle','font-size':13,'class':'mu'},'1/I'));
+    s2.appendChild(el('line',{x1:X2(0),y1:Y2(fs[0]),x2:X2(xm),y2:Y2(fs[0]+fs[1]*xm),stroke:'var(--muted)','stroke-width':2,'stroke-dasharray':'7 5'}));
+    s2.appendChild(el('line',{x1:X2(0),y1:Y2(fr[0]),x2:X2(xm),y2:Y2(fr[0]+fr[1]*xm),stroke:col,'stroke-width':2.5}));
+    ptsS.forEach(function(p){s2.appendChild(el('circle',{cx:X2(p[0]),cy:Y2(p[1]),r:2.6,fill:'var(--surface)',stroke:'var(--muted)','stroke-width':1.2}));});
+    pts.forEach(function(p){s2.appendChild(el('circle',{cx:X2(p[0]),cy:Y2(p[1]),r:2.8,fill:col}));});
+    s2.appendChild(el('circle',{cx:X2(0),cy:Y2(fr[0]),r:5.5,fill:'var(--surface)',stroke:col,'stroke-width':2.5}));
+    s2.appendChild(el('text',{x:X2(0)+10,y:Y2(fr[0])+(fr[0]>=0?-10:18),'font-size':12.5,'font-weight':600,style:'fill:'+col},'截距 '+(fr[0]>0?'> 0':'≤ 0')));
+    col_.appendChild(s2);
+    var st=document.createElement('div');st.className='st';
+    st.innerHTML='全部 '+d.kfull+' 只鼠：<b>'+d.posfull+'/'+d.kfull+'</b> 截距 &gt; 0 · n½ <b>'+(d.nhalf?('≈ '+d.nhalf):'∞')+'</b> · p = <b>'+d.pfull.toFixed(3)+'</b><br><span class="muted">图中 '+d.k+' 只鼠（N ≥ 50）</span>';
+    col_.appendChild(st);host.appendChild(col_);
+  });
+
+  // ---- n_half comparison (log x)
+  (function(){
+    var rows=[['我们 · V1（Neuropixels）',370,220,830,'--v1',false],['Rumyantsev 2020（calcium）',530,385,830,'--am',false],['Kafashan 2021（calcium）',null,500,2600,'--pm',true]];
+    var W=480,H=190,L=12,R=404,T=10,lo=100,hi=5000;
+    var X=function(v){return L+(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*(R-L);};
+    var s=el('svg',{'class':'plot',viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'三个来源的 n½ 对比，对数坐标'});
+    [100,200,500,1000,2000,5000].forEach(function(t){s.appendChild(el('line',{x1:X(t),x2:X(t),y1:T,y2:150,'class':'gr'}));s.appendChild(el('text',{x:X(t),y:166,'text-anchor':'middle','font-size':12,'class':'mu'},t.toLocaleString()));});
+    s.appendChild(el('text',{x:(L+R)/2,y:184,'text-anchor':'middle','font-size':13,'class':'mu'},'n½（神经元数，对数坐标）'));
+    rows.forEach(function(r,i){
+      var y=T+22+i*44,c='var('+r[4]+')';
+      s.appendChild(el('text',{x:X(r[2]),y:y-9,'font-size':13.5},r[0]));
+      s.appendChild(el('line',{x1:X(r[2]),x2:X(r[3]),y1:y+4,y2:y+4,stroke:c,'stroke-width':r[5]?3:2.5,'stroke-dasharray':r[5]?'3 4':'none','stroke-linecap':'round'}));
+      if(r[1]){s.appendChild(el('circle',{cx:X(r[1]),cy:y+4,r:6,fill:c}));s.appendChild(el('text',{x:X(r[3])+8,y:y+9,'font-size':13.5,'font-weight':600,style:'fill:'+c},'≈ '+r[1]));}
+      else s.appendChild(el('text',{x:X(r[3])+8,y:y+9,'font-size':13.5,'font-weight':600,style:'fill:'+c},'约 500–2,600'));
+    });
+    document.getElementById('nhalf').appendChild(s);
+  })();
+
+  // ---- detection power vs true n_half (in the V1 prerequisite, collapsible)
+  (function(){
+    var xs=[138,256,486,943,1841,3854];
+    var P2={V1:[100,100,100,100,100,50],PM:[100,100,100,100,55,15],AM:[100,100,100,100,90,40]};
+    var W=640,H=270,L=50,R=600,T=14,B=220,lo=100,hi=5000;
+    var X=function(v){return L+(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*(R-L);};
+    var Y=function(p){return B-p/100*(B-T);};
+    var s=el('svg',{'class':'plot',viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'不同真实 n½ 下的检出率，V1、PM、AM'});
+    [0,25,50,80,100].forEach(function(p){s.appendChild(el('line',{x1:L,x2:R,y1:Y(p),y2:Y(p),'class':p?'gr':'ax'}));s.appendChild(el('text',{x:L-8,y:Y(p)+4,'text-anchor':'end','font-size':12,'class':'mu'},p+'%'));});
+    s.appendChild(el('line',{x1:L,x2:R,y1:Y(5),y2:Y(5),stroke:'var(--warn)','stroke-dasharray':'2 4'}));
+    s.appendChild(el('text',{x:L+6,y:Y(5)-6,'font-size':12,style:'fill:var(--warn)'},'误报约 5%'));
+    [100,200,500,1000,2000,5000].forEach(function(t){s.appendChild(el('text',{x:X(t),y:B+18,'text-anchor':'middle','font-size':12,'class':'mu'},t.toLocaleString()));});
+    s.appendChild(el('line',{x1:X(500),x2:X(500),y1:T,y2:B,stroke:'var(--muted)','stroke-dasharray':'5 4'}));
+    s.appendChild(el('text',{x:X(500)+6,y:T+14,'font-size':12.5,'class':'mu'},'论文的 n½ ≈ 500'));
+    s.appendChild(el('text',{x:(L+R)/2,y:H-12,'text-anchor':'middle','font-size':13,'class':'mu'},'假数据里设定的真实 n½（越往右，饱和越弱）'));
+    s.appendChild(el('text',{transform:'translate(14 '+((T+B)/2)+') rotate(-90)','text-anchor':'middle','font-size':13,'class':'mu'},'检出率'));
+    [['V1','--v1'],['PM','--pm'],['AM','--am']].forEach(function(a,j){
+      var c='var('+a[1]+')',p=P2[a[0]];
+      s.appendChild(el('path',{d:xs.map(function(x,i){return (i?'L':'M')+X(x).toFixed(1)+','+Y(p[i]).toFixed(1);}).join(''),fill:'none',stroke:c,'stroke-width':2.5}));
+      xs.forEach(function(x,i){s.appendChild(el('circle',{cx:X(x),cy:Y(p[i]),r:4,fill:c}));});
+      s.appendChild(el('text',{x:X(3854)+8,y:Y(p[5])+5+(j===0?-6:j===2?6:0),'font-size':13.5,'font-weight':600,style:'fill:'+c},a[0]));
+    });
+    document.getElementById('power').appendChild(s);
+  })();
+
+  // ---- SQ1-SQ3 paper-style panels (agent A, 2026-12-13; spectra from src/exp_merged/spectra.py)
+  var Rz=D.res, G=D.fig, pc=function(t){return t===0?'0%':(t<0.1?(t*100).toFixed(t<0.01?1:0):Math.round(t*100))+'%';};
+  var RED='var(--warn)', V1='var(--v1)', INK='var(--ink)', MU='var(--muted)';
+  function put(id,f){document.getElementById(id).appendChild(f.s);}
+  // SQ1 a: eigenvalue spectrum
+  (function(){
+    var sp=G.spec_orig,K=sp.lam[1].length,rk=range(1,K,K);
+    var f=frame({panel:'a',title:'噪声特征值谱',x:{lo:1,hi:K,ticks:[1,10,20,30],label:'主成分序号 α'},y:{lo:0.004,hi:0.7,log:true,ticks:[0.01,0.03,0.1,0.3],fmt:pc,label:'方差占比 λα / Σλ'}});
+    band(f,rk,sp.lam[0],sp.lam[2],V1);line(f,rk,sp.lam[1],{col:V1});
+    dot(f,1,sp.lam[1][0],{col:RED,r:5.5});label(f,1,sp.lam[1][0],'e₁ 占 '+pc(sp.lam[1][0]),{dx:10,dy:5,col:RED});
+    put('c1a',f);
+  })();
+  // SQ1 b: alignment of each mode with beta
+  (function(){
+    var sp=G.spec_orig,K=sp.cos[1].length,rk=range(1,K,K);
+    var f=frame({panel:'b',title:'各主成分与 gain 耦合 β 的对齐',x:{lo:1,hi:K,ticks:[1,10,20,30],label:'主成分序号 α'},y:{lo:0,hi:1,ticks:[0,0.25,0.5,0.75,1],label:'|cos(eα, β)|'}});
+    line(f,[1,K],[0.46,0.46],{col:MU,dash:'5 4',w:1.5});label(f,K,0.46,'null（e₁）',{anchor:'end',dy:-6,col:MU,bold:false});
+    band(f,rk,sp.cos[0],sp.cos[2],V1);line(f,rk,sp.cos[1],{col:V1});
+    dot(f,1,sp.cos[1][0],{col:RED,r:5.5});label(f,1,sp.cos[1][0],'e₁：'+sp.cos[1][0].toFixed(2),{dx:10,dy:5,col:RED});
+    label(f,2,sp.cos[1][1],'e₂：'+sp.cos[1][1].toFixed(2),{dx:8,dy:-6,col:V1,bold:false});
+    put('c1b',f);
+  })();
+  // SQ1 c: variance vs signal projection per mode (Rumyantsev 4g)
+  (function(){
+    var f=frame({panel:'c',title:'方差大 ≠ 带信号',x:{lo:0,hi:0.35,ticks:[0,0.1,0.2,0.3],fmt:pc,label:'信号投影占比 (f′·eα)² / ‖f′‖²'},y:{lo:0.003,hi:0.8,log:true,ticks:[0.01,0.03,0.1,0.3],fmt:pc,label:'方差占比 λα / Σλ'}});
+    G.scatter.forEach(function(p){if(!p[2])dot(f,p[0],p[1],{col:MU,r:2.4,op:.45});});
+    G.scatter.forEach(function(p){if(p[2])dot(f,p[0],p[1],{col:RED,r:3.4,op:.85});});
+    label(f,0.232,0.55,'● e₁（30 只鼠）',{col:RED,size:12});label(f,0.232,0.36,'● e₂–e₁₅',{col:MU,size:12,bold:false});
+    put('c1c',f);
+  })();
+  // SQ2 a,b: I(N) log-log, data + model extrapolation (Kafashan 3c)
+  function satPanel(id,pl,ttl,key,skey,m){
+    var cv=G.curves,n=range(1,50,50),xs=lrange(50,3000,40);
+    var f=frame({panel:pl,title:ttl,x:{lo:1,hi:3000,log:true,ticks:[1,10,100,1000],label:'N（神经元数）'},y:{lo:1,hi:12000,log:true,ticks:[1,10,100,1000,10000],fmt:function(t){return t>=1000?(t/1000)+'k':t;},label:'Fisher 信息 I（rad⁻²）'}});
+    f.s.insertBefore(el('rect',{x:f.X(1),y:f.T,width:f.X(50)-f.X(1),height:f.B-f.T,fill:'var(--soft)'}),f.s.childNodes[1]);
+    label(f,7,9000,'实测范围',{anchor:'middle',col:MU,size:11.5,bold:false});
+    var Iinf=m.c*m.nh;
+    line(f,[1,3000],[Iinf,Iinf],{col:INK,dash:'2 4',w:1.3});label(f,1.3,Iinf,'I∞ ≈ '+Math.round(Iinf).toLocaleString(),{dy:-6,size:12,bold:false});
+    band(f,n,cv[skey].q[0],cv[skey].q[2],RED);line(f,n,cv[skey].q[1],{col:RED});
+    line(f,xs,xs.map(function(x){return m.cs*x;}),{col:RED,dash:'6 4',w:2});
+    band(f,n,cv[key].q[0],cv[key].q[2],INK);line(f,n,cv[key].q[1],{col:INK,w:3});
+    line(f,xs,xs.map(function(x){return m.c*x/(1+x/m.nh);}),{col:INK,dash:'6 4',w:2.5});
+    dot(f,m.nh,Iinf/2,{col:V1,r:5.5});label(f,m.nh,Iinf/2,'n½ ≈ '+Math.round(m.nh),{dx:-8,dy:20,anchor:'middle',col:V1});
+    label(f,3000,m.cs*3000,'shuffle',{anchor:'end',dx:-4,dy:-4,col:RED});
+    label(f,3000,m.c*3000/(1+3000/m.nh),'实测',{anchor:'end',dx:-4,dy:16});
+    put(id,f);
+  }
+  satPanel('c2a','a','原始','orig','shuf',G.curves.model.orig);
+  satPanel('c2b','b','除以 ĝ 之后','norm','shufn',G.curves.model.norm);
+  // SQ2 c: per-mouse q before vs after (Kafashan 3d)
+  (function(){
+    var f=frame({panel:'c',title:'每只鼠：饱和强度 q',x:{lo:-4,hi:8,ticks:[-4,0,4,8],label:'原始 q（×10⁻³）'},y:{lo:-4,hi:8,ticks:[-4,0,4,8],label:'除以 ĝ 后 q（×10⁻³）'}});
+    line(f,[-4,8],[-4,8],{col:MU,w:1.2});line(f,[0,0],[-4,8],{col:MU,w:0.8,dash:'2 3'});line(f,[-4,8],[0,0],{col:MU,w:0.8,dash:'2 3'});
+    var below=0;Rz.sq2.forEach(function(r){var b=r[1]<r[0];if(b)below++;var clip=r[0]<-4||r[0]>8||r[1]<-4||r[1]>8;dot(f,r[0],r[1],{col:b?V1:MU,r:clip?4:3.6,op:clip?0:.8,sw:clip?1.5:0,fill:clip?'var(--surface)':null});});
+    label(f,7.6,-2.6,below+'/'+Rz.sq2.length+' 在对角线下方',{anchor:'end',col:V1});label(f,7.6,-3.5,'配对 p = 0.002',{anchor:'end',col:V1,bold:false});
+    label(f,-3.6,7,'饱和变强',{col:MU,bold:false,size:12});
+    put('c2c',f);
+  })();
+  // SQ3 a: cumulative variance vs information (Kafashan 8d)
+  (function(){
+    var c=G.cum,x=c.x;
+    var f=frame({panel:'a',R:24,title:'方差在前面，信息在后面',x:{lo:0,hi:1,ticks:[0,0.25,0.5,0.75,1],fmt:pc,label:'按方差排序的主成分（占全部维度）'},y:{lo:0,hi:1,ticks:[0,0.25,0.5,0.75,1],fmt:pc,label:'累积比例'}});
+    line(f,[0,1],[0,1],{col:MU,w:1,dash:'2 4'});
+    band(f,x,c.var[0],c.var[2],MU);line(f,x,c.var[1],{col:MU,w:3});
+    band(f,x,c.info[0],c.info[2],V1);line(f,x,c.info[1],{col:V1,w:3});
+    line(f,[0.1,0.1],[0,1],{col:RED,w:1.2,dash:'4 3'});
+    label(f,0.13,c.var[1][4],'噪声方差 '+pc(c.var[1][4]),{dy:-2,col:INK});label(f,0.13,c.info[1][4],'信息 '+pc(c.info[1][4]),{dy:4,col:V1});
+    label(f,0.55,0.86,'噪声方差',{col:MU,bold:false});label(f,0.62,0.42,'信息',{col:V1});
+    put('c3a',f);
+  })();
+  // SQ3 b: sigma_par(N)/sigma_par(10), small multiples (Rumyantsev 4d)
+  (function(){
+    var W=640,H=322,cw=146,ch=150,ox=52,oy=8,lo=0.9,hi=2.0;
+    var s=el('svg',{'class':'plot',viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'各区沿信号噪声随 N 的增长，实测与 shuffle'});
+    var pmap={};Rz.par.forEach(function(r){pmap[r.a]=r;});
+    G.par_curves.forEach(function(a,i){
+      var cx=ox+(i%4)*cw,cy=oy+Math.floor(i/4)*ch,L=cx+16,R=cx+cw-12,T=cy+24,B=cy+ch-30;
+      var X=scaler({lo:10,hi:60},L,R),Y=scaler({lo:lo,hi:hi},B,T),isV=a.a==='V1',col=isV?V1:INK;
+      [1,1.5,2].forEach(function(t){s.appendChild(el('line',{x1:L,x2:R,y1:Y(t),y2:Y(t),'class':t===1?'ax':'gr'}));if(i%4===0)s.appendChild(el('text',{x:L-5,y:Y(t)+4,'text-anchor':'end','font-size':11.5,'class':'mu'},t));});
+      [10,60].forEach(function(t){s.appendChild(el('text',{x:X(t),y:B+15,'text-anchor':'middle','font-size':11,'class':'mu'},t));});
+      if(isV)s.appendChild(el('rect',{x:L-4,y:cy+2,width:R-L+8,height:ch-8,fill:'none',stroke:V1,'stroke-width':1.5,rx:6}));
+      s.appendChild(el('text',{x:L,y:cy+17,'font-size':13.5,'font-weight':700,style:'fill:'+col},a.a));
+      var st=pmap[a.a];s.appendChild(el('text',{x:R,y:cy+17,'text-anchor':'end','font-size':11.5,'class':'mu'},st.pos+'/'+st.n+(st.p<0.05?' *':'')));
+      var pth=function(v){return v.map(function(y,j){return (j?'L':'M')+X(a.grid[j]).toFixed(1)+','+Y(y).toFixed(1);}).join('');};
+      s.appendChild(el('path',{d:pth(a.shuf),fill:'none',stroke:RED,'stroke-width':2,'stroke-dasharray':'5 4'}));
+      s.appendChild(el('path',{d:pth(a.real),fill:'none',stroke:col,'stroke-width':isV?3:2.4}));
+    });
+    s.appendChild(el('text',{x:ox+2*cw,y:H-6,'text-anchor':'middle','font-size':13,'class':'mu'},'N（神经元数）'));
+    s.appendChild(el('text',{transform:'translate(14 '+(oy+ch)+') rotate(-90)','text-anchor':'middle','font-size':13,'class':'mu'},'σ²∥(N) / σ²∥(10)'));
+    document.getElementById('c3b').appendChild(s);
+  })();
+  // key finding: waterfall of V1 saturation strength
+  (function(){
+    var W=680,H=300,L=70,R=W-20,T=20,B=220,Y=scaler({lo:0,hi:2.2},B,T),bw=96,q0=1.83,q1=0.86;
+    var s=el('svg',{'class':'plot',viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'V1 饱和强度的分解：全脑共享调制约一半，剩余一半'});
+    [0,0.5,1,1.5,2].forEach(function(t){s.appendChild(el('line',{x1:L,x2:R,y1:Y(t),y2:Y(t),'class':t?'gr':'ax'}));s.appendChild(el('text',{x:L-8,y:Y(t)+4,'text-anchor':'end','font-size':12,'class':'mu'},t));});
+    s.appendChild(el('text',{transform:'translate(16 '+((T+B)/2)+') rotate(-90)','text-anchor':'middle','font-size':13,'class':'mu'},'饱和强度 q（×10⁻³）'));
+    var cols=[['原始 V1',0,q0,INK,'1.83','n½ ≈ 417'],['全脑共享调制',q1,q0,V1,'−53%','除以 ĝ 去掉（SQ1–2）'],['剩余',0,q1,'var(--am)','0.86','沿信号噪声（SQ3）'],['shuffle',0,0.03,MU,'≈ 0','神经元相互独立']];
+    var gap=(R-L-4*bw)/4;
+    cols.forEach(function(c,i){var x=L+gap/2+i*(bw+gap);
+      s.appendChild(el('rect',{x:x,y:Y(c[2]),width:bw,height:Y(c[1])-Y(c[2]),fill:c[3],'fill-opacity':i===1?.85:1,rx:3}));
+      s.appendChild(el('text',{x:x+bw/2,y:i===1?(Y(c[1])+Y(c[2]))/2+6:Y(c[2])-8,'text-anchor':'middle','font-size':i===1?17:15,'font-weight':700,style:'fill:'+(i===1?'var(--surface)':c[3])},c[4]));
+      s.appendChild(el('text',{x:x+bw/2,y:B+20,'text-anchor':'middle','font-size':14,'font-weight':600},c[0]));
+      s.appendChild(el('text',{x:x+bw/2,y:B+38,'text-anchor':'middle','font-size':12,'class':'mu'},c[5]));
+      if(i<2){var nx=x+bw+gap,yy=Y(i===0?q0:q1);s.appendChild(el('line',{x1:x+bw,x2:nx,y1:yy,y2:yy,stroke:MU,'stroke-dasharray':'4 3'}));}
+    });
+    s.appendChild(el('text',{x:(L+R)/2,y:H-8,'text-anchor':'middle','font-size':12.5,'class':'mu'},'30 只鼠 q = 1/n½ 的中位数；q 下降：23/30 只鼠，配对 p = 0.002'));
+    document.getElementById('c_key').appendChild(s);
+  })();
+
+  // ---- reference lightbox
+  var dlg=document.getElementById('dlg'),img=document.getElementById('dlgimg'),cap=document.getElementById('dlgcap');
+  document.querySelectorAll('.ref button').forEach(function(b){b.addEventListener('click',function(){img.src=b.querySelector('img').src;img.alt=b.getAttribute('data-cap');cap.textContent=b.getAttribute('data-cap');if(dlg.showModal)dlg.showModal();});});
+  document.getElementById('dlgx').addEventListener('click',function(){dlg.close();});
+  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
+})();
+</script>

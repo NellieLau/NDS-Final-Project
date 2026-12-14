@@ -1,0 +1,17 @@
+/scratch/qt2113/NeuralDataScience/src/saturation/saturation.py:58: RuntimeWarning: Mean of empty slice
+  F.append((M[cs2].mean(0) - M[cs1].mean(0)) / DTH)
+/scratch/qt2113/NeuralDataScience/.venv/lib/python3.13/site-packages/numpy/_core/_methods.py:134: RuntimeWarning: invalid value encountered in divide
+  ret = um.true_divide(
+VISp all N 91 trials 600 | I_end real 100.0 shuf 108.5 | dAIC(lin-lim) -1.1 | eps 0.0031 intercept 0.0014
+VISp stationary N 91 trials 303 | I_end real 152.7 shuf 157.4 | dAIC(lin-lim) -1.8 | eps 0.0014 intercept 0.0001
+VISl all N 54 trials 600 | I_end real 59.9 shuf 34.8 | dAIC(lin-lim) -2.0 | eps 0.0000 intercept -0.0058
+VISl stationary N 54 trials 303 | I_end real 75.2 shuf 50.0 | dAIC(lin-lim) -2.0 | eps 0.0000 intercept -0.0053
+VISrl all N 40 trials 600 | I_end real 75.1 shuf 68.5 | dAIC(lin-lim) -1.5 | eps 0.0036 intercept 0.0027
+VISrl stationary N 40 trials 303 | I_end real 117.4 shuf 97.0 | dAIC(lin-lim) -2.0 | eps 0.0004 intercept -0.0006
+VISal all N 57 trials 600 | I_end real 123.5 shuf 106.2 | dAIC(lin-lim) -1.7 | eps 0.0015 intercept 0.0010
+VISal stationary N 57 trials 303 | I_end real 187.7 shuf 163.3 | dAIC(lin-lim) -1.8 | eps 0.0008 intercept 0.0001
+LP all N 124 trials 600 | I_end real 37.7 shuf 19.0 | dAIC(lin-lim) -2.0 | eps 0.0000 intercept -0.0122
+LP stationary N 124 trials 303 | I_end real 39.1 shuf 28.1 | dAIC(lin-lim) -2.0 | eps 0.0000 intercept -0.0097
+VISam all N 69 trials 600 | I_end real 58.9 shuf 41.2 | dAIC(lin-lim) -2.0 | eps 0.0000 intercept -0.0005
+VISam stationary N 69 trials 303 | I_end real 95.0 shuf 67.4 | dAIC(lin-lim) -2.0 | eps 0.0000 intercept -0.0032
+saved /scratch/qt2113/NeuralDataScience/results/saturation/sat_757216464.json

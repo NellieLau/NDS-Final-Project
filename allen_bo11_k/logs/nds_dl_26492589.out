@@ -1,0 +1,14 @@
+2026-12-13 12:16:29 URL:https://allen-brain-observatory.s3.amazonaws.com/visual-coding-neuropixels/ecephys-cache/units.csv [51439189/51439189] -> "units.csv" [1]
+2026-12-13 12:16:30 URL:https://allen-brain-observatory.s3.amazonaws.com/visual-coding-neuropixels/ecephys-cache/channels.csv [6613329/6613329] -> "channels.csv" [1]
+2026-12-13 12:16:30 URL:https://allen-brain-observatory.s3.amazonaws.com/visual-coding-neuropixels/ecephys-cache/sessions.csv [7849/7849] -> "sessions.csv" [1]
+2026-12-13 12:16:30 URL:https://allen-brain-observatory.s3.amazonaws.com/visual-coding-neuropixels/ecephys-cache/probes.csv [26954/26954] -> "probes.csv" [1]
+FINISHED --2026-12-13 12:16:30--
+Total wall clock time: 2.7s
+Downloaded: 4 files, 55M in 1.7s (32.6 MB/s)
+2026-12-13 12:17:37 URL:https://allen-brain-observatory.s3.amazonaws.com/visual-coding-neuropixels/ecephys-cache/session_715093703/session_715093703.nwb [2856232912/2856232912] -> "session_715093703.nwb" [1]
+total 2846017
+-rw-r--r--. 1 qt2113 qt2113    6613329 Oct 15  2019 channels.csv
+-rw-r--r--. 1 qt2113 qt2113      26954 Oct 15  2019 probes.csv
+-rw-r--r--. 1 qt2113 qt2113 2856232912 Jun 10  2020 session_715093703.nwb
+-rw-r--r--. 1 qt2113 qt2113       7849 Oct 15  2019 sessions.csv
+-rw-r--r--. 1 qt2113 qt2113   51439189 Oct 15  2019 units.csv

@@ -1,0 +1,23 @@
+/scratch/qt2113/NeuralDataScience/src/saturation/saturation.py:58: RuntimeWarning: Mean of empty slice
+  F.append((M[cs2].mean(0) - M[cs1].mean(0)) / DTH)
+/scratch/qt2113/NeuralDataScience/.venv/lib/python3.13/site-packages/numpy/_core/_methods.py:134: RuntimeWarning: invalid value encountered in divide
+  ret = um.true_divide(
+LGd all N 47 trials 600 | I_end real 12.3 shuf 6.8 | dAIC(lin-lim) -2.0 | eps 0.0000 intercept -0.0257
+LGd stationary N 47 trials 458 | I_end real 9.7 shuf 5.3 | dAIC(lin-lim) -2.0 | eps 0.0000 intercept -0.0218
+VISp all N 88 trials 600 | I_end real 183.8 shuf 166.5 | dAIC(lin-lim) -2.0 | eps 0.0003 intercept -0.0000
+VISp stationary N 88 trials 458 | I_end real 221.9 shuf 192.7 | dAIC(lin-lim) -2.0 | eps 0.0001 intercept -0.0006
+VISl all N 47 trials 600 | I_end real 80.9 shuf 69.0 | dAIC(lin-lim) -2.0 | eps 0.0000 intercept -0.0016
+VISl stationary N 47 trials 458 | I_end real 91.6 shuf 76.8 | dAIC(lin-lim) -2.0 | eps 0.0000 intercept -0.0024
+VISrl all N 55 trials 600 | I_end real 63.5 shuf 59.2 | dAIC(lin-lim) -1.9 | eps 0.0014 intercept 0.0005
+VISrl stationary N 55 trials 458 | I_end real 66.5 shuf 54.8 | dAIC(lin-lim) -2.0 | eps 0.0000 intercept -0.0019
+/scratch/qt2113/NeuralDataScience/src/saturation/saturation.py:170: RuntimeWarning: overflow encountered in exp
+  bs.append(dict(intercept=float(bb[0]), eps=float(np.exp(-fl['p'][1])), c=float(np.exp(fl['p'][0])), nhalf=float(np.exp(fl['p'][1] - fl['p'][0])), slope=float(bb[1]),
+VISal all N 43 trials 600 | I_end real 85.1 shuf 72.6 | dAIC(lin-lim) -2.0 | eps 0.0000 intercept -0.0012
+VISal stationary N 43 trials 458 | I_end real 90.4 shuf 74.9 | dAIC(lin-lim) -2.0 | eps 0.0003 intercept -0.0010
+LP all N 27 trials 600 | I_end real 0.4 shuf 0.4 | dAIC(lin-lim) -2.0 | eps 0.0059 intercept 0.1627
+LP stationary N 27 trials 458 | I_end real 0.4 shuf 0.5 | dAIC(lin-lim) -1.9 | eps 0.4549 intercept 0.3359
+VISpm all N 69 trials 600 | I_end real 73.5 shuf 65.1 | dAIC(lin-lim) -1.8 | eps 0.0019 intercept -0.0000
+VISpm stationary N 69 trials 458 | I_end real 76.7 shuf 67.2 | dAIC(lin-lim) -1.7 | eps 0.0021 intercept -0.0004
+VISam all N 99 trials 600 | I_end real 107.1 shuf 107.9 | dAIC(lin-lim) -1.8 | eps 0.0017 intercept 0.0011
+VISam stationary N 99 trials 458 | I_end real 117.7 shuf 118.4 | dAIC(lin-lim) -1.9 | eps 0.0012 intercept 0.0002
+saved /scratch/qt2113/NeuralDataScience/results/saturation/sat_755434585.json

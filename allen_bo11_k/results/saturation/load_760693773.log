@@ -1,0 +1,18 @@
+units in nwb 2285 | matched 2281 | pass default QC 903
+area
+grey     474
+VISal    135
+VISp      98
+VISam     73
+VISrl     67
+VISpm     56
+DG trials 600 | orientations [  0.  45.  90. 135. 180. 225. 270. 315.] | TFs [ 1.  2.  4.  8. 15.]
+duration median 2.0016700000005585
+running speed found: True
+mean speed 32.73923049959501 | frac trials < 1 cm/s 0.19333333333333333
+VISal units 135 | trials valid for all units in area 600
+VISam units 73 | trials valid for all units in area 600
+VISp units 98 | trials valid for all units in area 600
+VISpm units 56 | trials valid for all units in area 600
+VISrl units 67 | trials valid for all units in area 600
+saved /scratch/qt2113/NeuralDataScience/results/saturation/dg_760693773.npz (600, 429)

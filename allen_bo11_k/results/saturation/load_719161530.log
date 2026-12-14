@@ -1,0 +1,50 @@
+units in nwb 3232 | matched 3129 | pass default QC 831
+area
+APN      183
+CA1      132
+LGd       72
+VISp      56
+POL       55
+SUB       48
+VISl      42
+VISam     40
+LP        30
+VPM       25
+grey      22
+VISpm     21
+DG        20
+VISrl     18
+CA3       17
+NOT       16
+TH        10
+VISal     10
+VL         7
+PO         5
+Eth        1
+CA2        1
+DG trials 598 | orientations [  0.  45.  90. 135. 180. 225. 270. 315.] | TFs [ 1.  2.  4.  8. 15.]
+duration median 2.0016700000001038
+running speed found: True
+mean speed 24.10600214075982 | frac trials < 1 cm/s 0.24247491638795987
+APN units 183 | trials valid for all units in area 598
+CA1 units 132 | trials valid for all units in area 598
+CA2 units 1 | trials valid for all units in area 598
+CA3 units 17 | trials valid for all units in area 598
+DG units 20 | trials valid for all units in area 598
+Eth units 1 | trials valid for all units in area 598
+LGd units 72 | trials valid for all units in area 598
+LP units 30 | trials valid for all units in area 598
+NOT units 16 | trials valid for all units in area 598
+PO units 5 | trials valid for all units in area 598
+POL units 55 | trials valid for all units in area 598
+SUB units 48 | trials valid for all units in area 598
+TH units 10 | trials valid for all units in area 598
+VISal units 10 | trials valid for all units in area 598
+VISam units 40 | trials valid for all units in area 598
+VISl units 42 | trials valid for all units in area 598
+VISp units 56 | trials valid for all units in area 598
+VISpm units 21 | trials valid for all units in area 598
+VISrl units 18 | trials valid for all units in area 598
+VL units 7 | trials valid for all units in area 598
+VPM units 25 | trials valid for all units in area 598
+saved /scratch/qt2113/NeuralDataScience/results/saturation/dg_719161530.npz (598, 809)

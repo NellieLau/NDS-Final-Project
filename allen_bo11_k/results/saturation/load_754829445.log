@@ -1,0 +1,41 @@
+units in nwb 2299 | matched 2285 | pass default QC 895
+area
+LP       177
+CA1      151
+VISp      99
+LGd       91
+VPM       84
+Eth       65
+VISam     48
+APN       47
+VISrl     34
+DG        26
+VISpm     22
+PO        21
+CA3       14
+PoT        8
+POL        5
+CA2        2
+TH         1
+DG trials 600 | orientations [  0.  45.  90. 135. 180. 225. 270. 315.] | TFs [ 1.  2.  4.  8. 15.]
+duration median 2.001670000000331
+running speed found: True
+mean speed 1.2616294463280653 | frac trials < 1 cm/s 0.6416666666666667
+APN units 47 | trials valid for all units in area 600
+CA1 units 151 | trials valid for all units in area 600
+CA2 units 2 | trials valid for all units in area 600
+CA3 units 14 | trials valid for all units in area 600
+DG units 26 | trials valid for all units in area 600
+Eth units 65 | trials valid for all units in area 600
+LGd units 91 | trials valid for all units in area 600
+LP units 177 | trials valid for all units in area 600
+PO units 21 | trials valid for all units in area 600
+POL units 5 | trials valid for all units in area 600
+PoT units 8 | trials valid for all units in area 600
+TH units 1 | trials valid for all units in area 600
+VISam units 48 | trials valid for all units in area 600
+VISp units 99 | trials valid for all units in area 600
+VISpm units 22 | trials valid for all units in area 600
+VISrl units 34 | trials valid for all units in area 600
+VPM units 84 | trials valid for all units in area 600
+saved /scratch/qt2113/NeuralDataScience/results/saturation/dg_754829445.npz (600, 895)

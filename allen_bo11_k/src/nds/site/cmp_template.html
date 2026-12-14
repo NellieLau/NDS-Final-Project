@@ -1,0 +1,458 @@
+<title>A/B/C 方案对比</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* Layout: lab-notebook column, sticky Q-D-A-F-I rail; each part = big letter + one line + one visual + paper strip */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --ink:#15222b; --muted:#56666f; --line:#d3dcdf; --soft:#e7efed;
+  --v1:#0d6b66; --pm:#6a4fc0; --am:#bf6410; --warn:#b4432f; --ok:#2e7a3a;
+  --sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1418; --surface:#152027; --ink:#e2eaee; --muted:#9aaab3; --line:#2a3842; --soft:#1a2a31;
+  --v1:#4cc0b6; --pm:#a993f2; --am:#f0a04b; --warn:#f07f69; --ok:#72c67f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1418; --surface:#152027; --ink:#e2eaee; --muted:#9aaab3; --line:#2a3842; --soft:#1a2a31;
+  --v1:#4cc0b6; --pm:#a993f2; --am:#f0a04b; --warn:#f07f69; --ok:#72c67f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:28px 80px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:28px}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding-inline:16px}}
+nav.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:8px}
+nav.rail a{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 21px var(--mono);text-decoration:none}
+nav.rail a:hover,nav.rail a:focus-visible{border-color:var(--v1);color:var(--v1);outline:none}
+@media (max-width:760px){nav.rail{flex-direction:row;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;justify-content:center}nav.rail a{width:44px;height:44px;font-size:18px}}
+main{min-width:0;display:flex;flex-direction:column;gap:64px}
+h1,h2,h3{text-wrap:balance;margin:0}
+.eyebrow{font:500 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header.top{display:flex;flex-direction:column;gap:10px}
+header.top h1{font-size:clamp(25px,3.6vw,34px);line-height:1.3;font-weight:700}
+header.top .sub{color:var(--muted)}
+section{display:flex;flex-direction:column;gap:26px;scroll-margin-top:80px}
+.sechead{display:flex;align-items:flex-start;gap:18px}
+.big{font:600 60px/0.9 var(--mono);color:var(--v1)}
+.sechead h2{font-size:24px}
+.kt{font-weight:600;font-size:18px;border-left:3px solid var(--v1);padding:4px 0 4px 12px;margin-top:6px}
+h3{font-size:18px}
+.block{display:flex;flex-direction:column;gap:12px}
+ul.b{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+.mq{display:flex;flex-direction:column;gap:6px}
+.mq .q{font-size:21px;font-weight:600;line-height:1.45}
+.mq .en{color:var(--muted);font-size:15px}
+.tag{font:500 12.5px var(--mono);padding:1px 8px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);white-space:nowrap}
+.tag.ok{border-color:var(--ok);color:var(--ok)}
+.tag.todo{border-color:var(--muted);color:var(--muted)}
+/* gain concept */
+.concept{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center}
+@media (max-width:820px){.concept{grid-template-columns:minmax(0,1fr)}}
+svg.plot{width:100%;height:auto;display:block}
+.eq{font:500 16px var(--mono);background:var(--soft);border-radius:8px;padding:8px 12px;overflow-x:auto;white-space:nowrap}
+/* SQ chain */
+.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+@media (max-width:880px){.chain{grid-template-columns:minmax(0,1fr);gap:24px}}
+.sq{position:relative;display:flex;flex-direction:column;gap:8px}
+.sq .id{font:600 14px var(--mono);color:var(--v1)}
+.sq .n{font-weight:700;font-size:19px}
+.sq .how{font-size:15px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.sq .nl{font:500 13px var(--mono);color:var(--pm)}
+.chain .sq:not(:last-child)::after{content:"→";position:absolute;right:-25px;top:40%;font:600 22px var(--mono);color:var(--muted)}
+@media (max-width:880px){.chain .sq:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-25px}}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.tile .v{font:600 28px var(--mono);font-variant-numeric:tabular-nums}
+.tile .l{font-size:14px;color:var(--muted)}
+.shape{font:500 19px var(--mono);overflow-x:auto;white-space:nowrap}
+.shape b{color:var(--v1)}
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{padding:9px 13px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:14px;color:var(--muted);background:var(--soft)}
+tr:last-child td{border-bottom:none}
+td.us{font-weight:600}
+td.num,th.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+/* charts */
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:880px){.panels{grid-template-columns:minmax(0,1fr)}}
+.panel{display:flex;flex-direction:column;gap:6px}
+.panel .st{font-size:14.5px}
+.panel .st b{font-family:var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--muted)}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg i{display:inline-block;width:22px;height:0;border-top:2px solid var(--muted)}
+.lg i.thin{border-top-width:1px;opacity:.6}
+.lg i.thick{border-top-width:3.5px;border-color:var(--ink)}
+.lg i.dash{border-top-style:dashed}
+.lg i.dot{border-top-style:dotted;border-top-width:2.5px}
+svg.plot text{fill:var(--ink);font-family:var(--sans)}
+svg.plot .mu{fill:var(--muted)}
+.ax{stroke:var(--muted);stroke-width:1.2}
+.gr{stroke:var(--line);stroke-dasharray:3 4}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:880px){.two{grid-template-columns:minmax(0,1fr)}}
+.why{display:flex;flex-direction:column;gap:8px}
+.why .h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700}
+/* flow */
+.flow{display:flex;flex-direction:column;gap:10px}
+.frow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.fb{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15.5px;flex:1 1 180px;min-width:0}
+.fb b{display:block;font-size:13px;font-family:var(--mono);color:var(--muted);font-weight:500}
+.fb.sq{border-color:var(--v1)}
+.fb.sq b{color:var(--v1)}
+.fa{align-self:center;font:600 20px var(--mono);color:var(--muted);flex:0 0 auto}
+.down{text-align:center;font:600 20px var(--mono);color:var(--muted);line-height:1}
+/* known results */
+.known{display:flex;flex-direction:column;gap:10px}
+.kr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:620px){.kr{grid-template-columns:minmax(0,1fr);gap:4px}}
+.kr .tag{justify-self:start;margin-top:3px}
+.ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:880px){.ph{grid-template-columns:minmax(0,1fr)}}
+.phc{border:1.5px dashed var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.phc .t{font-weight:700}
+.phc .ax2{font:500 13.5px var(--mono);color:var(--muted)}
+/* references */
+.refs{border-top:2px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.refs .hd{font:600 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.ref{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.ref button{all:unset;cursor:zoom-in;display:block;background:#fff;border-bottom:1px solid var(--line)}
+.ref button:focus-visible{outline:2px solid var(--v1);outline-offset:-2px}
+.ref img{display:block;width:100%;height:130px;object-fit:contain;background:#fff}
+.ref .m{padding:9px 11px;display:flex;flex-direction:column;gap:3px}
+.ref .src{font:600 13px var(--mono)}
+.ref .src.k{color:var(--v1)}
+.ref .src.r{color:var(--am)}
+.ref .use{font-size:14.5px}
+.ref.txt .quote{padding:12px;font-size:14px;font-family:var(--mono);background:var(--soft);border-bottom:1px solid var(--line);min-height:130px}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:min(1100px,94vw);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog img{display:block;max-width:100%;max-height:80vh;background:#fff}
+dialog .bar2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;font-size:14px}
+dialog button{font:inherit;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:4px 12px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+/* v3 additions */
+.why3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:880px){.why3{grid-template-columns:minmax(0,1fr)}}
+.why3>div{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:16px;min-width:0}
+.why3 .k{display:block;font:600 13px var(--mono);color:var(--v1);margin-bottom:2px}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+@media (max-width:880px){.steps3{grid-template-columns:minmax(0,1fr);gap:24px}}
+.st3{position:relative;display:flex;flex-direction:column;gap:10px}
+.steps3 .st3:not(:last-child)::after{content:"→";position:absolute;right:-25px;top:22px;font:600 22px var(--mono);color:var(--muted)}
+@media (max-width:880px){.steps3 .st3:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-25px}}
+.st3 .hd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.st3 .hd .id{font:600 14px var(--mono);color:var(--v1)}
+.st3 .hd .n{font-weight:700;font-size:18px}
+.st3 .why1{font-size:15.5px;color:var(--muted)}
+.st3 .crit{font-size:15.5px;border-top:1px dashed var(--line);padding-top:8px}
+.st3 .lbl,.st3 .out>span:first-child{display:inline-block;font:600 12.5px var(--mono);padding:1px 8px;border-radius:999px;margin-right:8px}
+.st3 .lbl{background:var(--soft);color:var(--muted)}
+.st3 .out{font-size:15.5px}
+.ok2{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.mid2{background:color-mix(in srgb,var(--am) 18%,transparent);color:var(--am)}
+.no2{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.st3 .pre{display:block;font:500 13px var(--mono);color:var(--am);margin-top:2px}
+.st3 .out.hit{background:var(--soft);border-radius:8px;padding:6px 8px;margin-inline:-8px;outline:1.5px solid var(--v1)}
+.st3 .res{display:block;font:600 12.5px var(--mono);color:var(--v1);margin-top:2px}
+
+mjx-container{color:inherit}
+mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.mathblock{overflow-x:auto;padding:4px 2px}
+.mathblock mjx-container{margin:6px 0!important}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px 20px;align-items:start}
+@media (max-width:820px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.fgrid .lab{font-weight:600}
+.fgrid .exp{font-size:15px;color:var(--muted)}
+.sqm{display:flex;flex-direction:column;gap:10px}
+.sqm .hd{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.sqm .hd .id{font:600 15px var(--mono);color:var(--v1)}
+.sqm .hd .n{font-weight:700;font-size:18px}
+.sqm .src2{font-size:14px;color:var(--muted)}
+details.more{border:1px dashed var(--line);border-radius:10px;padding:10px 14px;background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600;color:var(--v1)}
+details.more[open] summary{margin-bottom:10px}
+.fig2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:880px){.fig2{grid-template-columns:minmax(0,1fr)}}
+.fig2 .col{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fig2 .col h4{margin:0;font-size:17px}
+.fig2 .col .st{font-size:14.5px}
+.rowlab{font:600 13px var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.lg i.real{border-top:3.5px solid var(--ink)}
+.lg i.shuf{border-top:3px dashed var(--muted)}
+.lg i.mouse{border-top:1px solid var(--ink);opacity:.35}
+/* comparison page */
+.ca{color:var(--v1)} .cb{color:var(--pm)} .cc{color:var(--am)}
+th.ca,th.cb,th.cc{font:600 15px var(--mono)}
+.abc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:880px){.abc{grid-template-columns:minmax(0,1fr)}}
+.col3{display:flex;flex-direction:column;gap:8px;min-width:0}
+.abc .card{border-top-width:4px}
+.pa{border-top-color:var(--v1)!important} .pb{border-top-color:var(--pm)!important} .pc{border-top-color:var(--am)!important}
+.pl{font:600 13.5px var(--mono);letter-spacing:.04em}
+.pa .pl{color:var(--v1)} .pb .pl{color:var(--pm)} .pc .pl{color:var(--am)}
+.keys .card{display:flex;flex-direction:column;gap:4px;font-size:15.5px}
+.rq{font-weight:600;font-size:17px;line-height:1.5}
+ol.chainl{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:2px}
+.pro,.con{font-size:15px;border-top:1px dashed var(--line);padding-top:6px}
+.pro b,.con b{display:inline-block;font:600 12.5px var(--mono);padding:1px 8px;border-radius:999px;margin-right:8px}
+.pro b{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.con b{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+td a,.sub a,div a{color:var(--v1)}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},startup:{typeset:true}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.min.js" async></script>
+
+<div class="wrap">
+<nav class="rail" aria-label="QDAFI">
+  <a href="#q">Q</a><a href="#d">D</a><a href="#a">A</a><a href="#f">F</a><a href="#i">I</a>
+</nav>
+<main>
+
+<header class="top">
+  <div class="eyebrow">NDS Final · K + Nellie · 2026-12-14</div>
+  <h1>三种做法，同一份数据：A / B / C 对比</h1>
+  <div class="sub">32 只鼠 · BO1.1 drifting gratings · 同一套 QC 和时间窗（0.05–2.0 s）· 主线是 A，见 <a href="https://claude.ai/artifact/35xZPGucgYQFszS7AJP6DQ" target="_blank" rel="noopener">信息上限实验蓝图</a></div>
+  <div class="abc keys">
+    <div class="card pa"><span class="pl">A · 合并版（主线）</span>K + Nellie H1–H3。只看 V1：最大的噪声是谁 → 拿掉它看饱和 → 剩下的是什么</div>
+    <div class="card pb"><span class="pl">B · K 最初的方案</span>plan v1。8 个区并排：用 \(1/R\) 对 \(N\) 的斜率看有没有 information-limiting 噪声，再看跑步</div>
+    <div class="card pc"><span class="pl">C · 多因素拆解</span>只看 V1：把跑速、瞳孔、慢漂移、LGd 输入、gain 逐个去掉，看哪个让饱和变弱</div>
+  </div>
+</header>
+
+<!-- ================= Q ================= -->
+<section id="q">
+  <div class="sechead"><div class="big">Q</div><div><h2>问题</h2><div class="kt">三个方案问的不是同一个问题：A 问“多少”，B 问“哪里”，C 问“哪个”。</div></div></div>
+  <div class="abc">
+    <div class="card pa col3">
+      <span class="pl">A</span>
+      <div class="rq">V1 的信息饱和，有多少来自全脑共享调制？剩下的来自哪？</div>
+      <ul class="b small">
+        <li>SQ1 V1 最大的噪声成分是不是 \(g_t\)</li>
+        <li>SQ2 除去 \(g_t\) 后饱和怎么变</li>
+        <li>SQ3 剩下的来自哪些噪声成分</li>
+      </ul>
+    </div>
+    <div class="card pb col3">
+      <span class="pl">B</span>
+      <div class="rq">噪声的方向是否决定信息随 \(N\) 的增长方式？跑步 gain 是不是“能抵消”的共享噪声？沿视觉层级怎么变？</div>
+      <ul class="b small">
+        <li>SQ1 哪些区 \(1/R\) 随 \(N\) 上升</li>
+        <li>SQ2 噪声 PC1 和信号方向、gain 方向的夹角</li>
+        <li>SQ3 去掉跑步的四个版本 + 层级</li>
+      </ul>
+    </div>
+    <div class="card pc col3">
+      <span class="pl">C</span>
+      <div class="rq">除了全脑共享调制，还有哪些可测量的因素影响 V1 的饱和？哪个影响最大？</div>
+      <ul class="b small">
+        <li>每个因素：只去它（total）、最后去它（unique）、错位去它（null）</li>
+        <li>刺激早期 vs 晚期窗口</li>
+        <li>因素之间的相关</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th></th><th class="ca">A</th><th class="cb">B</th><th class="cc">C</th></tr></thead>
+    <tbody>
+      <tr><td>研究对象</td><td>V1（其他 7 区只在 SQ3 作对照）</td><td>8 个区平等</td><td>V1</td></tr>
+      <tr><td>核心比较</td><td>同一只鼠，除去前 vs 后</td><td>区与区之间</td><td>因素与因素之间</td></tr>
+      <tr><td>跑步的角色</td><td>研究对象（通过 \(g_t\)）</td><td>要去掉的干扰</td><td>候选因素之一</td></tr>
+      <tr><td>来源</td><td>K 方案 + Nellie repo H1–H3</td><td>CLAUDE.md §3（plan v1）</td><td>上一轮讨论的其他噪声来源</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= D ================= -->
+<section id="d">
+  <div class="sechead"><div class="big">D</div><div><h2>做了什么</h2><div class="kt">同一份数据；A 和 C 用同一个饱和指标，B 用另一个。</div></div></div>
+  <div class="abc">
+    <div class="card pa col3">
+      <span class="pl">A · 饱和指标</span>
+      <div class="mathblock">\[ \frac{1}{I(N)}=\frac{1}{c\,N}+\frac{1}{I_\infty},\qquad q=\frac{1}{n_{1/2}}=\frac{c}{I_\infty} \]</div>
+      <div class="small muted">\(q&gt;0\) = 饱和。在 \(N\ge10\) 上拟合直线，截距对应 \(N\to\infty\)。</div>
+    </div>
+    <div class="card pb col3">
+      <span class="pl">B · 饱和指标</span>
+      <div class="mathblock">\[ R=\frac{I_{\text{real}}}{I_{\text{ind}}},\qquad \frac{1}{R}=\frac{a_r}{a_s}+\frac{\varepsilon}{a_s}\,N \]</div>
+      <div class="small muted">斜率 &gt; 0 = 饱和；截距 &lt; 1 = \(N\) 小时相关在帮忙。\(I_{\text{ind}}\) = 各 neuron 独立时的信息。</div>
+    </div>
+    <div class="card pc col3">
+      <span class="pl">C · 饱和指标</span>
+      <div class="mathblock">\[ \Delta q_f = q(\text{去掉 }f) - q(\text{原始}) \]</div>
+      <div class="small muted">\(\Delta q&lt;0\) = 去掉因素 \(f\) 后饱和变弱。同一只鼠用同一组神经元加入顺序，所以是配对比较。</div>
+    </div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th></th><th class="ca">A</th><th class="cb">B</th><th class="cc">C</th></tr></thead>
+    <tbody>
+      <tr><td>样本</td><td>V1 30 只鼠（静止版 24 只）</td><td>163 个“区 × 鼠”</td><td>V1 30 只鼠；瞳孔 25；LGd 13</td></tr>
+      <tr><td>噪声协方差 \(\hat\Sigma\)</td><td>40 个条件合并，\(\nu\approx 560\)</td><td>每对方向单独估，\(\nu\approx 140\)</td><td>同 A</td></tr>
+      <tr><td>\(N\) 范围</td><td>全部（V1 35–113）</td><td>≤ 70（\(\le\nu/2\)）</td><td>同 A</td></tr>
+      <tr><td>去掉状态的方法</td><td>除以 \(\hat g_t\)；只用静止 trial</td><td>回归跑速；同区 leave-one-out 去 gain；静止 vs 跑步</td><td>交叉验证回归（跑速、\(\hat g_t\)、瞳孔、慢漂移、LGd）；除以 \(\hat g_t\)</td></tr>
+      <tr><td>对照</td><td>shuffle；条件内打乱 \(\hat g_t\)</td><td>shuffle；jackknife</td><td>循环平移因素（null）；unique</td></tr>
+      <tr><td>统计</td><td>单侧 \(t\)；配对 Wilcoxon</td><td>Wilcoxon；Kruskal–Wallis；Spearman</td><td>Wilcoxon + Holm</td></tr>
+      <tr><td>假数据校准</td><td><span class="tag ok">原始版已校准</span></td><td><span class="tag">未校准</span></td><td><span class="tag">去除方法未校准</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="muted small">A 和 B 量的是同一个 \(\varepsilon\)（\(1/I = a/N+\varepsilon\)，Moreno-Bote 2014）：\(q=c\,\varepsilon\)，B 的斜率 \(=\varepsilon/a_s\)。都是 \(\varepsilon\) 乘以“每个 neuron 带的信息”，A 用真实数据的 \(c\)，B 用独立时的 \(1/a_s\)。没有 information-limiting 噪声时两者都是 0。</div>
+</section>
+
+<!-- ================= A ================= -->
+<section id="a">
+  <div class="sechead"><div class="big">A</div><div><h2>每个方案的逻辑</h2><div class="kt">A 是一条链，B 是一张横向的表，C 是一张排名。</div></div></div>
+  <div class="abc">
+    <div class="card pa col3">
+      <span class="pl">A · 一条链</span>
+      <ol class="chainl small"><li>找到 V1 最大的噪声</li><li>拿掉它，看饱和</li><li>看剩下的饱和来自哪</li></ol>
+      <div class="pro"><b>强</b>问题最集中；指标校准过；和 Nellie H1–H3 一一对应</div>
+      <div class="con"><b>弱</b>只有 V1 一个区；“除以 \(\hat g_t\)”之后的数据没有校准</div>
+    </div>
+    <div class="card pb col3">
+      <span class="pl">B · 一张横向的表</span>
+      <ol class="chainl small"><li>8 个区各算 \(1/R\) 斜率</li><li>看噪声 PC1 的方向</li><li>去掉跑步，斜率和截距变不变</li><li>沿层级排序</li></ol>
+      <div class="pro"><b>强</b>8 个区并排；斜率不用外推 \(I_\infty\)</div>
+      <div class="con"><b>弱</b>每对单独估 \(\Sigma\) → \(N\le70\)，没校准；leave-one-out 去 gain 是循环的；静止 / 跑步配平后鼠太少</div>
+    </div>
+    <div class="card pc col3">
+      <span class="pl">C · 一张排名</span>
+      <ol class="chainl small"><li>列出所有能测的状态因素</li><li>每个分别算 total / unique / null</li><li>按 unique 排序</li></ol>
+      <div class="pro"><b>强</b>一次比多个因素；有 null 和 unique，能分开重叠</div>
+      <div class="con"><b>弱</b>只看 V1；回归去除不完全；\(q\) 的绝对值受加入顺序影响 ±1e-3；早期窗口没校准</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= F ================= -->
+<section id="f">
+  <div class="sechead"><div class="big">F</div><div><h2>结果对比</h2><div class="kt">三者都看到 V1 饱和；分歧只在“去掉状态后饱和怎么变”，而答案取决于怎么去。</div></div></div>
+
+  <div class="card block">
+    <h3>1 · 哪些区饱和：两个指标给出同样的答案</h3>
+    <div class="two">
+      <div class="block"><div class="rowlab ca">A 的指标 · \(q\)（×10⁻³），\(N\) 用全部</div><div id="c_base"></div></div>
+      <div class="block"><div class="rowlab cb">B 的指标 · \(1/R\) 斜率（×10⁻³），\(N\le 70\)</div><div id="c_slope"></div></div>
+    </div>
+    <div class="muted small">每个点一个“区 × 鼠”，粗竖线 = 中位数，右侧 = &gt; 0 的鼠数 / 总数（B 另附 Wilcoxon \(p\)）。V1 两边都显著；PM 在 B 里显著（10/12，\(p=0.001\)），在 A 里边界（\(p=0.05\)）。层级：Kruskal–Wallis \(p=3\times10^{-10}\)，但 Spearman \(\rho=-0.03\)，即各区不同，但不按层级单调变化。</div>
+  </div>
+
+  <div class="card block">
+    <h3>2 · 去掉状态之后：除法让饱和变弱，回归让它变强</h3>
+    <div id="c_remove"></div>
+    <div class="legend"><span class="lg"><i style="border-color:var(--v1);border-top-width:3px"></i>A</span><span class="lg"><i style="border-color:var(--am);border-top-width:3px"></i>C</span><span class="lg">粗竖线 = 中位数；&lt; 0 = 饱和变弱</span></div>
+    <div class="tw"><table>
+      <thead><tr><th>去掉的方法</th><th>方案</th><th class="num">鼠</th><th>变化（中位数）</th><th>饱和</th></tr></thead>
+      <tbody>
+        <tr><td>除以 \(\hat g_t\)</td><td class="ca">A</td><td class="num">30</td><td>\(\Delta q=-1.49\)，23/30 降，\(p=0.002\)</td><td><span class="tag ok">变弱</span></td></tr>
+        <tr><td>只用静止 trial</td><td class="ca">A</td><td class="num">24</td><td>\(\Delta q=-1.33\)，19/24 降，\(p=0.004\)</td><td><span class="tag ok">变弱</span></td></tr>
+        <tr><td>除以 \(\hat g_t\)</td><td class="cc">C</td><td class="num">30</td><td>\(\Delta q=-1.88\)，unique −2.23，Holm \(p&lt;0.001\)</td><td><span class="tag ok">变弱</span></td></tr>
+        <tr><td>回归 \(\hat g_t\)</td><td class="cc">C</td><td class="num">30</td><td>\(\Delta q=+1.20\)（null +0.01）</td><td><span class="tag">变强</span></td></tr>
+        <tr><td>回归跑速</td><td class="cc">C</td><td class="num">30</td><td>\(\Delta q=+0.81\)（null −0.03）；unique +0.16，\(p=0.10\)</td><td><span class="tag">变强</span></td></tr>
+        <tr><td>回归跑速</td><td class="cb">B</td><td class="num">30</td><td>V1 斜率 3.0 → 3.5（不降）；截距 0.81 → 0.90</td><td><span class="tag todo">不变</span></td></tr>
+        <tr><td>慢漂移</td><td class="cc">C</td><td class="num">30</td><td>\(\Delta q=+1.06\)，但 null 已经 +0.85</td><td><span class="tag todo">几乎不变</span></td></tr>
+        <tr><td>回归瞳孔</td><td class="cc">C</td><td class="num">25</td><td>\(\Delta q=+0.64\)</td><td><span class="tag">变强</span></td></tr>
+        <tr><td>回归 LGd 输入</td><td class="cc">C</td><td class="num">13</td><td>\(\Delta q=+2.29\)</td><td><span class="tag">变强</span></td></tr>
+        <tr><td>同区 leave-one-out 去 gain</td><td class="cb">B</td><td class="num">30</td><td>斜率变负</td><td><span class="tag todo">不可用（循环）</span></td></tr>
+        <tr><td>静止 vs 跑步分开</td><td class="cb">B</td><td class="num">13</td><td>\(N\le 28\)</td><td><span class="tag todo">无结论</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="muted small">B 的“回归跑速”和 C 的“回归跑速”是同一种去法，结论一致：饱和不变或变强。A 的“除以 \(\hat g_t\)”在 C 里独立重算，结论一致：饱和变弱。所以 A 和 B 的分歧来自去法不同，不是数据不同。</div>
+  </div>
+
+  <div class="card block">
+    <h3>3 · 噪声的几何：A 和 B 一致</h3>
+    <div class="tw"><table>
+      <thead><tr><th>V1（中位数）</th><th class="ca">A</th><th class="cb">B</th><th>一致吗</th></tr></thead>
+      <tbody>
+        <tr><td>PC1 占噪声方差</td><td>0.36</td><td>0.36</td><td>一致</td></tr>
+        <tr><td>PC1 占信息</td><td>0.1%（除以 \(\hat g_t\) 后）</td><td>0.1%</td><td>一致：最大的噪声几乎不带信息</td></tr>
+        <tr><td>PC1 和信号方向 \(\Delta\mu\)</td><td>—</td><td>81°</td><td>接近垂直</td></tr>
+        <tr><td>PC1 和 gain</td><td>\(|\cos(e_1,\beta)|=0.94\)（≈ 20°）</td><td>39°（和平均响应方向）</td><td>不矛盾：\(\beta\) 是实测的跟随程度，平均响应方向假设所有 neuron 跟随程度相同；两者差别来自 \(\mathrm{CV}_\beta=1.67\)</td></tr>
+        <tr><td>沿信号的噪声随 \(N\)</td><td>7/8 区显著多涨，V1 不更多（\(p=0.84\)）</td><td>real/ind 1.01 → 1.37（V1），LGd 最多 1.62</td><td>一致：各区都在累积</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card block">
+    <h3>4 · 只有某一个方案才有的结果</h3>
+    <div class="abc">
+      <div class="col3"><span class="pl ca">A</span><div class="small">前 10 个噪声主轴占 83% 的方差，只占 16% 的信息。只用静止 trial 的 \(n_{1/2}\approx 500\)，和 Rumyantsev（排除跑步）的 530 接近。</div></div>
+      <div class="col3"><span class="pl cb">B</span><div class="small">所有区的截距都 &lt; 1，CV LDA 在所有区都是 real &gt; shuffle（V1 0.90 vs 0.86）：在 \(N\le 80\) 时，相关整体在帮忙。</div></div>
+      <div class="col3"><span class="pl cc">C</span><div class="small">早期窗口（0.05–0.25 s）\(q=4.11\)，晚期 1.89（\(p=0.001\)，探索性）。\(\hat g_t\) 和跑速 \(\rho=0.60\)、和瞳孔 0.59，三者高度重叠。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= I ================= -->
+<section id="i">
+  <div class="sechead"><div class="big">I</div><div><h2>合起来怎么讲</h2><div class="kt">乘法的 gain 限制信息；加法的状态波动反而帮忙。</div></div></div>
+
+  <div class="card concept">
+    <div class="block">
+      <h3>为什么“除”和“回归”方向相反</h3>
+      <div class="mathblock">\[ r_t=g_t\,\mu_c+\eta_t\;\Rightarrow\;\operatorname{Cov}\ni\sigma_g^2\Big(m\,m^{\top}+\tfrac14\,\Delta\Delta^{\top}\Big) \]</div>
+      <ul class="b">
+        <li>\(m\,m^{\top}\)：沿平均响应方向，和信号垂直，起“帮忙”作用</li>
+        <li>\(\tfrac14\Delta\Delta^{\top}\)：正好沿信号方向，是有害的部分，而且随刺激变</li>
+        <li><b>回归</b>（系数固定）只去掉 \(m\,m^{\top}\)：帮忙的没了，有害的留着 → 饱和变强</li>
+        <li><b>除法</b>两项一起去 → 饱和变弱</li>
+      </ul>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>三者一致的</th><th>来自</th></tr></thead>
+      <tbody>
+        <tr><td>V1 饱和，其他区大多不饱和</td><td>A 基线、B 斜率</td></tr>
+        <tr><td>最大的噪声 = 状态相关的共享波动，和信号垂直，几乎不带信息</td><td>A SQ1/SQ3、B SQ2</td></tr>
+        <tr><td>沿信号的噪声在各区都随 \(N\) 累积</td><td>A SQ3、B SQ2</td></tr>
+        <tr><td>加法地去掉状态（跑速、瞳孔、LGd）不会减弱饱和</td><td>B SQ3、C</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card block">
+    <h3>在论文里怎么用</h3>
+    <div class="tw"><table>
+      <thead><tr><th>方案</th><th>位置</th><th>放哪些结果</th></tr></thead>
+      <tbody>
+        <tr><td class="ca">A</td><td>主线</td><td>Q 和 SQ1–SQ3，主图</td></tr>
+        <tr><td class="cc">C</td><td>SQ2 的机制证据</td><td>除法 vs 回归的对比（第 2 张图）；其他因素一句话带过</td></tr>
+        <tr><td class="cb">B</td><td>基线的独立复核</td><td>换一个指标，仍然只有 V1（和 PM）饱和；放补充材料</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card block">
+    <h3>还没定的</h3>
+    <ul class="b">
+      <li>“除法 vs 回归”的去除方法没有做假数据校准：已知有 / 没有乘法 gain 时，两种去法各给出什么 \(\Delta q\)（约 30 分钟）</li>
+      <li>“乘法 vs 加法”是否作为论文的核心发现，要和 Nellie 确认（对应她的 H2 恒等式）</li>
+      <li>“其他区被帮忙的相关抵消”还只是推测，没有直接检验</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+(function(){
+  var D = {{DATA}};
+{{INC_charts}}
+  strip(document.getElementById('c_base'),D.base.map(function(r){return {a:r.a,vals:r.vals,med:r.med,col:r.a==='V1'?'var(--v1)':(r.a==='PM'?'var(--pm)':null),note:r.pos+'/'+r.n};}),
+    {lo:-10,hi:10,ticks:[-10,-5,0,5,10],RR:60,xlab:'q（×10⁻³）',aria:'A 的指标：各区每只鼠的 q'});
+  strip(document.getElementById('c_slope'),D.B.map(function(r){return {a:r.a,vals:r.slope,med:r.med,col:r.a==='V1'?'var(--v1)':(r.a==='PM'?'var(--pm)':null),note:r.pos+' · p '+fmtp(r.pw)};}),
+    {W:490,lo:-8,hi:12,ticks:[-8,-4,0,4,8,12],RR:132,xlab:'1/R 对 N 的斜率（×10⁻³）',aria:'B 的指标：各区每只鼠的 1/R 斜率'});
+  var rows=[{a:'A · ÷ ĝ',vals:D.dA.norm,col:'var(--v1)'},{a:'A · 只用静止',vals:D.dA.stat,col:'var(--v1)'}];
+  D.C.forEach(function(c){rows.push({a:'C · '+c.f,vals:c.vals,col:'var(--am)'});});
+  rows.forEach(function(r){r.med=median(r.vals);r.note=(r.med>0?'+':'')+r.med.toFixed(2)+'（'+r.vals.length+' 只）';});
+  strip(document.getElementById('c_remove'),rows,{W:720,L:150,RR:120,lo:-8,hi:8,ticks:[-8,-4,0,4,8],xlab:'Δq = q(去掉后) − q(原始)，×10⁻³；< 0 = 饱和变弱',aria:'各种去除方法对 q 的配对变化'});
+})();
+</script>
