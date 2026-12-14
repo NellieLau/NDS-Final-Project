@@ -1,0 +1,29 @@
+Alignment vs saturation change: 30 mice, 10 stimulus-stratified partitions x 2 cross directions per mouse
+N per mouse: median 77 (range 35-113)
+X = cos^2(e1, signal): median 0.0234 (N*X median 1.38; random = 1/N, N*X = 1); X at N0=35: median 0.0615 (35*X 2.15)
+Y_div median -1.64e-3 (negative in 27/30, sign test p 8.4e-06); Y_reg median +1.07e-3 (positive in 30/30, p 1.9e-09)  [half-trial partitions]
+
+Split-half reliability across mice (Spearman P1 vs P2, mean over partitions; Spearman-Brown for full):
+  X      r_half +0.43  (Spearman-Brown +0.61)
+  X_N0   r_half +0.71  (Spearman-Brown +0.83)
+  N*X    r_half +0.42  (Spearman-Brown +0.59)
+  Y_div  r_half +0.64  (Spearman-Brown +0.78)
+  Y_reg  r_half +0.81  (Spearman-Brown +0.89)
+
+PRIMARY: Spearman rho(X, Y) across mice, cross-partition (X from one half, Y from the other)
+  X vs Y_div (divide)                            rho -0.200  95% CI [-0.39, +0.04]  perm p 0.1226
+  X vs Y_reg (regress)                           rho +0.298  95% CI [-0.00, +0.55]  perm p 0.0252
+  Holm-adjusted: divide 0.1226, regress 0.0504
+
+SECONDARY (magnitude): rho(X, |Y|)
+  X vs |Y_div|                                   rho +0.203  95% CI [-0.00, +0.40]  perm p 0.0940
+  X vs |Y_reg|                                   rho +0.298  95% CI [+0.01, +0.54]  perm p 0.0320
+
+NEURON-COUNT ROBUSTNESS
+  rho(N, X) -0.18; rho(N, Y_div) +0.09; rho(N, Y_reg) -0.57  (per-mouse means, descriptive)
+  partial rho(X, Y_div | N)                      rho -0.192  95% CI [-0.39, +0.04]  perm p 0.1544
+  partial rho(X, Y_reg | N)                      rho +0.281  95% CI [-0.01, +0.54]  perm p 0.0408
+  X at N0=35 vs Y_div                            rho -0.171  95% CI [-0.40, +0.11]  perm p 0.2424
+  X at N0=35 vs Y_reg                            rho +0.065  95% CI [-0.28, +0.41]  perm p 0.6711
+  N*X (alignment index) vs Y_div                 rho -0.160  95% CI [-0.36, +0.08]  perm p 0.2168
+  N*X (alignment index) vs Y_reg                 rho +0.190  95% CI [-0.11, +0.45]  perm p 0.1650

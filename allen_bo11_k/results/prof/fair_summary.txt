@@ -1,0 +1,59 @@
+FAIR 2x2: division vs subtraction x 2-fold vs 10-fold cross-fitting; one implementation (subcorr.correct_v2, no shrinkage);
+identical simulation realizations, partitions (Plan C 2-fold fold; one 10-fold partition), gain estimates and metrics.
+div2 reproduces the existing neuron-specific division exactly (sim and real); sub10 reproduces the earlier 10-fold subtraction.
+
+SIMULATION (30 matched mice x 20 reps): median across mice of I(N) error at n = N | curve rms | q error (e-3)
+  scenario                             div2                     div10                      sub2                     sub10
+  G_noisy          -12.9%  12.4%  +0.03     -13.0%  12.5%  +0.05      -4.0%   3.5%  +0.29      -3.3%   2.8%  +0.29   
+  P_noisy           -8.9%   8.3%  +0.30      -8.9%   8.1%  +0.33      -3.8%   3.7%  +0.15      -3.5%   3.1%  +0.19   
+  M_noisy           -5.6%   4.8%  +0.32      -5.3%   4.6%  +0.30      -6.5%   6.4%  -0.04      -6.0%   5.8%  -0.03   
+  G_cross          -25.2%  23.0%  +0.88     -25.2%  22.6%  +0.85     -19.1%  16.6%  +1.25     -18.6%  16.3%  +1.26   
+  G_true           -10.1%  10.8%  -0.20     -10.1%  10.9%  -0.20      -0.7%   0.7%  +0.02      -0.0%   0.2%  +0.00   
+  P_true            -5.2%   5.1%  +0.03      -5.1%   5.0%  +0.05      -0.4%   1.0%  -0.09      +0.1%   0.6%  -0.09   
+  nogainG_noisy     -0.3%   0.4%  -0.01      -0.2%   0.3%  -0.00      -0.3%   0.3%  -0.01      -0.2%   0.2%  -0.00   
+  nogainP_noisy     -0.8%   1.0%  -0.05      -0.6%   0.7%  -0.02      -0.6%   0.7%  -0.05      -0.5%   0.6%  -0.01   
+
+  DECOMPOSITION of the improvement div2 -> sub10 (absolute errors; negative = improvement; paired across mice)
+  metric: |I(N) error|
+    G_noisy  total  -8.98% | method (sub-div) at 2-fold  -8.30 (30/30, p 2e-09), at 10-fold  -9.33 (30/30, p 2e-09) | folds (10-2) div  +0.04 (14/30, p 0.8), sub  -0.66 (28/30, p 1e-08) | Shapley share method 98%
+    P_noisy  total  -4.95% | method (sub-div) at 2-fold  -4.55 (30/30, p 2e-09), at 10-fold  -4.86 (30/30, p 2e-09) | folds (10-2) div  -0.18 (22/30, p 0.04), sub  -0.55 (28/30, p 3e-08) | Shapley share method 94%
+    M_noisy  total  +0.26% | method (sub-div) at 2-fold  +0.84 (7/30, p 0.01), at 10-fold  +0.28 (6/30, p 0.03) | folds (10-2) div  -0.27 (26/30, p 1e-05), sub  -0.55 (26/30, p 1e-07) | Shapley share method 216%
+    G_cross  total  -4.40% | method (sub-div) at 2-fold  -4.22 (30/30, p 2e-09), at 10-fold  -4.34 (30/30, p 2e-09) | folds (10-2) div  +0.00 (15/30, p 0.3), sub  -0.32 (26/30, p 7e-07) | Shapley share method 98%
+    G_true   total  -9.86% | method (sub-div) at 2-fold  -9.67 (30/30, p 2e-09), at 10-fold  -9.83 (30/30, p 2e-09) | folds (10-2) div  +0.04 (12/30, p 0.5), sub  -0.60 (29/30, p 9e-09) | Shapley share method 100%
+    P_true   total  -4.91% | method (sub-div) at 2-fold  -4.54 (30/30, p 2e-09), at 10-fold  -4.81 (30/30, p 2e-09) | folds (10-2) div  -0.30 (23/30, p 0.002), sub  -0.22 (19/30, p 0.3) | Shapley share method 94%
+  metric: curve rms
+    G_noisy  total  -9.69% | method (sub-div) at 2-fold  -9.07 (30/30, p 2e-09), at 10-fold  -9.69 (30/30, p 2e-09) | folds (10-2) div  +0.03 (14/30, p 0.9), sub  -0.59 (30/30, p 2e-09) | Shapley share method 97%
+    P_noisy  total  -4.81% | method (sub-div) at 2-fold  -4.25 (30/30, p 2e-09), at 10-fold  -4.53 (30/30, p 2e-09) | folds (10-2) div  -0.19 (23/30, p 0.0003), sub  -0.62 (29/30, p 9e-09) | Shapley share method 92%
+    M_noisy  total  +1.09% | method (sub-div) at 2-fold  +1.64 (1/30, p 2e-06), at 10-fold  +1.21 (3/30, p 6e-06) | folds (10-2) div  -0.18 (29/30, p 4e-09), sub  -0.48 (30/30, p 2e-09) | Shapley share method 114%
+    G_cross  total  -5.01% | method (sub-div) at 2-fold  -4.73 (30/30, p 2e-09), at 10-fold  -4.82 (30/30, p 2e-09) | folds (10-2) div  -0.05 (18/30, p 0.7), sub  -0.40 (28/30, p 5e-08) | Shapley share method 95%
+    G_true   total -10.57% | method (sub-div) at 2-fold -10.23 (30/30, p 2e-09), at 10-fold -10.60 (30/30, p 2e-09) | folds (10-2) div  +0.02 (12/30, p 0.6), sub  -0.45 (30/30, p 2e-09) | Shapley share method 99%
+    P_true   total  -4.49% | method (sub-div) at 2-fold  -4.19 (30/30, p 2e-09), at 10-fold  -4.34 (30/30, p 2e-09) | folds (10-2) div  -0.25 (23/30, p 0.0004), sub  -0.28 (26/30, p 0.0004) | Shapley share method 93%
+  metric: |q error|
+    G_noisy  total  +0.03e-3 | method (sub-div) at 2-fold  +0.04 (11/30, p 0.04), at 10-fold  +0.04 (10/30, p 0.06) | folds (10-2) div  -0.00 (18/30, p 0.6), sub  -0.01 (17/30, p 0.4) | Shapley share method 115%
+    P_noisy  total  -0.05e-3 | method (sub-div) at 2-fold  -0.06 (25/30, p 8e-05), at 10-fold  -0.08 (25/30, p 8e-05) | folds (10-2) div  +0.01 (12/30, p 0.05), sub  +0.01 (14/30, p 0.7) | Shapley share method 138%
+    M_noisy  total  -0.09e-3 | method (sub-div) at 2-fold  -0.06 (20/30, p 0.02), at 10-fold  -0.09 (21/30, p 0.02) | folds (10-2) div  -0.00 (16/30, p 0.7), sub  -0.01 (17/30, p 0.5) | Shapley share method 98%
+    G_cross  total  +0.28e-3 | method (sub-div) at 2-fold  +0.28 (2/30, p 9e-09), at 10-fold  +0.28 (1/30, p 9e-09) | folds (10-2) div  -0.00 (16/30, p 0.5), sub  +0.00 (15/30, p 1) | Shapley share method 99%
+    G_true   total  -0.17e-3 | method (sub-div) at 2-fold  -0.14 (28/30, p 9e-09), at 10-fold  -0.17 (30/30, p 2e-09) | folds (10-2) div  +0.02 (10/30, p 0.1), sub  -0.03 (27/30, p 1e-06) | Shapley share method 94%
+    P_true   total  -0.00e-3 | method (sub-div) at 2-fold  +0.03 (8/30, p 0.04), at 10-fold  +0.01 (12/30, p 0.1) | folds (10-2) div  -0.02 (20/30, p 0.002), sub  -0.02 (22/30, p 0.005) | Shapley share method -582%
+
+  earlier 2-fold subtraction (g_hat centred within condition x test half): I(N) error G -8.9%, P -9.3%  vs matched sub2 (centred within condition): G -4.0%, P -3.8%  -> the earlier 2-fold deficit was the centring, not training size
+
+REAL V1 (30 mice; Plan C inputs/estimator; primary partition = Plan C fold / earlier 10-fold seed; q in e-3; original median 2.519)
+  cell    median q   dq vs orig [95% CI]       lower   p        | median over 5 partitions  partition SD | I(n=10)  I(N)  vs orig | shuffled-g: dq, I(N)
+  div2      1.577   -1.232 [-1.70, -0.77]   25/30  5e-05   | dq -1.072 (25/30)          0.098      | +27.2%  +34.3%   | +0.023, -1.7%
+  div10     1.539   -1.080 [-1.56, -0.74]   25/30  7e-05   | dq -1.050 (25/30)          0.031      | +27.4%  +34.0%   | +0.062, -1.2%
+  sub2      0.957   -1.726 [-2.05, -1.03]   26/30  1e-07   | dq -1.604 (27/30)          0.125      | +33.3%  +42.2%   | -0.014, -1.2%
+  sub10     1.181   -1.517 [-1.96, -1.06]   26/30  3e-07   | dq -1.517 (26/30)          0.028      | +34.0%  +43.1%   | +0.024, -0.8%
+  paired effects on real data (no ground truth; q and I(N) differences, primary partitions):
+    method at 2-fold     dq -0.241 [-0.44, -0.01] (20/30 lower, p 0.03);  I(N) ratio 1.043 (>1 in 26/30)
+    method at 10-fold    dq -0.198 [-0.49, -0.04] (21/30 lower, p 0.02);  I(N) ratio 1.043 (>1 in 26/30)
+    folds, division      dq +0.034 [-0.00, +0.08] (10/30 lower, p 0.06);  I(N) ratio 1.001 (>1 in 16/30)
+    folds, subtraction   dq +0.041 [-0.01, +0.10] (11/30 lower, p 0.1);  I(N) ratio 1.004 (>1 in 22/30)
+    sim-predicted I(N) ratio sub2/div2: G_noisy 1.097, P_noisy 1.049, M_noisy 0.991
+
+LABEL AUDIT
+  (a) where stimulus labels enter: Plan C information estimate (condition means f', within-condition pooled covariance) - all methods; g_hat normaliser (LOO condition means of reference units) - all corrections; centring of g_hat within condition - regression, subtraction; mu_i(s) of the trial's own condition - subtraction only. Division needs no label beyond g_hat. No V1 test-trial response enters its own correction (cross-fitting), and the subtracted term averages to zero within each condition, so f' is preserved.
+  (b) g_hat with label-free normalisation (global means): corr with Plan C g_hat 0.958 (min 0.893); within-condition corr 0.999 (min 0.995); stimulus share of label-free g_hat variance 7.9% (max 20.1%)
+  (c) label-free pair decoding cost, sub2: I(N) label-free / stimulus-conditioned 0.727 [IQR 0.665, 0.798]; q 4.365 (stimulus-conditioned 0.957); label-free dq vs orig +1.822 [+1.34, +2.21] (3/30 lower, p 1e-06)
+  (c) label-free pair decoding cost, sub10: I(N) label-free / stimulus-conditioned 0.727 [IQR 0.652, 0.795]; q 4.365 (stimulus-conditioned 1.181); label-free dq vs orig +1.974 [+1.43, +2.32] (2/30 lower, p 5e-07)
+      sub10 label-free vs div2 (label-free given g_hat): dq +3.379 (1/30 lower, p 4e-06); I(N) ratio 0.748

@@ -1,0 +1,86 @@
+Simulation: 30 mice x 20 reps (per-mouse mean over reps). q in 1e-3.
+reliability inputs: corr_g (K, split-half non-visual) median 0.976; cross-area rho_x (non-visual vs V1-internal gain, disattenuated for V1) median 0.806 [IQR 0.72-0.85]
+
+-- q per condition
+q[truth]                                     median   +1.303  95% CI [+1.047, +1.694]  >0 27/30  Wilcoxon p 3.9e-07
+q[uncorr]                                    median   +4.287  95% CI [+3.313, +4.972]  >0 29/30  Wilcoxon p 9.3e-09
+q[div_true]                                  median   +0.868  95% CI [+0.493, +1.313]  >0 23/30  Wilcoxon p 0.00067
+q[reg_true]                                  median   +6.134  95% CI [+4.589, +6.752]  >0 29/30  Wilcoxon p 3.7e-09
+q[div_noisy]                                 median   +1.264  95% CI [+0.824, +1.674]  >0 26/30  Wilcoxon p 6.3e-05
+q[reg_noisy]                                 median   +6.020  95% CI [+4.481, +6.714]  >0 29/30  Wilcoxon p 3.7e-09
+q[nogain_div_noisy]                          median   +5.396  95% CI [+4.288, +6.849]  >0 29/30  Wilcoxon p 3.7e-09
+q[nogain_reg_noisy]                          median   +1.296  95% CI [+1.022, +1.663]  >0 27/30  Wilcoxon p 5.7e-07
+q[div_cross]                                 median   +2.489  95% CI [+2.037, +3.021]  >0 29/30  Wilcoxon p 3.7e-09
+q[reg_cross]                                 median   +5.259  95% CI [+4.054, +5.887]  >0 29/30  Wilcoxon p 5.6e-09
+
+-- saturation (q) estimation error vs the no-gain truth (same eta): q[cond] - q[truth]
+dq[uncorr]                                   median   +2.948  95% CI [+1.739, +3.628]  >0 29/30  Wilcoxon p 3.7e-09
+dq[div_true]                                 median   -0.477  95% CI [-0.698, -0.269]  >0  3/30  Wilcoxon p 0.00014
+dq[reg_true]                                 median   +4.229  95% CI [+3.045, +5.297]  >0 30/30  Wilcoxon p 1.9e-09
+dq[div_noisy]                                median   -0.153  95% CI [-0.430, +0.194]  >0 13/30  Wilcoxon p 0.24
+dq[reg_noisy]                                median   +4.092  95% CI [+2.878, +5.251]  >0 30/30  Wilcoxon p 1.9e-09
+dq[nogain_div_noisy]                         median   +4.301  95% CI [+2.892, +5.037]  >0 30/30  Wilcoxon p 1.9e-09
+dq[nogain_reg_noisy]                         median   -0.022  95% CI [-0.027, -0.015]  >0  2/30  Wilcoxon p 6.1e-08
+dq[div_cross]                                median   +1.093  95% CI [+0.699, +1.826]  >0 26/30  Wilcoxon p 3.8e-06
+dq[reg_cross]                                median   +3.649  95% CI [+2.326, +4.577]  >0 29/30  Wilcoxon p 3.7e-09
+
+-- full-curve recovery error vs truth, n >= 10 (relative; per rep, then mean over reps)
+bias  I[uncorr]/I[truth]-1 (mean over n)     median   -0.304  95% CI [-0.376, -0.268]  >0  0/30  Wilcoxon p 1.9e-09
+bias  I[div_true]/I[truth]-1 (mean over n)   median   -0.133  95% CI [-0.163, -0.101]  >0  0/30  Wilcoxon p 1.9e-09
+bias  I[reg_true]/I[truth]-1 (mean over n)   median   -0.291  95% CI [-0.364, -0.253]  >0  0/30  Wilcoxon p 1.9e-09
+bias  I[div_noisy]/I[truth]-1 (mean over n)  median   -0.161  95% CI [-0.195, -0.139]  >0  0/30  Wilcoxon p 1.9e-09
+bias  I[reg_noisy]/I[truth]-1 (mean over n)  median   -0.294  95% CI [-0.367, -0.255]  >0  0/30  Wilcoxon p 1.9e-09
+bias  I[nogain_div_noisy]/I[truth]-1 (mean over n) median   -0.343  95% CI [-0.394, -0.313]  >0  0/30  Wilcoxon p 1.9e-09
+bias  I[nogain_reg_noisy]/I[truth]-1 (mean over n) median   -0.002  95% CI [-0.002, -0.002]  >0  0/30  Wilcoxon p 1.9e-09
+bias  I[div_cross]/I[truth]-1 (mean over n)  median   -0.354  95% CI [-0.389, -0.303]  >0  0/30  Wilcoxon p 1.9e-09
+bias  I[reg_cross]/I[truth]-1 (mean over n)  median   -0.301  95% CI [-0.373, -0.268]  >0  0/30  Wilcoxon p 1.9e-09
+RMS   rel. error [uncorr]                    median   +0.305  95% CI [+0.269, +0.379]  >0 30/30  Wilcoxon p nan
+RMS   rel. error [div_true]                  median   +0.134  95% CI [+0.102, +0.165]  >0 30/30  Wilcoxon p nan
+RMS   rel. error [reg_true]                  median   +0.294  95% CI [+0.255, +0.368]  >0 30/30  Wilcoxon p nan
+RMS   rel. error [div_noisy]                 median   +0.161  95% CI [+0.142, +0.195]  >0 30/30  Wilcoxon p nan
+RMS   rel. error [reg_noisy]                 median   +0.297  95% CI [+0.256, +0.370]  >0 30/30  Wilcoxon p nan
+RMS   rel. error [nogain_div_noisy]          median   +0.345  95% CI [+0.315, +0.392]  >0 30/30  Wilcoxon p nan
+RMS   rel. error [nogain_reg_noisy]          median   +0.003  95% CI [+0.003, +0.003]  >0 30/30  Wilcoxon p nan
+RMS   rel. error [div_cross]                 median   +0.354  95% CI [+0.304, +0.389]  >0 30/30  Wilcoxon p nan
+RMS   rel. error [reg_cross]                 median   +0.303  95% CI [+0.270, +0.376]  >0 30/30  Wilcoxon p nan
+I(N)  rel. error at n = N [uncorr]           median   -0.355  95% CI [-0.439, -0.304]  >0  0/30  Wilcoxon p 1.9e-09
+I(N)  rel. error at n = N [div_true]         median   -0.128  95% CI [-0.142, -0.094]  >0  0/30  Wilcoxon p 1.9e-09
+I(N)  rel. error at n = N [reg_true]         median   -0.352  95% CI [-0.434, -0.304]  >0  0/30  Wilcoxon p 1.9e-09
+I(N)  rel. error at n = N [div_noisy]        median   -0.158  95% CI [-0.196, -0.137]  >0  0/30  Wilcoxon p 1.9e-09
+I(N)  rel. error at n = N [reg_noisy]        median   -0.354  95% CI [-0.437, -0.305]  >0  0/30  Wilcoxon p 1.9e-09
+I(N)  rel. error at n = N [nogain_div_noisy] median   -0.411  95% CI [-0.473, -0.377]  >0  0/30  Wilcoxon p 1.9e-09
+I(N)  rel. error at n = N [nogain_reg_noisy] median   -0.002  95% CI [-0.002, -0.001]  >0  0/30  Wilcoxon p 1.9e-09
+I(N)  rel. error at n = N [div_cross]        median   -0.386  95% CI [-0.427, -0.321]  >0  0/30  Wilcoxon p 1.9e-09
+I(N)  rel. error at n = N [reg_cross]        median   -0.356  95% CI [-0.439, -0.300]  >0  0/30  Wilcoxon p 1.9e-09
+
+-- attribution (paired within mouse)
+method, divide: q[div_true] - q[truth]       median   -0.477  95% CI [-0.698, -0.269]  >0  3/30  Wilcoxon p 0.00014
+method, regress: q[reg_true] - q[truth]      median   +4.229  95% CI [+3.045, +5.250]  >0 30/30  Wilcoxon p 1.9e-09
+estimation error, divide: q[div_noisy] - q[div_true] median   +0.249  95% CI [+0.165, +0.335]  >0 29/30  Wilcoxon p 3.7e-09
+estimation error, regress: q[reg_noisy] - q[reg_true] median   -0.067  95% CI [-0.093, -0.044]  >0  2/30  Wilcoxon p 3.5e-08
+estimation error (cross rho), divide: q[div_cross]-q[div_true] median   +1.668  95% CI [+1.256, +2.284]  >0 28/30  Wilcoxon p 1e-07
+estimation error (cross rho), regress: q[reg_cross]-q[reg_true] median   -0.714  95% CI [-0.929, -0.513]  >0  0/30  Wilcoxon p 1.9e-09
+
+-- opposite trends: change relative to the uncorrected gain population (as measured on real data)
+sim dq = q[div_true] - q[uncorr]             median   -3.412  95% CI [-4.476, -2.033]  >0  0/30  Wilcoxon p 1.9e-09
+sim dq = q[reg_true] - q[uncorr]             median   +1.282  95% CI [+1.147, +1.698]  >0 30/30  Wilcoxon p 1.9e-09
+sim dq = q[div_noisy] - q[uncorr]            median   -3.165  95% CI [-4.063, -1.784]  >0  0/30  Wilcoxon p 1.9e-09
+sim dq = q[reg_noisy] - q[uncorr]            median   +1.174  95% CI [+1.076, +1.470]  >0 30/30  Wilcoxon p 1.9e-09
+sim dq = q[div_cross] - q[uncorr]            median   -1.168  95% CI [-2.004, -0.470]  >0  6/30  Wilcoxon p 0.0022
+sim dq = q[reg_cross] - q[uncorr]            median   +0.611  95% CI [+0.557, +0.757]  >0 30/30  Wilcoxon p 1.9e-09
+REAL dq = q[div] - q[orig]                   median   -1.883  95% CI [-2.159, -1.434]  >0  3/30  Wilcoxon p 0.00012
+REAL dq = q[reg] - q[orig]                   median   +1.202  95% CI [+0.878, +1.512]  >0 30/30  Wilcoxon p 1.9e-09
+  across mice, Spearman(real dq_div, sim dq_div_noisy) = +0.41
+  across mice, Spearman(real dq_reg, sim dq_reg_noisy) = +0.83
+  opposite-sign pattern (div < 0 and reg > 0): real 27/30, sim noisy 30/30, sim true 30/30
+  sim gain strength check: q[uncorr]-q[truth] median +2.95; real q[orig] median 2.52 vs sim q[uncorr] 4.29
+
+-- REAL data full curves (Plan C, all trials): median over mice of I[version](n)/I[orig](n)
+  div: n=10 1.238  n=20 1.238  n=35 1.271  n=N 1.316  (I(N) higher in 97% of mice)
+  reg: n=10 1.050  n=20 1.023  n=35 1.009  n=N 1.003  (I(N) higher in 70% of mice)
+-- SIM full curves: median over mice of I[cond](n)/I[truth](n)
+  uncorr    : n=10 0.729  n=20 0.717  n=35 0.690  n=N 0.644
+  div_true  : n=10 0.856  n=20 0.860  n=35 0.863  n=N 0.872
+  reg_true  : n=10 0.769  n=20 0.739  n=35 0.705  n=N 0.648
+  div_noisy : n=10 0.824  n=20 0.829  n=35 0.840  n=N 0.842
+  reg_noisy : n=10 0.764  n=20 0.736  n=35 0.702  n=N 0.646

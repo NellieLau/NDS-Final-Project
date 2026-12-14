@@ -1,0 +1,92 @@
+SIMULATION (professor framework, 30 matched mice x 20 reps; I(N) errors relative to the paired no-gain truth over n >= 10; medians across mice)
+  fitted vs oracle k_i: corr 0.95; entries with D < 0.5 (floored): fitted 2.0%, generative G < 0.5 3.4%
+
+  Gaussian private noise (E1)
+    condition                 q(e-3)  q-truth  |q-truth|  curve bias  curve rms  I(N) error
+    truth                       1.36    +0.00      0.00      +0.0%      0.0%      +0.0%
+    uncorr                      4.29    +2.90      2.90     -30.6%     30.7%     -35.5%
+    div_true                    0.89    -0.46      0.57     -13.3%     13.3%     -12.9%
+    reg_true                    6.03    +4.19      4.19     -29.0%     29.3%     -35.0%
+    mko_true                    0.85    -0.19      0.22     -10.8%     10.8%     -10.3%
+    mkf_true                    1.02    -0.20      0.21     -10.8%     10.8%     -10.1%
+    div_noisy                   1.25    -0.14      0.45     -16.1%     16.2%     -15.6%
+    reg_noisy                   5.92    +4.09      4.09     -29.2%     29.5%     -35.1%
+    mko_noisy                   1.38    +0.03      0.20     -13.2%     13.2%     -13.3%
+    mkf_noisy                   1.38    +0.03      0.19     -12.4%     12.4%     -12.9%
+    mkf_noisy_floor01           1.34    -0.07      0.28     -13.1%     13.2%     -13.3%
+    mkf_noisy_skip              1.64    +0.17      0.31     -13.5%     13.5%     -13.9%
+    nogain_div_noisy            5.36    +4.28      4.28     -34.5%     34.7%     -41.8%
+    nogain_reg_noisy            1.33    -0.02      0.04      -0.2%      0.2%      -0.1%
+    nogain_mkf_noisy            1.34    -0.01      0.04      -0.4%      0.4%      -0.3%
+    div_cross                   2.49    +1.03      1.14     -35.2%     35.3%     -38.3%
+    reg_cross                   5.20    +3.60      3.60     -30.3%     30.5%     -35.5%
+    mkf_cross                   2.41    +0.88      0.88     -22.9%     23.0%     -25.2%
+
+  Poisson-like, gain-dependent private noise
+    condition                 q(e-3)  q-truth  |q-truth|  curve bias  curve rms  I(N) error
+    P_truth                     1.29    +0.00      0.00      +0.0%      0.0%      +0.0%
+    P_uncorr                    4.46    +2.91      2.91     -31.0%     31.1%     -35.8%
+    P_div_true                  0.96    -0.28      0.45      -8.6%      8.7%      -8.2%
+    P_reg_true                  6.32    +4.27      4.27     -29.4%     29.6%     -35.2%
+    P_mko_true                  1.35    +0.05      0.11      -4.4%      4.4%      -4.4%
+    P_mkf_true                  1.31    +0.03      0.13      -5.1%      5.1%      -5.2%
+    P_div_noisy                 1.44    +0.01      0.47     -12.2%     12.3%     -12.7%
+    P_reg_noisy                 6.21    +4.12      4.12     -29.4%     29.7%     -35.1%
+    P_mkf_noisy                 1.72    +0.30      0.31      -8.3%      8.3%      -8.9%
+    P_nogain_div_noisy          5.42    +4.22      4.22     -34.4%     34.6%     -41.7%
+    P_nogain_reg_noisy          1.26    -0.03      0.04      -0.2%      0.2%      -0.1%
+    P_nogain_mkf_noisy          1.25    -0.05      0.09      -0.9%      1.0%      -0.8%
+
+  PAIRED across mice: is mkf (fitted k_i) more accurate? negative = mkf closer to truth
+    Gauss true: mkf vs div, curve rms            median diff -0.008  20/30 mice better  Wilcoxon p 0.031
+    Gauss true: mkf vs div, |I(N) error|         median diff -0.007  17/30 mice better  Wilcoxon p 0.096
+    Gauss true: mkf vs div, |q error|            median diff -0.326  27/30 mice better  Wilcoxon p 2e-06
+    Gauss true: mkf vs reg, curve rms            median diff -0.169  30/30 mice better  Wilcoxon p 1.9e-09
+    Gauss true: mkf vs reg, |I(N) error|         median diff -0.227  30/30 mice better  Wilcoxon p 1.9e-09
+    Gauss true: mkf vs reg, |q error|            median diff -3.997  30/30 mice better  Wilcoxon p 1.9e-09
+    Gauss noisy: mkf vs div, curve rms           median diff -0.006  19/30 mice better  Wilcoxon p 0.033
+    Gauss noisy: mkf vs div, |I(N) error|        median diff -0.003  16/30 mice better  Wilcoxon p 0.088
+    Gauss noisy: mkf vs div, |q error|           median diff -0.200  27/30 mice better  Wilcoxon p 6.9e-06
+    Gauss noisy: mkf vs reg, curve rms           median diff -0.151  30/30 mice better  Wilcoxon p 1.9e-09
+    Gauss noisy: mkf vs reg, |I(N) error|        median diff -0.198  30/30 mice better  Wilcoxon p 1.9e-09
+    Gauss noisy: mkf vs reg, |q error|           median diff -3.956  30/30 mice better  Wilcoxon p 1.9e-09
+    Poisson noisy: mkf vs div, curve rms         median diff -0.022  24/30 mice better  Wilcoxon p 8e-06
+    Poisson noisy: mkf vs div, |I(N) error|      median diff -0.021  21/30 mice better  Wilcoxon p 0.00073
+    Poisson noisy: mkf vs div, |q error|         median diff -0.135  18/30 mice better  Wilcoxon p 0.022
+    Poisson noisy: mkf vs reg, curve rms         median diff -0.199  30/30 mice better  Wilcoxon p 1.9e-09
+    Poisson noisy: mkf vs reg, |I(N) error|      median diff -0.244  30/30 mice better  Wilcoxon p 1.9e-09
+    Poisson noisy: mkf vs reg, |q error|         median diff -3.943  30/30 mice better  Wilcoxon p 1.9e-09
+    Gauss noisy: mkf vs uncorrected, curve rms   median diff -0.159  30/30 mice better  Wilcoxon p 1.9e-09
+    Gauss noisy: mkf vs uncorrected, |q error|   median diff -2.756  30/30 mice better  Wilcoxon p 1.9e-09
+    Poisson noisy: mkf vs uncorrected, |q error| median diff -2.638  30/30 mice better  Wilcoxon p 1.9e-09
+    cross-area rho_x: mkf vs uncorrected, |q error| median diff -1.531  30/30 mice better  Wilcoxon p 1.9e-09
+  no-gain control (mkf on gain-free data): q change -0.01e-3 [CI -0.02, -0.01], Wilcoxon p 3.8e-06; Poisson -0.05e-3 (p 1e-07)
+  sim: q(truth) - q(uncorr) = gain contribution -3.08e-3; predicted method change (noisy g) div -3.17, reg +1.20, mkf -2.94
+
+REAL V1 (30 BO1.1 mice; Plan C preprocessing, 400 orderings, 8 stimulus comparisons, q fit identical)
+  denominators (primary rule D >= 0.5): floored entries median 3.8% (D < 0: 0.44%); k_i cross-half r median 0.80 (min 0.01); k_i < 0 in 16% of neurons
+  q orig        median 2.519e-3  IQR [0.42, 4.46]
+  q div         median 1.413e-3  IQR [-0.95, 2.30]
+  q reg         median 3.618e-3  IQR [1.43, 5.68]
+  q mk          median 1.577e-3  IQR [-0.09, 3.09]
+  q mk_floor01  median 1.445e-3  IQR [0.04, 3.34]
+  q mk_skip     median 1.341e-3  IQR [-0.34, 2.45]
+  paired dq (mice = unit; bootstrap 95% CI of the median; Wilcoxon signed-rank)
+    mk         - orig  -1.232e-3 [-1.70, -0.77]  lower in 25/30  p 5e-05
+    div        - orig  -1.883e-3 [-2.16, -1.43]  lower in 27/30  p 0.00012
+    reg        - orig  +1.202e-3 [+0.88, +1.51]  lower in  0/30  p 1.9e-09
+    mk         - div   +0.318e-3 [+0.19, +0.56]  lower in  4/30  p 6.3e-05
+    mk         - reg   -2.268e-3 [-2.83, -1.85]  lower in 29/30  p 3.2e-06
+    mk_floor01 - orig  -1.197e-3 [-1.64, -0.76]  lower in 26/30  p 6.9e-06
+    mk_skip    - orig  -1.426e-3 [-2.12, -1.00]  lower in 27/30  p 1.6e-07
+    mk (median over 10 folds) - orig -1.093e-3 [-1.57, -0.74]  lower in 25/30  p 5.6e-05
+  fold-to-fold SD of q within mouse: mk 0.11e-3, reg 0.05e-3 (between-mouse SD of q_orig 4.74e-3)
+  information change vs orig, median across mice (I_method / I_orig - 1):
+    div  n=10: +23.8% (29/30 up)  n=20: +23.8% (29/30 up)  n=35: +27.1% (29/30 up)  n=N: +31.6% (29/30 up)
+    reg  n=10: +5.0% (30/30 up)  n=20: +2.3% (30/30 up)  n=35: +0.9% (28/30 up)  n=N: +0.3% (21/30 up)
+    mk   n=10: +27.2% (30/30 up)  n=20: +29.0% (29/30 up)  n=35: +31.9% (29/30 up)  n=N: +34.3% (29/30 up)
+  real vs matched-simulation prediction (per mouse):
+    mk   real dq -1.23e-3, sim-predicted -2.94e-3, Spearman +0.45
+    div  real dq -1.88e-3, sim-predicted -3.17e-3, Spearman +0.43
+    reg  real dq +1.20e-3, sim-predicted +1.20e-3, Spearman +0.86
+    sim gain contribution (truth - uncorr) -3.08e-3; sim q_uncorr 4.29 vs real q_orig 2.52

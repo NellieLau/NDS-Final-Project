@@ -1,0 +1,53 @@
+Gain-modulation model comparison: 30 BO1.1 V1 mice, N median 77 neurons, T median 600 trials; 10-fold condition-stratified CV x 3, identical folds; R2 = out-of-sample fraction of trial-to-trial (within-condition) variance explained, pooled over neurons, vs M0 = condition mean
+
+CV R2 per mouse: median [IQR]   (mean)
+  ADD   0.1934 [0.1515, 0.2479]  (0.2000)
+  MULT  0.2354 [0.1756, 0.2652]  (0.2336)
+  KC    0.1506 [0.1092, 0.1955]  (0.1547)
+  K1    0.1439 [0.0901, 0.1808]  (0.1363)
+  MIX   0.2390 [0.1866, 0.2887]  (0.2412)
+  shuffled-gain control (ref. trials permuted within condition): ADD -0.0022, MULT -0.0039, KC -0.0006, K1 -0.1629, MIX -0.0052
+
+PAIRED across mice (dR2 = first - second; bootstrap CI of median over mice; rel = median dR2 / R2 of second)
+  MULT - ADD                         median dR2 +0.0319 [95% CI +0.0234, +0.0394]  rel +14.6%  29/30 mice >0  Wilcoxon p 3.7e-09
+  MIX - MULT (additive term on top)  median dR2 +0.0046 [95% CI +0.0039, +0.0082]  rel +2.2%  30/30 mice >0  Wilcoxon p 1.9e-09
+  MIX - ADD (rate-dependent term on top) median dR2 +0.0383 [95% CI +0.0265, +0.0482]  rel +16.9%  30/30 mice >0  Wilcoxon p 1.9e-09
+  MULT - KC (heterogeneous k_i)      median dR2 +0.0631 [95% CI +0.0487, +0.0845]  rel +45.7%  30/30 mice >0  Wilcoxon p 1.9e-09
+  KC - K1 (fitted vs unit magnitude) median dR2 +0.0117 [95% CI +0.0034, +0.0172]  rel +9.3%  23/30 mice >0  Wilcoxon p 1.2e-05
+  MULT - K1                          median dR2 +0.0785 [95% CI +0.0645, +0.0988]  rel +63.2%  30/30 mice >0  Wilcoxon p 1.9e-09
+  ADD - K1                           median dR2 +0.0469 [95% CI +0.0298, +0.0703]  rel +34.6%  30/30 mice >0  Wilcoxon p 1.9e-09
+  best model per mouse: ADD 0, MULT 0, KC 0, K1 0, MIX 30
+  per-neuron: MULT > ADD in median 65% of neurons; MIX > MULT in 52%
+
+COUPLING PARAMETERS (full-data fit on Plan C g_hat; median [IQR] across mice)
+  common k (KC): 0.88 [0.69, 1.04]; disattenuated by R_full: 0.92 [0.74, 1.16]  (uniform division assumes 1)
+  per-neuron k_i: median 0.92 [0.79, 1.27]; fraction k_i > 0: 0.84 [0.78, 0.86]
+  split-half reliability (Spearman, g re-estimated per half): k_i 0.83 [0.78, 0.88], beta_i 0.96 [0.94, 0.97]
+  noise-corrected CV of k_i across neurons (sqrt cov(k_A,k_B)/|mean k|): 1.17 [1.02, 1.42]
+  sign test fraction k_i>0 > 0.5: 30/30
+
+GAIN SENSITIVITY vs STIMULUS-DEPENDENT RATE (b_i(s) half B, mu_i(s) half A, within neuron)
+  median within-neuron Spearman: 0.25 [0.19, 0.34]  (> 0 in 30/30, Wilcoxon p 1.9e-09)
+  pooled slope db/dmu (Hz per unit gain per Hz): 0.86 [0.69, 1.07]  (ADD predicts 0, K1 predicts ~1)
+
+MATCHED SIMULATIONS, rho = corr_g (within-area reliability): median CV R2 across mice; recovery = mice where model wins
+  truth        ADD    MULT      KC      K1     MIX   winner counts (ADD/MULT/KC/K1/MIX)   rho_b_mu  db/dmu
+  NULL     -0.0020 -0.0031 -0.0002 -0.2969 -0.0049   0/0/30/0/0   -0.000   -0.014
+  ADD       0.1988  0.1639  0.1023  0.0467  0.1967   30/0/0/0/0   -0.002   -0.023
+  MULT      0.1916  0.2299  0.1476  0.1308  0.2286   0/25/0/0/5   +0.256   +0.785
+  MIX       0.1889  0.2248  0.1499  0.1238  0.2343   0/0/0/0/30   +0.331   +0.930
+  K1        0.1610  0.2025  0.2055  0.2037  0.2009   0/0/25/5/0   +0.266   +0.864
+  signature (MULT-ADD)/MIX, (MIX-MULT)/MIX: real +0.125, +0.021
+      sim ADD : -0.182, +0.160   real - sim paired: Wilcoxon p 1.9e-09, 1.9e-09
+      sim MULT: +0.173, -0.004   real - sim paired: Wilcoxon p 2.4e-05, 1.9e-09
+      sim MIX : +0.146, +0.028   real - sim paired: Wilcoxon p 0.00028, 3.1e-07
+      sim K1  : +0.152, -0.006   real - sim paired: Wilcoxon p 0.17, 1.9e-09
+  real vs sim-MULT per mouse: Spearman(R2_MULT real, sim) +0.92; real/sim median ratio 0.98
+
+MATCHED SIMULATIONS, rho = rho_x (cross-area, pessimistic): median CV R2 across mice; recovery = mice where model wins
+  truth        ADD    MULT      KC      K1     MIX   winner counts (ADD/MULT/KC/K1/MIX)   rho_b_mu  db/dmu
+  NULL     -0.0019 -0.0030 -0.0002 -0.4401 -0.0048   0/0/30/0/0   +0.001   +0.011
+  ADD       0.1302  0.0985  0.0668  0.0052  0.1288   30/0/0/0/0   -0.007   -0.004
+  MULT      0.1199  0.1463  0.1118  0.0727  0.1449   1/27/0/0/2   +0.225   +0.539
+  MIX       0.1235  0.1492  0.1088  0.0837  0.1568   0/1/0/0/29   +0.279   +0.558
+  K1        0.1088  0.1228  0.1255  0.0849  0.1218   0/0/30/0/0   +0.222   +0.585

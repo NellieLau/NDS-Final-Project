@@ -1,0 +1,141 @@
+NOISE-GAIN SCALING (variance ~ G^a; estimator calibrated in matched sims with known a)
+  sim estimate: additive (a=0) 0.01, Poisson-like (a=1) 0.58, fully multiplicative (a=2) 1.13
+  real V1: 0.70 [IQR 0.62, 0.76]; g_hat shuffled 0.19; calibrated a = 1.22 [IQR 1.00, 1.39] (30/30 mice in calibration range)
+  real > sim Poisson in 22/30, real < sim multiplicative in 30/30
+
+SIMULATION: medians across 30 matched mice (20 reps each); errors vs the paired gain-free truth, n >= 10; signal = |f'-f'_truth|/|f'_truth|; var = median per-neuron noise variance / truth
+
+  GAUSSIAN additive private noise (a=0)
+    condition              q(e-3)  q-truth |q-truth|  curve bias  curve rms  I(N) err  signal   var
+    truth                    1.36   +0.00     0.00      +0.0%      0.0%     +0.0%   0.000  1.000
+    uncorr                   4.29   +2.90     2.90     -30.6%     30.7%    -35.5%   0.001  1.120
+    div_true                 0.89   -0.46     0.57     -13.3%     13.3%    -12.9%     nan    nan
+    reg_true                 6.03   +4.19     4.19     -29.0%     29.3%    -35.0%     nan    nan
+    mko_true                 0.85   -0.19     0.22     -10.8%     10.8%    -10.3%     nan    nan
+    mkf_true                 1.02   -0.20     0.21     -10.8%     10.8%    -10.1%     nan    nan
+    subo_true                1.36   +0.00     0.00      +0.0%      0.0%     +0.0%   0.000  1.000
+    subf_true                1.77   +0.36     0.36      -5.5%      5.6%     -6.8%   0.001  1.019
+    div_noisy                1.25   -0.14     0.45     -16.1%     16.2%    -15.6%   0.031  1.166
+    reg_noisy                5.92   +4.09     4.09     -29.2%     29.5%    -35.1%   0.005  1.037
+    mkf_noisy                1.38   +0.03     0.19     -12.4%     12.4%    -12.9%   0.039  1.121
+    subf_noisy               1.98   +0.54     0.54      -8.1%      8.1%     -8.9%   0.001  1.027
+    mixf_noisy               2.01   +0.51     0.51      -8.3%      8.3%     -9.3%   0.001  1.031
+    freef_noisy              0.63   -0.99     0.99     -19.5%     19.6%    -18.8%   0.001  1.254
+    div_cross                2.49   +1.03     1.14     -35.2%     35.3%    -38.3%     nan    nan
+    reg_cross                5.20   +3.60     3.60     -30.3%     30.5%    -35.5%     nan    nan
+    mkf_cross                2.41   +0.88     0.88     -22.9%     23.0%    -25.2%     nan    nan
+    subf_cross               2.76   +1.40     1.40     -18.4%     18.5%    -22.3%   0.001  1.061
+    nogain_div_noisy         5.36   +4.28     4.28     -34.5%     34.7%    -41.8%     nan    nan
+    nogain_reg_noisy         1.33   -0.02     0.04      -0.2%      0.2%     -0.1%     nan    nan
+    nogain_mkf_noisy         1.34   -0.01     0.04      -0.4%      0.4%     -0.3%     nan    nan
+    nogain_subf_noisy        1.34   -0.01     0.03      -0.3%      0.3%     -0.3%   0.000  1.001
+    nogain_mixf_noisy        1.31   -0.04     0.06      -0.6%      0.6%     -0.5%   0.000  1.005
+
+  POISSON-like private noise (a=1)
+    condition              q(e-3)  q-truth |q-truth|  curve bias  curve rms  I(N) err  signal   var
+    P_truth                  1.29   +0.00     0.00      +0.0%      0.0%     +0.0%   0.000  1.000
+    P_uncorr                 4.46   +2.91     2.91     -31.0%     31.1%    -35.8%   0.015  1.119
+    P_div_true               0.96   -0.28     0.45      -8.6%      8.7%     -8.2%     nan    nan
+    P_reg_true               6.32   +4.27     4.27     -29.4%     29.6%    -35.2%     nan    nan
+    P_mko_true               1.35   +0.05     0.11      -4.4%      4.4%     -4.4%     nan    nan
+    P_mkf_true               1.31   +0.03     0.13      -5.1%      5.1%     -5.2%     nan    nan
+    P_subo_true              1.17   -0.06     0.09      +0.2%      0.5%     +0.4%   0.015  1.000
+    P_subf_true              1.74   +0.21     0.29      -5.6%      5.7%     -6.5%   0.015  1.023
+    P_div_noisy              1.44   +0.01     0.47     -12.2%     12.3%    -12.7%   0.030  1.095
+    P_reg_noisy              6.21   +4.12     4.12     -29.4%     29.7%    -35.1%   0.018  1.037
+    P_mkf_noisy              1.72   +0.30     0.31      -8.3%      8.3%     -8.9%   0.027  1.062
+    P_subf_noisy             1.90   +0.38     0.40      -8.3%      8.3%     -9.3%   0.015  1.032
+    P_nogain_div_noisy       5.42   +4.22     4.22     -34.4%     34.6%    -41.7%     nan    nan
+    P_nogain_reg_noisy       1.26   -0.03     0.04      -0.2%      0.2%     -0.1%     nan    nan
+    P_nogain_mkf_noisy       1.25   -0.05     0.09      -0.9%      1.0%     -0.8%     nan    nan
+    P_nogain_subf_noisy      1.22   -0.05     0.08      -0.7%      0.8%     -0.6%   0.000  1.002
+
+  FULLY MULTIPLICATIVE noise Y = G(mu + eta) (a=2; division is exact here)
+    condition              q(e-3)  q-truth |q-truth|  curve bias  curve rms  I(N) err  signal   var
+    M_uncorr                 4.22   +2.60     2.60     -32.5%     32.6%    -36.7%   0.030  1.191
+    M_div_true               1.06   -0.35     0.41      -6.6%      6.6%     -6.3%   0.031  1.073
+    M_mko_true               1.31   +0.00     0.04      -0.4%      0.4%     -0.4%   0.016  1.000
+    M_subo_true              0.89   -0.22     0.23      -3.3%      3.3%     -2.2%   0.030  1.035
+    M_div_noisy              1.39   -0.04     0.41     -10.5%     10.5%    -10.3%   0.036  1.087
+    M_reg_noisy              5.67   +4.07     4.07     -30.7%     30.9%    -35.7%   0.032  1.086
+    M_mkf_noisy              1.70   +0.32     0.32      -4.8%      4.8%     -5.6%   0.026  1.017
+    M_subf_noisy             1.56   +0.19     0.34     -10.4%     10.4%    -11.1%   0.030  1.074
+
+  IMPROVED ESTIMATION (10-fold cross-fitting; eb = empirical-Bayes shrinkage of k_i)
+    condition              q(e-3)  q-truth |q-truth|  curve bias  curve rms  I(N) err  signal   var
+    sub10_true               1.33   +0.00     0.04      -0.0%      0.2%     -0.0%   0.006  1.005
+    sub10eb_true             1.34   +0.00     0.04      -0.1%      0.2%     -0.1%   0.006  1.005
+    div10eb_true             0.89   -0.21     0.22     -10.8%     10.8%    -10.0%   0.035  1.108
+    sub10_noisy              1.66   +0.29     0.29      -2.8%      2.8%     -3.3%   0.006  1.013
+    sub10eb_noisy            1.66   +0.28     0.28      -2.8%      2.8%     -3.3%   0.006  1.013
+    div10eb_noisy            1.38   +0.05     0.19     -12.4%     12.4%    -13.0%   0.038  1.113
+    sub10eb_cross            2.79   +1.26     1.26     -16.2%     16.3%    -18.6%   0.005  1.050
+    div10eb_cross            2.39   +0.85     0.85     -22.5%     22.6%    -25.2%   0.041  1.137
+    nogain_sub10eb_noisy     1.36   +0.00     0.01      -0.0%      0.1%     -0.0%   0.001  1.000
+    nogain_div10eb_noisy     1.36   +0.00     0.01      -0.0%      0.1%     -0.0%   0.001  1.000
+    P_sub10eb_true           1.12   -0.09     0.12      -0.2%      0.6%     +0.1%   0.018  1.006
+    P_div10eb_true           1.34   +0.05     0.10      -5.0%      5.0%     -5.1%   0.020  1.034
+    P_sub10_noisy            1.65   +0.19     0.24      -3.0%      3.1%     -3.5%   0.018  1.015
+    P_sub10eb_noisy          1.65   +0.19     0.24      -3.0%      3.1%     -3.5%   0.018  1.014
+    P_div10eb_noisy          1.72   +0.32     0.32      -8.1%      8.1%     -8.9%   0.026  1.047
+    P_nogain_sub10eb_noisy    1.23   -0.01     0.04      -0.4%      0.4%     -0.4%   0.002  1.002
+    M_sub10eb_noisy          1.32   -0.02     0.20      -5.8%      5.8%     -6.0%   0.033  1.054
+    M_div10eb_noisy          1.69   +0.30     0.30      -4.6%      4.6%     -5.3%   0.025  1.012
+
+  PAIRED across mice: improved subtraction (sub10eb) vs each method (negative = sub10eb closer to truth)
+    sub10eb_noisy    vs div_noisy       curve rms -0.137 (30/30, p 2e-09); |I(N)| -0.125 (30/30, p 2e-09); |q err| -0.113 (19/30, p 0.02)
+    sub10eb_noisy    vs reg_noisy       curve rms -0.260 (30/30, p 2e-09); |I(N)| -0.307 (30/30, p 2e-09); |q err| -3.884 (30/30, p 2e-09)
+    sub10eb_noisy    vs mkf_noisy       curve rms -0.097 (30/30, p 2e-09); |I(N)| -0.090 (30/30, p 2e-09); |q err| +0.032 (10/30, p 0.07)
+    sub10eb_noisy    vs div10eb_noisy   curve rms -0.096 (30/30, p 2e-09); |I(N)| -0.093 (30/30, p 2e-09); |q err| +0.035 (10/30, p 0.08)
+    sub10eb_noisy    vs subf_noisy      curve rms -0.044 (30/30, p 2e-09); |I(N)| -0.052 (30/30, p 2e-09); |q err| -0.239 (29/30, p 9e-09)
+    sub10eb_true     vs div_true        curve rms -0.130 (30/30, p 2e-09); |I(N)| -0.128 (30/30, p 2e-09); |q err| -0.521 (30/30, p 2e-09)
+    sub10eb_true     vs reg_true        curve rms -0.291 (30/30, p 2e-09); |I(N)| -0.349 (30/30, p 2e-09); |q err| -4.154 (30/30, p 2e-09)
+    sub10eb_true     vs mkf_true        curve rms -0.106 (30/30, p 2e-09); |I(N)| -0.099 (30/30, p 2e-09); |q err| -0.174 (30/30, p 2e-09)
+    sub10eb_true     vs div10eb_true    curve rms -0.105 (30/30, p 2e-09); |I(N)| -0.097 (30/30, p 2e-09); |q err| -0.177 (30/30, p 2e-09)
+    sub10eb_true     vs subf_true       curve rms -0.053 (30/30, p 2e-09); |I(N)| -0.066 (30/30, p 2e-09); |q err| -0.315 (30/30, p 2e-09)
+    sub10eb_cross    vs div_cross       curve rms -0.193 (30/30, p 2e-09); |I(N)| -0.187 (30/30, p 2e-09); |q err| -0.142 (17/30, p 0.4)
+    sub10eb_cross    vs reg_cross       curve rms -0.131 (30/30, p 2e-09); |I(N)| -0.142 (30/30, p 2e-09); |q err| -1.998 (29/30, p 4e-09)
+    sub10eb_cross    vs mkf_cross       curve rms -0.050 (30/30, p 2e-09); |I(N)| -0.044 (30/30, p 2e-09); |q err| +0.285 (1/30, p 6e-09)
+    sub10eb_cross    vs div10eb_cross   curve rms -0.048 (30/30, p 2e-09); |I(N)| -0.043 (30/30, p 2e-09); |q err| +0.283 (2/30, p 9e-09)
+    sub10eb_cross    vs subf_cross      curve rms -0.018 (29/30, p 4e-09); |I(N)| -0.019 (30/30, p 2e-09); |q err| -0.088 (28/30, p 5e-07)
+    P_sub10eb_noisy  vs P_div_noisy     curve rms -0.096 (30/30, p 2e-09); |I(N)| -0.088 (30/30, p 2e-09); |q err| -0.152 (20/30, p 0.001)
+    P_sub10eb_noisy  vs P_reg_noisy     curve rms -0.259 (30/30, p 2e-09); |I(N)| -0.310 (30/30, p 2e-09); |q err| -4.006 (30/30, p 2e-09)
+    P_sub10eb_noisy  vs P_mkf_noisy     curve rms -0.048 (30/30, p 2e-09); |I(N)| -0.050 (30/30, p 2e-09); |q err| -0.049 (24/30, p 0.0005)
+    P_sub10eb_noisy  vs P_div10eb_noisy curve rms -0.045 (30/30, p 2e-09); |I(N)| -0.049 (30/30, p 2e-09); |q err| -0.082 (24/30, p 7e-05)
+    P_sub10eb_noisy  vs P_subf_noisy    curve rms -0.047 (30/30, p 2e-09); |I(N)| -0.052 (30/30, p 2e-09); |q err| -0.161 (25/30, p 4e-06)
+    P_sub10eb_true   vs P_div_true      curve rms -0.080 (30/30, p 2e-09); |I(N)| -0.080 (30/30, p 2e-09); |q err| -0.279 (30/30, p 2e-09)
+    P_sub10eb_true   vs P_reg_true      curve rms -0.290 (30/30, p 2e-09); |I(N)| -0.350 (30/30, p 2e-09); |q err| -4.133 (30/30, p 2e-09)
+    P_sub10eb_true   vs P_mkf_true      curve rms -0.045 (30/30, p 2e-09); |I(N)| -0.049 (30/30, p 2e-09); |q err| -0.004 (16/30, p 0.8)
+    P_sub10eb_true   vs P_div10eb_true  curve rms -0.043 (30/30, p 2e-09); |I(N)| -0.048 (30/30, p 2e-09); |q err| +0.017 (11/30, p 0.08)
+    P_sub10eb_true   vs P_subf_true     curve rms -0.048 (30/30, p 2e-09); |I(N)| -0.060 (30/30, p 2e-09); |q err| -0.130 (27/30, p 2e-06)
+    M_sub10eb_noisy  vs M_div_noisy     curve rms -0.037 (28/30, p 3e-08); |I(N)| -0.046 (28/30, p 4e-08); |q err| -0.168 (24/30, p 0.0002)
+    M_sub10eb_noisy  vs M_reg_noisy     curve rms -0.248 (30/30, p 2e-09); |I(N)| -0.298 (30/30, p 2e-09); |q err| -3.610 (30/30, p 2e-09)
+    M_sub10eb_noisy  vs M_mkf_noisy     curve rms +0.011 (4/30, p 7e-05); |I(N)| +0.002 (12/30, p 0.4); |q err| -0.086 (21/30, p 0.02)
+    M_sub10eb_noisy  vs M_div10eb_noisy curve rms +0.012 (3/30, p 6e-06); |I(N)| +0.003 (6/30, p 0.03); |q err| -0.084 (21/30, p 0.02)
+    M_sub10eb_noisy  vs M_subf_noisy    curve rms -0.038 (30/30, p 2e-09); |I(N)| -0.047 (30/30, p 2e-09); |q err| -0.079 (21/30, p 0.02)
+  no-gain control nogain_sub10eb_noisy: dq +0.001e-3 [-0.000, +0.002], curve bias -0.03%, I(N) -0.03%, var ratio 1.000
+  no-gain control P_nogain_sub10eb_noisy: dq -0.010e-3 [-0.014, -0.001], curve bias -0.40%, I(N) -0.37%, var ratio 1.002
+  no-gain control nogain_div10eb_noisy: dq +0.001e-3 [+0.001, +0.002], curve bias -0.03%, I(N) -0.04%, var ratio 1.000
+
+  PAIRED across mice, fitted subtraction vs each method (negative = subtraction closer to truth)
+    subf_noisy     vs div_noisy      curve rms -0.081 (30/30, p 2e-09); |I(N)| -0.065 (29/30, p 1e-08); |q err| +0.102 (12/30, p 0.5)
+    subf_noisy     vs reg_noisy      curve rms -0.220 (30/30, p 2e-09); |I(N)| -0.265 (30/30, p 2e-09); |q err| -3.573 (30/30, p 2e-09)
+    subf_noisy     vs mkf_noisy      curve rms -0.049 (29/30, p 4e-09); |I(N)| -0.036 (29/30, p 2e-08); |q err| +0.279 (1/30, p 2e-08)
+    subf_true      vs div_true       curve rms -0.071 (30/30, p 2e-09); |I(N)| -0.058 (27/30, p 1e-07); |q err| -0.220 (23/30, p 0.002)
+    subf_true      vs reg_true       curve rms -0.246 (30/30, p 2e-09); |I(N)| -0.293 (30/30, p 2e-09); |q err| -3.739 (30/30, p 2e-09)
+    subf_true      vs mkf_true       curve rms -0.050 (29/30, p 4e-09); |I(N)| -0.035 (29/30, p 6e-08); |q err| +0.068 (10/30, p 0.003)
+    subf_cross     vs div_cross      curve rms -0.167 (30/30, p 2e-09); |I(N)| -0.164 (30/30, p 2e-09); |q err| -0.067 (15/30, p 0.7)
+    subf_cross     vs reg_cross      curve rms -0.103 (30/30, p 2e-09); |I(N)| -0.114 (30/30, p 2e-09); |q err| -1.908 (29/30, p 4e-09)
+    subf_cross     vs mkf_cross      curve rms -0.033 (30/30, p 2e-09); |I(N)| -0.028 (29/30, p 3e-08); |q err| +0.423 (1/30, p 4e-09)
+    P_subf_noisy   vs P_div_noisy    curve rms -0.036 (27/30, p 8e-07); |I(N)| -0.025 (21/30, p 0.0009); |q err| +0.046 (14/30, p 0.8)
+    P_subf_noisy   vs P_reg_noisy    curve rms -0.217 (30/30, p 2e-09); |I(N)| -0.266 (30/30, p 2e-09); |q err| -3.707 (30/30, p 2e-09)
+    P_subf_noisy   vs P_mkf_noisy    curve rms -0.006 (21/30, p 0.005); |I(N)| -0.003 (19/30, p 0.1); |q err| +0.114 (7/30, p 0.0004)
+    P_subf_true    vs P_div_true     curve rms -0.024 (24/30, p 2e-05); |I(N)| -0.019 (18/30, p 0.02); |q err| -0.074 (21/30, p 0.006)
+    P_subf_true    vs P_reg_true     curve rms -0.248 (30/30, p 2e-09); |I(N)| -0.299 (30/30, p 2e-09); |q err| -3.930 (30/30, p 2e-09)
+    P_subf_true    vs P_mkf_true     curve rms -0.002 (20/30, p 0.2); |I(N)| +0.004 (11/30, p 0.4); |q err| +0.141 (2/30, p 8e-08)
+    M_subf_noisy   vs M_div_noisy    curve rms +0.008 (13/30, p 0.8); |I(N)| +0.011 (13/30, p 0.9); |q err| -0.106 (19/30, p 0.08)
+    M_subf_noisy   vs M_reg_noisy    curve rms -0.209 (30/30, p 2e-09); |I(N)| -0.255 (30/30, p 2e-09); |q err| -3.658 (30/30, p 2e-09)
+    M_subf_noisy   vs M_mkf_noisy    curve rms +0.052 (0/30, p 2e-09); |I(N)| +0.051 (0/30, p 2e-09); |q err| +0.037 (14/30, p 0.3)
+  no-gain control nogain_subf_noisy: dq -0.012e-3 [-0.020, -0.009], curve bias -0.29%, I(N) -0.25%, var ratio 1.001
+  no-gain control P_nogain_subf_noisy: dq -0.052e-3 [-0.062, -0.034], curve bias -0.71%, I(N) -0.55%, var ratio 1.002
+  no-gain control nogain_mixf_noisy: dq -0.036e-3 [-0.046, -0.027], curve bias -0.58%, I(N) -0.46%, var ratio 1.005

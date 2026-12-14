@@ -1,0 +1,36 @@
+REAL V1, 30 mice; identical Plan C inputs, 400 orderings, q fit (orig/div/reg verified = Plan C reproduction)
+  method   median q  IQR            dq vs orig [95% CI]       lower  Wilcoxon p   signal change  var ratio
+  orig       2.519  [ 0.42,  4.46]   +0.000 [+0.00, +0.00]    0/30   1      0.0000        1.000
+  div        1.413  [-0.95,  2.30]   -1.883 [-2.16, -1.51]   27/30   0.00012      0.0366        0.913
+  reg        3.618  [ 1.43,  5.68]   +1.202 [+0.88, +1.51]    0/30   1.9e-09      0.0057        0.954
+  mk         1.577  [-0.09,  3.09]   -1.232 [-1.70, -0.77]   25/30   5e-05      0.0453        0.911
+  sub2       1.538  [-0.73,  3.11]   -1.251 [-1.94, -0.76]   25/30   1.4e-06      0.0000        0.933
+  sub10      1.181  [-0.77,  2.64]   -1.517 [-1.96, -1.07]   26/30   2.6e-07      0.0065        0.910
+  sub10eb    1.179  [-0.77,  2.63]   -1.520 [-1.97, -1.08]   26/30   2.6e-07      0.0064        0.910
+  div10eb    1.516  [-0.06,  3.09]   -1.096 [-1.55, -0.76]   25/30   5.6e-05      0.0424        0.907
+  paired, improved subtraction (sub10eb) vs:
+    mk       dq -0.159 [-0.42, +0.02]  sub10eb lower in 19/30  p 0.058
+    div      dq +0.285 [+0.09, +0.49]  sub10eb lower in 9/30  p 0.13
+    reg      dq -2.581 [-3.59, -1.90]  sub10eb lower in 30/30  p 1.9e-09
+    sub2     dq -0.296 [-0.37, -0.20]  sub10eb lower in 25/30  p 3.2e-06
+    sub10    dq -0.004 [-0.01, +0.00]  sub10eb lower in 19/30  p 0.028
+    div10eb  dq -0.199 [-0.50, -0.05]  sub10eb lower in 21/30  p 0.022
+  sub10eb median over 10 fold seeds: dq -1.509 [-2.02, -1.08], lower 26/30; fold-to-fold SD of q 0.035e-3
+  SHUFFLED-g CONTROL (g_hat permuted within condition, 3 shuffles; any change from orig is artifact):
+    div      dq +2.918 [+2.48, +3.69]  I(n=10) -21.3%  I(N) -30.0%  (I(N) up in 0/30)
+    reg      dq -0.026 [-0.04, -0.02]  I(n=10) -0.3%  I(N) -0.2%  (I(N) up in 5/30)
+    mk       dq -0.021 [-0.08, +0.03]  I(n=10) -1.4%  I(N) -1.3%  (I(N) up in 0/30)
+    sub2     dq -0.035 [-0.05, +0.03]  I(n=10) -1.0%  I(N) -1.1%  (I(N) up in 2/30)
+    sub10    dq +0.016 [-0.00, +0.05]  I(n=10) -0.7%  I(N) -0.9%  (I(N) up in 0/30)
+    sub10eb  dq +0.020 [+0.00, +0.04]  I(n=10) -0.6%  I(N) -0.8%  (I(N) up in 0/30)
+    div10eb  dq +0.028 [+0.00, +0.06]  I(n=10) -0.7%  I(N) -0.8%  (I(N) up in 0/30)
+  information change vs orig (median across mice; mice with increase):
+    div      n=10: +23.8% (29/30)  n=20: +23.8% (29/30)  n=35: +27.1% (29/30)  n=N: +31.6% (29/30)
+    reg      n=10: +5.0% (30/30)  n=20: +2.3% (30/30)  n=35: +0.9% (28/30)  n=N: +0.3% (21/30)
+    mk       n=10: +27.2% (30/30)  n=20: +29.0% (29/30)  n=35: +31.9% (29/30)  n=N: +34.3% (29/30)
+    sub10eb  n=10: +34.0% (30/30)  n=20: +34.3% (30/30)  n=35: +37.1% (30/30)  n=N: +43.2% (30/30)
+    div10eb  n=10: +27.4% (30/30)  n=20: +29.1% (29/30)  n=35: +32.5% (29/30)  n=N: +34.1% (29/30)
+  sim Gaussian: sub10eb recovers 89% of the gain-induced q change (q error +0.28e-3)
+  sim Poisson : sub10eb recovers 95% of the gain-induced q change (q error +0.19e-3)
+  sim mult    : sub10eb recovers 100% of the gain-induced q change (q error -0.02e-3)
+  sim cross   : sub10eb recovers 50% of the gain-induced q change (q error +1.26e-3)
