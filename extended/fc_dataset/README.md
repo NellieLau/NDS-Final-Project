@@ -1,4 +1,4 @@
-> **README v0** — the original README of this repository (FC dataset, 8 + 6 mice, H1–H3), kept unchanged as of commit b12a0ab (2026-12-13). The current top-level overview is [`README.md`](README.md).
+> **Earlier work, not the submitted analysis.** This was the original README of the repository (Functional Connectivity sessions, 8 + 6 mice, H1–H3), kept as of commit b12a0ab (2026-12-13). On 2026-12-19 it moved here with all FC code and outputs, unchanged except for the notes on the orthogonality direction (added 2026-12-13, previously uncommitted) and three link fixes. Paths below are relative to this folder (`extended/fc_dataset/`). The submitted analysis and the grader overview are in the top-level [`README.md`](../../README.md).
 
 # Ceiling or tax? What a shared gain does to the information in mouse visual cortex
 
@@ -9,6 +9,12 @@
 - **Start here:** [`reports/final_research_report.md`](reports/final_research_report.md), the final research report. It contains the frozen question and hypotheses H1–H3, the QDAFI framework, hypothesis-by-hypothesis evidence, statistics, limitations, and an explicit list of what is and is not established.
 - **Earlier full write-up:** [`reports/proposal_v2.md`](reports/proposal_v2.md). It covers the 8-mouse findings F1–F6 below, plus the κ law and calcium comparison, which are now supplementary.
 - **All derivations:** [`docs/derivations.md`](docs/derivations.md).
+- **New direction (2026-12-13), H1 and orthogonality:** [`reports/orthogonality_research_report.md`](reports/orthogonality_research_report.md).
+  - **Question:** can multiplicative gain explain why the dominant noise mode is nearly orthogonal to the orientation signal?
+  - **Method:** pre-registered three-stage analysis; the pre-registration is [`reports/orthogonality_preregistration.md`](reports/orthogonality_preregistration.md).
+  - **Code:** `src/orth_cache.py`, `src/orthogonality.py`, `src/orthogonality_stats.py`, plus diagnostics.
+  - **Outputs:** `results/orthogonality/` and `figures/orthogonality/`.
+  - **Scope:** H2, H3 and the ceiling are set aside for this direction. The final report is unchanged.
 
 ---
 
@@ -171,8 +177,8 @@ $$\frac{1}{d'^2_{\rm real}(n)}=\frac{1}{I_0(n)}+\frac{b^2\sigma_g^2/4}{1+\kappa(
 NDS-final-project/
 ├── README.md                   this file
 ├── AGENTS.md                   standing rule: figures are PNG only
-├── requirements.txt            dependencies (minimum versions)
-├── requirements-lock.txt       exact versions that produced the results
+├── requirements.txt            dependencies (minimum versions)  [repo root, ../../]
+├── requirements-lock.txt       exact versions that produced the results  [repo root, ../../]
 ├── scripts/
 │   └── download_data.py        downloads + verifies all raw data into data/raw/
 ├── docs/
@@ -181,7 +187,7 @@ NDS-final-project/
 │   ├── final_research_report.md  FINAL report (frozen H1–H3): evidence table, statistics, established vs not
 │   ├── proposal_v2.md          8-mouse write-up (findings F1–F6, κ law, calcium comparison)
 │   └── proposal_v1.md          2-mouse pilot (historical)
-├── references/                 course guidance; professor's recommended-paper notes (docx)
+├── references/                 course guidance; professor's recommended-paper notes (docx)  [now ../references/]
 ├── src/                        all analysis code (see table below)
 ├── results/                    every number in the reports (CSV/TXT, ~170 MB)
 ├── figures/                    paper figures (PNG); final/ = final-report figures F1–F4; archive_v0_2mice/ = pilot figures
@@ -349,7 +355,7 @@ The research scope is frozen (2026-12-13). No new hypotheses, frameworks or dire
 - **Data:** one of the datasets introduced in class, or your own data. The core here is the class dataset (Allen Visual Coding – Neuropixels, lab 9). Additional datasets are not prohibited, so Rumyantsev's data serve as a comparison.
 - **Methods:** one or more methods from class (dimension reduction, regression, decoding).
 - **Graded on:** clarity of the question, of what was done, and of the answer.
-- Full guidance: [`references/course-project-guidance.md`](references/course-project-guidance.md) and [`references/course_datasets_and_methods.md`](references/course_datasets_and_methods.md).
+- Full guidance: [`references/course-project-guidance.md`](../references/course-project-guidance.md) and [`references/course_datasets_and_methods.md`](../references/course_datasets_and_methods.md).
 
 | QDAFI section | what it answers |
 |---|---|
@@ -394,6 +400,11 @@ All files were downloaded on 2026-12-13 and verified by size (and MD5 for Zenodo
   - pre-specified v1 tests on the validation mice.
 
   Written up in `reports/final_research_report.md`, with figures in `figures/final/`.
+- **2026-12-13.** Redirected to H1 and its link to Rumyantsev's orthogonality observation. Pre-registered, staged, all new code and outputs, nothing earlier modified.
+  - **Stage 1:** in cortex, e₁ is about 81° from the signal, yet 2.5× *more* aligned than a random direction. VISp stopped at Stage 1 by rule.
+  - **Stage 2:** "e₁ is the multiplicative mode" is not supported, although units are multiplicative.
+  - **Stage 3:** cancellation is incidental, and coupling is unrelated to stimulus preference. One post-hoc leakage correction was made to 3a.
+  - Written up in `reports/orthogonality_research_report.md`.
 
 ## 12. References
 

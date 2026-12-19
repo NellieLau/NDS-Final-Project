@@ -1,8 +1,8 @@
 # ---- Data: never commit raw/intermediate data (download with scripts/download_data.py)
-data/raw/*
-data/interim/*
-data/processed/*
-!data/**/.gitkeep
+**/data/raw/*
+**/data/interim/*
+**/data/processed/*
+!**/data/**/.gitkeep
 *.nwb
 *.mat
 *.h5
@@ -12,6 +12,9 @@ data/processed/*
 *.joblib
 *.part
 *.bad
+
+# ---- Lean build output and Mathlib cache (several GB; rebuilt by `lake exe cache get && lake build`)
+.lake/
 
 # ---- Environments
 .venv/
