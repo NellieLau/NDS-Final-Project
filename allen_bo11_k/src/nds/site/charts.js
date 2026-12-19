@@ -1,6 +1,18 @@
 // shared SVG chart helpers for the plan pages (all marks coloured from theme tokens)
 var NS='http://www.w3.org/2000/svg';
-function el(tag,attrs,txt){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;return e;}
+// mini-LaTeX for SVG text: x_a, x_{ab}, x^T, x^{2} -> real sub/superscripts (tspans); everything else is literal
+function texInto(e,txt,fs){
+  var re=/([_^])(\{[^}]*\}|[^\s{])/g,pos=0,m,sh=0;
+  function add(t,dy,small){if(!t)return;var ts=document.createElementNS(NS,'tspan');ts.textContent=t;if(small)ts.setAttribute('font-size',(fs*0.72).toFixed(1));ts.setAttribute('dy',dy.toFixed(1));e.appendChild(ts);}
+  while((m=re.exec(txt))){
+    add(txt.slice(pos,m.index),-sh,false);sh=0;
+    var body=m[2].charAt(0)==='{'?m[2].slice(1,-1):m[2],d=m[1]==='_'?fs*0.26:-fs*0.36;
+    add(body,d,true);sh=d;pos=re.lastIndex;
+  }
+  add(txt.slice(pos),-sh,false);
+}
+function el(tag,attrs,txt){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);
+  if(txt!=null){if(tag==='text'&&typeof txt==='string'&&/[_^]/.test(txt))texInto(e,txt,parseFloat(attrs['font-size'])||12);else e.textContent=txt;}return e;}
 function nice(v){var p=Math.pow(10,Math.floor(Math.log10(v)));var m=v/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p;}
 function fmt(v){return Math.abs(v)<1e-9?'0':(Math.abs(v)<0.01?v.toFixed(3):v.toFixed(2));}
 function median(a){a=a.filter(function(v){return v!=null;}).slice().sort(function(x,y){return x-y;});var n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null;}

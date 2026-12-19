@@ -183,6 +183,7 @@ details.more[open] summary{margin-bottom:10px}
 .fig2 .col{display:flex;flex-direction:column;gap:4px;min-width:0}
 .fig2 .col h4{margin:0;font-size:17px}
 .fig2 .col .st{font-size:14.5px}
+img.pfig{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;box-sizing:border-box;cursor:zoom-in}
 .rowlab{font:600 13px var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 .lg i.real{border-top:3.5px solid var(--ink)}
 .lg i.shuf{border-top:3px dashed var(--muted)}
@@ -338,15 +339,15 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
   <div class="card block">
     <h3>1 · Which areas saturate: both metrics give the same answer</h3>
     <div class="two">
-      <div class="block"><div class="rowlab ca">A's metric · \(q\) (×10⁻³), all \(N\)</div><div id="c_base"></div></div>
-      <div class="block"><div class="rowlab cb">B's metric · \(1/R\) slope (×10⁻³), \(N\le 70\)</div><div id="c_slope"></div></div>
+      <div class="block"><div class="rowlab ca">A's metric · \(q\) (×10⁻³), all \(N\)</div><img class="pfig" src="{{PNG_cmp_base}}" alt="A's metric: q per mouse in each area"></div>
+      <div class="block"><div class="rowlab cb">B's metric · \(1/R\) slope (×10⁻³), \(N\le 70\)</div><img class="pfig" src="{{PNG_cmp_slope}}" alt="B's metric: 1/R slope per mouse in each area"></div>
     </div>
     <div class="muted small">One dot per area × mouse; thick tick = median; right = mice above 0 / total (B also gives the Wilcoxon \(p\)). V1 is significant under both; PM is significant under B (10/12, \(p=0.001\)) and borderline under A (\(p=0.05\)). Hierarchy: Kruskal–Wallis \(p=3\times10^{-10}\) but Spearman \(\rho=-0.03\), i.e. the areas differ, but not monotonically along the hierarchy.</div>
   </div>
 
   <div class="card block">
     <h3>2 · After removing state: division weakens saturation, regression strengthens it</h3>
-    <div id="c_remove"></div>
+    <img class="pfig" src="{{PNG_cmp_remove}}" alt="Paired change in q for each removal method">
     <div class="legend"><span class="lg"><i style="border-color:var(--v1);border-top-width:3px"></i>A</span><span class="lg"><i style="border-color:var(--am);border-top-width:3px"></i>C</span><span class="lg">thick tick = median; &lt; 0 = weaker saturation</span></div>
     <div class="tw"><table>
       <thead><tr><th>Removal method</th><th>Plan</th><th class="num">Mice</th><th>Change (median)</th><th>Saturation</th></tr></thead>
@@ -442,18 +443,4 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
 </main>
 </div>
 
-<script>
-(function(){
-  var D = {{DATA}};
-{{INC_charts}}
-  strip(document.getElementById('c_base'),D.base.map(function(r){return {a:r.a,vals:r.vals,med:r.med,col:r.a==='V1'?'var(--v1)':(r.a==='PM'?'var(--pm)':null),note:r.pos+'/'+r.n};}),
-    {lo:-10,hi:10,ticks:[-10,-5,0,5,10],RR:60,xlab:'q (×10⁻³)',aria:"A's metric: q per mouse in each area"});
-  strip(document.getElementById('c_slope'),D.B.map(function(r){return {a:r.a,vals:r.slope,med:r.med,col:r.a==='V1'?'var(--v1)':(r.a==='PM'?'var(--pm)':null),note:r.pos+' · p '+fmtp(r.pw)};}),
-    {W:490,lo:-8,hi:12,ticks:[-8,-4,0,4,8,12],RR:132,xlab:'slope of 1/R vs N (×10⁻³)',aria:"B's metric: 1/R slope per mouse in each area"});
-  var EN={'÷ ĝ（除法）':'÷ ĝ (division)','ĝ 回归':'regress ĝ','跑速回归':'regress speed','慢漂移':'slow drift','瞳孔回归':'regress pupil','LGd 输入回归':'regress LGd input'};
-  var rows=[{a:'A · ÷ ĝ',vals:D.dA.norm,col:'var(--v1)'},{a:'A · stationary only',vals:D.dA.stat,col:'var(--v1)'}];
-  D.C.forEach(function(c){rows.push({a:'C · '+(EN[c.f]||c.f),vals:c.vals,col:'var(--am)'});});
-  rows.forEach(function(r){r.med=median(r.vals);r.note=(r.med>0?'+':'')+r.med.toFixed(2)+' ('+r.vals.length+' mice)';});
-  strip(document.getElementById('c_remove'),rows,{W:740,L:172,RR:120,lo:-8,hi:8,ticks:[-8,-4,0,4,8],xlab:'Δq = q(after removal) − q(raw), ×10⁻³; < 0 = weaker saturation',aria:'Paired change in q for each removal method'});
-})();
-</script>
+
