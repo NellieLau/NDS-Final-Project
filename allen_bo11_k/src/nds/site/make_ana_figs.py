@@ -580,9 +580,9 @@ def sq2c():
             ax.text(xi, v + 0.6, f'{v:.0f}%', ha='center', va='bottom', fontsize=8.8, fontweight='bold', color=MC[m])
     ax.set_xticks(range(4)); ax.set_xticklabels([c[0] for c in conds], fontsize=9.5); ax.grid(False, axis='x')
     ax.get_xticklabels()[1].set_fontweight('bold')
-    ax.set_ylim(0, 42); ax.set_ylabel(r'$|I_{\rm corr}(N_{\max})/I_{\rm truth}(N_{\max})-1|$ (%)'); ax.set_xlabel('Simulated private-noise model')
+    ax.set_ylim(0, 42); ax.set_ylabel('Information recovery error (%)'); ax.set_xlabel('Simulated private-noise model')
     ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1.1), ncol=3, fontsize=9.5)
-    panel(ax, '', r'Absolute error of $I(N_{\max})$ by noise model and method')
+    panel(ax, '', 'Information recovery error by noise model and method')
     NUM['sq2c'] = {c[0].replace('\n', ' '): dict(zip([m for m, _ in meth], map(float, e))) for c, e in zip(conds, E)}
     save(fig, 'F_sq2c_robust')
 
