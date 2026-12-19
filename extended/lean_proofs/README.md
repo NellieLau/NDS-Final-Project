@@ -11,7 +11,9 @@ They are extended material and not needed to read the paper.
 |---|---|---|
 | `LeanProofs/GainNormalization.lean` | `fixedDirection_iff_uniform` (see below) | Compiles; no `sorry` |
 | `LeanProofs/SkewCriterion.lean` | `moment_bound`, `sub_le_div_of_not_right_skewed` (see below) | Compiles; no `sorry` |
-| `skewness_criterion_proof.md` | Human-readable proof of the general-α skewness criterion, its lower bound and the crossover monotonicity | Proof on paper plus numerical checks; only α = 3/2 is in Lean |
+| `skewness_criterion_proof.md` | Human-readable proof of the general-γ skewness criterion, its lower bound and the crossover monotonicity | Proof on paper plus numerical checks; only γ = 3/2 is in Lean |
+| `appendix_proofs.md` | Written proofs for the paper's Appendix A: single subtraction/division crossover (A2), random-ordering intercept bias (A3), finite ceiling with an imperfect gain estimate (A6) | Proofs on paper; A3 also checked numerically |
+| `sim/noisy_criterion.py` | Simulation: skewness criterion with noisy gain estimates (A5) | Script + saved output |
 
 **`fixedDirection_iff_uniform`.**
 - The family of readout weights is w(g) = A(Δ + ρ²g·(β∘Δ)), with A an injective linear map and ρ² ≠ 0.
@@ -21,7 +23,7 @@ They are extended material and not needed to read the paper.
 **`moment_bound` and `sub_le_div_of_not_right_skewed`.**
 - Take any finite gain distribution with d > 0 and E[d] = 1.
 - Then E[d^{3/2}] − E[d^{−1/2}] ≤ κ₃/4, where κ₃ = E[(d−1)³].
-- Corollary: if κ₃ ≤ 0, then E[d^{3/2}] ≤ E[d^{−1/2}]. At noise exponent α = 3/2, oracle subtraction then leaves no more noise than oracle division.
+- Corollary: if κ₃ ≤ 0, then E[d^{3/2}] ≤ E[d^{−1/2}]. At noise exponent γ = 3/2, oracle subtraction then leaves no more noise than oracle division.
 
 ## Assumptions
 
@@ -32,10 +34,10 @@ They are extended material and not needed to read the paper.
 - Our data support heterogeneous multiplicative coupling: `allen_bo11_k/results/prof/REPORT.md` §3.
 
 **`SkewCriterion`.**
-- This is an oracle setting: true gain d, tuning μ(s) and noise exponent α are known, and private noise is uncorrelated across neurons.
-- Only α = 3/2 and finitely supported gain distributions are formalized.
-- The general α ≤ 2 statement and the crossover argument are proved on paper only, in `skewness_criterion_proof.md`.
-- In real V1 the estimated noise–gain exponent is α ≈ 1.22 (median; IQR 1.00–1.39) (`allen_bo11_k/results/prof/REPORT.md`).
+- This is an oracle setting: true gain d, tuning μ(s) and noise exponent γ are known, and private noise is uncorrelated across neurons.
+- Only γ = 3/2 and finitely supported gain distributions are formalized.
+- The general γ ≤ 2 statement and the crossover argument are proved on paper only, in `skewness_criterion_proof.md`.
+- In real V1 the estimated noise–gain exponent is γ ≈ 1.22 (median; IQR 1.00–1.39) (`allen_bo11_k/results/prof/REPORT.md`).
 
 ## Build
 
