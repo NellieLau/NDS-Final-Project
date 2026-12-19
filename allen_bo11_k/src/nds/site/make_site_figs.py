@@ -254,7 +254,7 @@ def nhalf():
 # ---------------------------------------------------------------- SQ1
 def sq1():
     G = D['fig']; sp = G['spec_orig']
-    fig, axs = plt.subplots(1, 3, figsize=(11, 3.4))
+    fig, axs = plt.subplots(1, 4, figsize=(14.6, 3.5), gridspec_kw=dict(width_ratios=[1, 1, 1, 0.95]))
     K = len(sp['lam'][1]); rk = np.arange(1, K + 1)
     ax = axs[0]
     ax.fill_between(rk, sp['lam'][0], sp['lam'][2], color=V1C, alpha=.18, lw=0); ax.plot(rk, sp['lam'][1], color=V1C, lw=2.2)
@@ -284,7 +284,26 @@ def sq1():
     ax.set_xlabel(r'signal share $(e_\alpha^\top \Delta\mu)^2 / \|\Delta\mu\|^2$'); ax.set_ylabel(r'variance share $\lambda_\alpha \,/\, \Sigma_\beta\, \lambda_\beta$')
     ax.legend(loc='lower right', handletextpad=0.2, fontsize=9)
     panel(ax, 'c', r'High variance $\neq$ signal')
-    fig.tight_layout(w_pad=2)
+    # d: how much of the gain lies along the signal (fan, src/mech/fan.py) vs its null with g_hat shuffled (src/mech/fan_null.py)
+    ax = axs[3]
+    MECH = HERE.parents[2] / 'results' / 'mech'
+    nul = [json.loads(f.read_text()) for f in sorted((MECH / 'null').glob('fan_null_*.json'))]
+    e1 = S[~o, 1]
+    real = np.array([r['fan_share'] for r in nul]); null = np.array([np.median(r['null_share']) for r in nul])
+    cols3 = [RED, V1C, MU]
+    for j, (v, c) in enumerate(zip([e1, real, null], cols3)):
+        ax.scatter(j + ((np.arange(len(v)) * 37 % 11) / 10 - 0.5) * 0.36, v, s=13, color=c, alpha=.7, lw=0)
+        md = np.median(v); ax.plot([j - .25, j + .25], [md, md], color=INK, lw=3)
+        ax.text(j, 0.55, pc(md), ha='center', fontsize=9.5, fontweight='bold', color=c)
+    for a_, b_ in zip(real, null):
+        ax.plot([1, 2], [a_, b_], color=LINE, lw=0.8, zorder=0)
+    ax.set_xticks([0, 1, 2]); ax.set_xticklabels(['$e_1$ share of\nall noise', 'gain share of\nnoise along $\\Delta\\mu$', '$\\hat g$ shuffled\n(null)'], fontsize=8.8)
+    for t, c in zip(ax.get_xticklabels(), cols3):
+        t.set_color(c)
+    ax.grid(False, axis='x'); ax.set_xlim(-0.55, 2.55); ax.set_ylim(0, 0.6); ax.yaxis.set_major_formatter(FuncFormatter(pc))
+    ax.set_ylabel('share of trial variance')
+    panel(ax, 'd', 'Signal-aligned part of the gain')
+    fig.tight_layout(w_pad=1.6)
     save(fig, 'sq1')
 
 

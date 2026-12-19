@@ -325,7 +325,7 @@ def fit_sat(n, I):
 
 
 def sq2(Rl):
-    fig, axs = plt.subplots(1, 2, figsize=(11.2, 4.3), gridspec_kw=dict(wspace=0.3, width_ratios=[1.25, 1]))
+    fig, axs = plt.subplots(1, 3, figsize=(15.4, 4.3), gridspec_kw=dict(wspace=0.32, width_ratios=[1.25, 1, 0.8]))
     ax = axs[0]
     sel = [sid for sid in SIDS if Rl[sid]['N'] >= 50]
     n = np.arange(1, 51); xs = np.geomspace(1, 5000, 80)
@@ -376,10 +376,33 @@ def sq2(Rl):
     ax.set_xlim(lo, hi); ax.set_ylim(lo, hi); ax.set_xlabel(r'original $q$ $(\times10^{-3})$'); ax.set_ylabel(r'$q$ after subtraction $(\times10^{-3})$')
     ax.set_title('b  Per mouse: saturation strength $q=1/n_{1/2}$', loc='left', fontsize=10.5)
     ax.text(lo + 0.5, hi - 1.2, 'lower $q$ = weaker saturation', fontsize=8.8, color=INK, style='italic')
+    # c: null control, the same subtraction with g_hat shuffled within condition (3 shuffles per mouse, Nellie sub_real.py)
+    ax = axs[2]
+    dq_real = q1 - q0
+    dq_null = np.array([(np.mean(Rl[sid]['shuf']['sub10eb']['q']) - Rl[sid]['q']['orig']) * 1e3 for sid in SIDS])
+    i_real = np.array([Rl[sid]['I_end']['sub10eb'] / Rl[sid]['I_end']['orig'] for sid in SIDS])
+    i_null = np.array([np.mean(Rl[sid]['shuf']['sub10eb']['I_end']) / Rl[sid]['I_end']['orig'] for sid in SIDS])
+    jx = jit(len(dq_real), 0.12); lo_c = -7
+    for k_, (a_, b_) in enumerate(zip(dq_real, dq_null)):
+        ax.plot([jx[k_], 1 + jx[k_]], [max(a_, lo_c), max(b_, lo_c)], color=LINE, lw=0.8, zorder=0)
+    for j, (v, c) in enumerate(((dq_real, MC['sub']), (dq_null, MU))):
+        inr = v >= lo_c
+        ax.scatter((j + jx)[inr], v[inr], s=14, color=c, alpha=.8, lw=0, zorder=2)
+        ax.scatter((j + jx)[~inr], np.full((~inr).sum(), lo_c), s=26, facecolor='white', edgecolor=c, lw=1.3, zorder=2, clip_on=False)
+        ax.plot([j - .22, j + .22], [np.median(v)] * 2, color=INK, lw=3, zorder=3)
+        ax.text(j, 2.6, f'{np.median(v):+.2f}', ha='center', fontsize=9.5, fontweight='bold', color=c)
+    ax.axhline(0, color=INK, lw=1)
+    ax.set_xticks([0, 1]); ax.set_xticklabels(['real $\\hat g$', '$\\hat g$ shuffled\n(null)']); ax.grid(False, axis='x'); ax.set_xlim(-0.5, 1.5)
+    ax.set_ylim(lo_c, 3.2); ax.set_ylabel(r'$\Delta q$ = after − original $(\times10^{-3})$')
+    ax.set_title('c  Null control', loc='left', fontsize=10.5)
+    pn = wilcoxon(dq_real - dq_null).pvalue
+    ax.text(0.5, lo_c + 0.5, f'real < null in {(dq_real < dq_null).sum()}/30, p = {pn:.0e}', ha='center', fontsize=8.6, color=INK)
+    NUM['sq3_null'] = dict(dq_real=float(np.median(dq_real)), dq_null=float(np.median(dq_null)), real_lt_null=int((dq_real < dq_null).sum()), p=float(pn),
+                           info_real=float(np.median(i_real)), info_null=float(np.median(i_null)), info_null_up=int((i_null > 1).sum()))
     NUM['sq2_q'] = dict(orig=float(np.median(q0)), sub=float(np.median(q1)), below=int(below.sum()), p=float(p), dq=float(np.median(q1 - q0)),
                         sub_pos=int((q1 > 0).sum()), orig_pos=int((q0 > 0).sum()), off=[float(x) for x in q0 if x > hi or x < lo])
     fig.text(0.07, -0.09, 'Real V1, 30 mice, Plan C inputs (400 neuron orderings, 8 stimulus comparisons). (a) solid = median, shading = IQR; dashed = saturation model with $n_{1/2}$ = 1 / median of the per-mouse $q$ (30 mice), scale fitted to the median curve over N = 10–50; CI = bootstrap over mice. '
-             '(b) one point per mouse; open circles = outside the axis range, drawn at the edge.', fontsize=8.5, color=MU, wrap=True)
+             '(b) one point per mouse; open circles = outside the axis range, drawn at the edge. (c) the same subtraction with $\\hat g$ permuted within condition (3 shuffles, mean); grey lines join the same mouse.', fontsize=8.5, color=MU, wrap=True)
     save(fig, 'F_sq3_main')
 
 
