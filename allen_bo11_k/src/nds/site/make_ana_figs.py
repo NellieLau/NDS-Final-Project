@@ -371,6 +371,8 @@ def sq2(Rl):
         nh = 1 / qm; yh = 0.5 * (1 / ic) / qm
         ax.plot(nh, yh, 'o', color=MC[m], ms=7, zorder=5)
         ax.plot([nh, nh], [2, yh], color=MC[m], ls=(0, (2, 2)), lw=1.3, zorder=4)
+        ax.text(nh * (0.93 if m == 'orig' else 1.07), 2.7, r'$n_{1/2}\approx$' + f'{nh:,.0f}', ha='right' if m == 'orig' else 'left', va='bottom',
+                fontsize=9.5, color=MC[m], zorder=6)
     ax.set_xscale('log'); ax.set_yscale('log'); ax.set_xlim(1, 5000); ax.set_ylim(2, 6000)
     ax.set_xlabel(r'Number of neurons $N$'); ax.set_ylabel(r'Fisher information $I(N)$ (rad$^{-2}$)')
     panel(ax, 'a', r'Fisher information $I(N)$: original vs. subtraction')
