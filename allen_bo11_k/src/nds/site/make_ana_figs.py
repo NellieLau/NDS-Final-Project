@@ -43,11 +43,13 @@ plt.rcParams.update({
     'mathtext.fontset': 'dejavusans', 'svg.fonttype': 'none', 'lines.solid_capstyle': 'round'})
 
 
-def save(fig, name):
+def save(fig, name, close=True):
     exts = (('png', dict(dpi=300)), ('svg', {}), ('pdf', {}))     # SVG/PDF requested by the author for the Typst paper
     for ext, kw in exts:
         fig.savefig(OUT / f'{name}.{ext}', bbox_inches='tight', pad_inches=0.06, **kw)
-    plt.close(fig); print('wrote', name)
+    if close:
+        plt.close(fig)
+    print('wrote', name)
 
 
 def panel(ax, letter, title, dx=-40):
@@ -342,17 +344,13 @@ def fit_sat(n, I):
 
 
 def sq2(Rl):
-    """SQ3: (a) I(N) original vs subtraction with the saturation model, (b) per-mouse q with the shuffled-g null,
-    (c) noise geometry in the (m_hat, u_hat) plane before vs after subtraction (src/mech/plane.py),
-    (d) correlated noise along the signal per unit signal, eps_par = (u'Su - u'diag(S)u)/|f'|^2 (src/mech/geom_eps.py).
-    All interpretation, statistics and n_half values go to the caption (printed)."""
-    from matplotlib.patches import Ellipse, FancyArrowPatch
-    import glob as _g
-    fig = plt.figure(figsize=(12.0, 10.6))
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.15, 1], hspace=0.78, wspace=0.3)
+    """SQ3 a-b: (a) I(N) original vs subtraction with the saturation model, (b) per-mouse q with the shuffled-g null.
+    Panel c is sq3_decomp(). All interpretation, statistics and n_half values go to the caption (printed)."""
+    fig = plt.figure(figsize=(12.0, 5.3))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.15, 1], wspace=0.3)
     PT = 36                                                               # one marker area for every point type
     # ---------------- a
-    ax = fig.add_subplot(gs[0, 0])
+    ax = fig.add_subplot(gs[0])
     sel = [sid for sid in SIDS if Rl[sid]['N'] >= 50]
     n = np.arange(1, 51); xs = np.geomspace(50, 5000, 60)
     ax.axvspan(1, 50, color='#eef3f2', lw=0, zorder=0)
@@ -386,7 +384,7 @@ def sq2(Rl):
             transform=ax.transAxes, fontsize=9, va='top', ha='right', color=INK)
     NUM['sq2_fit'] = res; NUM['sq2_k50'] = len(sel)
     # ---------------- b
-    ax = fig.add_subplot(gs[0, 1]); ax.grid(True, axis='both')
+    ax = fig.add_subplot(gs[1]); ax.grid(True, axis='both')
     q0 = np.array([Rl[sid]['q']['orig'] for sid in SIDS]) * 1e3; q1 = np.array([Rl[sid]['q']['sub10eb'] for sid in SIDS]) * 1e3
     qn = q0 + np.array([(np.mean(Rl[sid]['shuf']['sub10eb']['q']) - Rl[sid]['q']['orig']) * 1e3 for sid in SIDS])
     lo, hi = -8, 12
@@ -412,71 +410,95 @@ def sq2(Rl):
                            info_real=float(np.median(i_real)), info_null=float(np.median(i_null)), info_null_up=int((i_null > 1).sum()))
     NUM['sq2_q'] = dict(orig=float(np.median(q0)), sub=float(np.median(q1)), below=int((q1 < q0).sum()), p=float(p), dq=float(np.median(q1 - q0)),
                         sub_pos=int((q1 > 0).sum()), orig_pos=int((q0 > 0).sum()), off=[float(x) for x in q0 if x > hi or x < lo])
-    # ---------------- c: (m_hat, u_hat) plane before vs after subtraction
-    MECH = ROOT / 'results' / 'mech' if (ROOT / 'results' / 'mech' / 'plane').exists() else Path('/scratch/qt2113/NeuralDataScience/results/mech')
-    def plane(d):
-        R = [jl(f) for f in sorted(_g.glob(str(MECH / d / '*.json')))]
-        h, a = (float(np.median([r['real'][k] for r in R])) for k in ('h', 'a'))
-        out = {s: dict(cov=np.median([r['real'][s]['cov'] for r in R], 0), push=np.median([r['real'][s]['push'] for r in R], 0),
-                       sd=float(np.median([r['real'][s]['sd_dg'] for r in R]))) for s in ('-1', '1')}
-        sh = float(np.median([[r['real'][s]['gain_cov'][1][1] / r['real'][s]['cov'][1][1] for s in ('-1', '1')] for r in R]))
-        return h, a, out, sh
-    ax = fig.add_subplot(gs[1, 0]); ax.grid(False)
-    STA, STB = '#a6761d', '#1b7f8a'
-    sh_ = {}
-    for d, ls, fa, arrow_c in (('plane', (0, (4, 3)), 0.0, MC['orig']), ('plane_sub', '-', 0.16, MC['sub'])):
-        h, a, P, sh = plane(d); sh_[d] = sh
-        for s, col in (('-1', STA), ('1', STB)):
-            c = np.array([1 + int(s) * a, int(s) * h])
-            w, V = np.linalg.eigh(P[s]['cov']); ang = np.degrees(np.arctan2(V[1, 1], V[0, 1]))
-            ax.add_patch(Ellipse(c, 4 * np.sqrt(w[1]), 4 * np.sqrt(w[0]), angle=ang, fc=col if fa else 'none', alpha=fa if fa else 1,
-                                 ec=col, lw=1.4, ls=ls, zorder=2))
-            v = P[s]['push'] * 2 * P[s]['sd']
-            for sg in (1, -1):
-                ax.add_patch(FancyArrowPatch(c, c + sg * v, arrowstyle='-|>', mutation_scale=11, color=arrow_c, lw=1.6, shrinkA=0, shrinkB=0, zorder=5))
-            ax.plot(*c, 'o', mfc='white', mec=INK, mew=1.4, ms=6, zorder=6)
-    ax.set_aspect('equal'); ax.set_xlim(0.5, 1.5); ax.set_ylim(-0.52, 0.52); ax.set_xticks([0.5, 1.0, 1.5]); ax.set_yticks([-0.4, 0, 0.4])
-    ax.set_xlabel(r'Mean-response axis $\hat m$'); ax.set_ylabel(r'Signal axis $\hat u$')
-    panel(ax, 'c', r'Noise covariance in the $(\hat m,\hat u)$ plane')
-    ax.legend([Line2D([], [], color=MU, lw=1.4, ls=(0, (4, 3))), Patch(fc=MU, alpha=.25, ec=MU), Line2D([], [], color=MC['orig'], lw=1.6, marker='>', ms=5),
-               Line2D([], [], color=MC['sub'], lw=1.6, marker='>', ms=5), Patch(fc=STA, alpha=.4), Patch(fc=STB, alpha=.4)],
-              ['2-SD noise, original', '2-SD noise, subtraction', r'$\pm2$ SD $\hat g$ displacement, original', r'$\pm2$ SD $\hat g$ displacement, subtraction',
-               'stimulus A', 'stimulus B'], loc='upper center', bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=9, handlelength=2.0)
-    # ---------------- d: correlated noise along the signal, per unit signal
-    ax = fig.add_subplot(gs[1, 1])
-    G = [jl(f) for f in sorted(_g.glob(str(MECH / 'geom' / 'geom_*.json')))]
-    e0 = np.array([g['orig']['eps_par'][-1] for g in G]) * 1e3; e1 = np.array([g['sub']['eps_par'][-1] for g in G]) * 1e3
-    for a_, b_ in zip(e0, e1):
-        ax.plot([0, 1], [a_, b_], color=LINE, lw=1, zorder=1)
-    TOP = 30
-    for l_ in ax.lines:
-        l_.set_ydata(np.clip(l_.get_ydata(), -2, TOP))
-    for j, (v, c) in enumerate(((e0, MC['orig']), (e1, MC['sub']))):
-        inr = v <= TOP
-        ax.scatter(np.full(inr.sum(), j), v[inr], s=PT, color=c, alpha=.8, lw=0, zorder=2)
-        ax.scatter(np.full((~inr).sum(), j), np.full((~inr).sum(), TOP), s=PT, facecolor='white', edgecolor=c, lw=1.4, zorder=2, clip_on=False)
-        ax.plot([j - .2, j + .2], [np.median(v)] * 2, color=INK, lw=3, zorder=3)
-    ax.set_ylim(-2, TOP)
-    ax.axhline(0, color=MU, lw=.8)
-    ax.set_xticks([0, 1]); ax.set_xticklabels(['original', 'subtraction']); ax.set_xlim(-0.5, 1.5); ax.grid(False, axis='x')
-    ax.set_ylabel(r'$\varepsilon_\parallel=(\hat u^\top\Sigma\hat u-\hat u^\top\Sigma_{\rm diag}\hat u)\,/\,\|f^\prime\|^2$  $(\times10^{-3})$')
-    panel(ax, 'd', 'Correlated noise along the signal, per unit signal')
-    ax.legend([Line2D([], [], color=LINE, lw=1), Line2D([], [], color=INK, lw=3), Line2D([], [], ls='', marker='o', ms=6, mfc='white', mec=MU, mew=1.4)],
-              ['one mouse', 'median', 'outside axis range'],
-              loc='upper center', bbox_to_anchor=(0.5, -0.12), ncol=3, fontsize=9)
-    pe = wilcoxon(e1 - e0).pvalue
-    NUM['sq3_geom'] = dict(eps_orig=float(np.median(e0)), eps_sub=float(np.median(e1)), lower=int((e1 < e0).sum()), p=float(pe),
-                           gain_share_u_orig=sh_['plane'], gain_share_u_sub=sh_['plane_sub'])
-    save(fig, 'F_sq3_main')
-    print('CAPTION F_sq3_main: Real V1, 30 mice. (a) Median I(N) of the 23 mice with N ≥ 50 (log–log; shading = IQR); dashed = saturation model '
+    save(fig, 'F_sq3_ab')
+    print('CAPTION F_sq3_ab: Real V1, 30 mice. (a) Median I(N) of the 23 mice with N ≥ 50 (log–log; shading = IQR); dashed = saturation model '
           f'I0N/(1+qN) with q = median of the per-mouse q, I0 fitted to the median curve over N = 10–50, extrapolated; dots = n½: original '
           f'{o_["nhalf"]:,.0f} (95% CI {o_["ci"][0]:,.0f}–{o_["ci"][1]:,.0f}), subtraction {s_["nhalf"]:,.0f} (95% CI > {s_["ci"][0]:,.0f}); bootstrap over mice. '
           f'(b) Per-mouse q; below the identity line = weaker saturation: {NUM["sq2_q"]["below"]}/30, median {NUM["sq2_q"]["orig"]:.2f} → {NUM["sq2_q"]["sub"]:.2f} '
-          f'(Wilcoxon p = {p:.1e}); diamonds = the same subtraction with ĝ shuffled within condition (mean of 3 shuffles; median Δq {NUM["sq3_null"]["dq_null"]:+.2f}). '
-          f'(c) Median noise geometry of adjacent direction pairs in the plane of the mean-response axis m̂ and the signal axis û (1 = norm of the mean response); '
-          f'after subtraction the ĝ-driven displacement vanishes (share of the noise along û explained by ĝ: {100 * sh_["plane"]:.0f}% → {100 * sh_["plane_sub"]:.1f}%). '
-          f'(d) Correlated noise along the signal per unit squared signal at the full recorded N (the ε of Σ = Σ0 + ε f′f′ᵀ; mean over 50 neuron orderings and 8 pairs): '
-          f'median {np.median(e0):.2f} → {np.median(e1):.2f} ×10⁻³, lower in {(e1 < e0).sum()}/30 mice (Wilcoxon p = {pe:.0e}).')
+          f'(Wilcoxon p = {p:.1e}); diamonds = the same subtraction with ĝ shuffled within condition (mean of 3 shuffles; median Δq {NUM["sq3_null"]["dq_null"]:+.2f}).')
+
+
+def sq3_decomp(Rl):
+    """SQ3 geometry + shares. Left: median ĝ-driven displacement in the (m_hat, u_hat) plane split into its part along the
+    mean-response axis and along the signal axis (src/mech/plane.py). Middle: noise variance along u_hat at the full
+    recorded N, independent (u'S_diag u) vs correlated (u'(S - S_diag)u). Right: the correlated part, ĝ-driven (removed by
+    stimulus-dependent subtraction) vs the rest, with the drop in q (src/mech/geom_eps.py, sub_real). Medians over 30 mice."""
+    from matplotlib.patches import Ellipse, FancyArrowPatch, Wedge, ConnectionPatch
+    import glob as _g
+    MECH = ROOT / 'results' / 'mech' if (ROOT / 'results' / 'mech' / 'geom').exists() else Path('/scratch/qt2113/NeuralDataScience/results/mech')
+    G = {jl(f)['session']: jl(f) for f in sorted(_g.glob(str(MECH / 'geom' / 'geom_*.json')))}
+    P = [jl(f)['real'] for f in sorted(_g.glob(str(MECH / 'plane' / 'plane_*.json')))]
+    ids = [s for s in SIDS if s in G]
+    tp = np.array([G[s]['orig']['sig_par'][-1] for s in ids]); ti = np.array([G[s]['orig']['sig_ind'][-1] for s in ids])
+    c0 = tp - ti; c1 = np.array([G[s]['sub']['sig_par'][-1] - G[s]['sub']['sig_ind'][-1] for s in ids])
+    ind, gsh = ti / tp, (c0 - c1) / c0
+    q0 = np.array([Rl[s]['q']['orig'] for s in ids]); q1 = np.array([Rl[s]['q']['sub10eb'] for s in ids])
+    upar = np.array([r[k]['gain_cov'][1][1] / (r[k]['gain_cov'][0][0] + r[k]['gain_cov'][1][1]) for r in P for k in ('-1', '1')])
+    B = np.random.default_rng(0).integers(0, len(ids), (10000, len(ids)))
+    S0, S1, S2, S3 = float(np.median(upar)), float(np.median(ind)), float(np.median(gsh)), float(1 - np.median(q1) / np.median(q0))
+    C1, C2 = (np.percentile(np.median(v[B], 1), [2.5, 97.5]) for v in (ind, gsh))
+    C3 = np.percentile(1 - np.median(q1[B], 1) / np.median(q0[B], 1), [2.5, 97.5])
+    LIGHT, DARK, RED_, STA, STB = '#d5dcdf', '#56666f', '#b4432f', '#a6761d', '#1b7f8a'
+    fig = plt.figure(figsize=(11.6, 3.6))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.2, 1, 1], wspace=0.12)
+    # ---- left: geometry (same axes as SQ1 d: x = mean-response axis, y = signal axis)
+    ax = fig.add_subplot(gs[0]); ax.grid(False); ax.set_aspect('equal'); ax.axis('off')
+    h = float(np.median([r['h'] for r in P])); sd = float(np.median([r['1']['sd_dg'] for r in P]))
+    for s, col in (('-1', STA), ('1', STB)):
+        c = np.array([0, int(s) * h]); C = np.median([r[s]['cov'] for r in P], 0)
+        w, V = np.linalg.eigh(C); ang = np.degrees(np.arctan2(V[1, 1], V[0, 1]))
+        ax.add_patch(Ellipse(c, 4 * np.sqrt(w[1]), 4 * np.sqrt(w[0]), angle=ang, fc=col, alpha=.13, ec=col, lw=1.0, zorder=1))
+        ax.plot(*c, 'o', color=col, ms=6, zorder=6)
+    ax.add_patch(FancyArrowPatch((0, -h), (0, h), arrowstyle='<|-|>', mutation_scale=11, color=INK, lw=1.2, shrinkA=6, shrinkB=6, zorder=5))
+    ax.text(-0.03, 0, r'$\Delta\mu$', ha='right', va='center', fontsize=11)
+    v = np.median([r['1']['push'] for r in P], 0) * 2 * sd; cB = np.array([0, h])
+    ax.add_patch(FancyArrowPatch(cB - v, cB + v, arrowstyle='<|-|>', mutation_scale=12, color=INK, lw=1.6, shrinkA=0, shrinkB=0, zorder=5))
+    ax.add_patch(FancyArrowPatch(cB, cB + [v[0], 0], arrowstyle='-|>', mutation_scale=12, color='#9aa6ab', lw=3.2, shrinkA=0, shrinkB=0, zorder=4))
+    ax.add_patch(FancyArrowPatch(cB + [v[0], 0], cB + v, arrowstyle='-|>', mutation_scale=10, color=RED_, lw=3.2, shrinkA=0, shrinkB=0, zorder=4))
+    ax.text(cB[0] + v[0] / 2, cB[1] - 0.045, f'{100 * (1 - S0):.0f}%', ha='center', va='top', fontsize=12, color=DARK, fontweight='bold')
+    ax.text(cB[0] + v[0] + 0.07, cB[1] + v[1] / 2 - 0.01, f'{100 * S0:.0f}%', ha='left', va='center', fontsize=12, color=RED_, fontweight='bold')
+    ax.text(cB[0] + v[0] - 0.02, cB[1] + v[1] + 0.035, r'$\hat g$', ha='center', va='bottom', fontsize=11)
+    o = np.array([-0.66, -0.52])
+    ax.add_patch(FancyArrowPatch(o, o + [0.22, 0], arrowstyle='-|>', mutation_scale=9, color=MU, lw=1.0, shrinkA=0, shrinkB=0))
+    ax.add_patch(FancyArrowPatch(o, o + [0, 0.22], arrowstyle='-|>', mutation_scale=9, color=MU, lw=1.0, shrinkA=0, shrinkB=0))
+    ax.text(o[0] + 0.24, o[1], r'$\hat m$', va='center', fontsize=10, color=MU); ax.text(o[0], o[1] + 0.24, r'$\hat u$', ha='center', va='bottom', fontsize=10, color=MU)
+    ax.set_xlim(-0.72, 0.66); ax.set_ylim(-0.56, 0.56)
+    # ---- middle and right: donuts
+    def donut(ax, parts, start, R=1.0, W=0.38):
+        th = start
+        for frac, col in parts:
+            ax.add_patch(Wedge((0, 0), R, th, th + 360 * frac, width=W, fc=col, ec='white', lw=1.5)); th += 360 * frac
+        ax.set_xlim(-1.3, 1.3); ax.set_ylim(-1.3, 1.3); ax.set_aspect('equal'); ax.axis('off')
+    cor = 1 - S1; ha_ = 180 * cor                                                   # correlated wedge centred at 0 deg
+    ax2 = fig.add_subplot(gs[1])
+    donut(ax2, [(cor * S2, RED_), (cor * (1 - S2), DARK), (S1, LIGHT)], -ha_)
+    ax2.text(-0.0, 0.0, f'{100 * S1:.0f}%', ha='center', va='center', fontsize=12, color=MU, fontweight='bold')
+    ax2.text(0, -0.16, 'independent', ha='center', va='top', fontsize=9.5, color=MU)
+    ax2.text(1.07 * np.cos(np.radians(ha_ + 8)), 1.07 * np.sin(np.radians(ha_ + 8)), f'{100 * cor:.0f}%  correlated', ha='left', va='bottom',
+             fontsize=10, color=DARK, fontweight='bold')
+    ax3 = fig.add_subplot(gs[2])
+    donut(ax3, [(S2, RED_), (1 - S2, DARK)], 270 - 180 * S2)
+    ax3.text(0, -0.81, f'{100 * S2:.0f}%', ha='center', va='center', fontsize=12.5, color='white', fontweight='bold')
+    ax3.text(0, 0.81, f'{100 * (1 - S2):.0f}%', ha='center', va='center', fontsize=12.5, color='white', fontweight='bold')
+    ax3.text(0.86, -0.86, r'$\hat g$', ha='left', va='top', fontsize=12, color=RED_)
+    ax3.text(0.86, 0.86, 'other', ha='left', va='bottom', fontsize=10.5, color=DARK)
+    ax3.text(0, 0.06, r'$q$', ha='center', va='center', fontsize=12, color=INK)
+    ax3.text(0, -0.16, f'−{100 * S3:.0f}%', ha='center', va='center', fontsize=12, color=RED_, fontweight='bold')
+    for a_, t_ in ((ax, r'Direction of $\hat g$'), (ax2, r'Noise along $\hat u$'), (ax3, r'Correlated noise along $\hat u$')):
+        bb = a_.get_position(); fig.text((bb.x0 + bb.x1) / 2, 0.95, t_, ha='center', va='bottom', fontsize=11)
+    fig.text(ax.get_position().x0 - 0.01, 0.95, 'c', ha='left', va='bottom', fontsize=13, fontweight='bold')
+    for sg in (1, -1):
+        a_ = np.radians(sg * ha_)
+        fig.add_artist(ConnectionPatch((np.cos(a_), np.sin(a_)), (-np.sin(np.radians(25)) * 1.0, sg * np.cos(np.radians(25))), 'data', 'data',
+                                       axesA=ax2, axesB=ax3, color=MU, lw=0.8, ls=(0, (3, 3))))
+    save(fig, 'F_sq3_decomp')
+    NUM['sq3_decomp'] = dict(gain_along_u=S0, indep=S1, indep_ci=C1.tolist(), gain_of_corr=S2, gain_ci=C2.tolist(), q_drop=S3, q_drop_ci=C3.tolist())
+    print('CAPTION F_sq3_decomp: (c) Left: median ĝ-driven displacement (±2 SD of ĝ) at stimulus B in the plane of the mean-response axis m̂ and the '
+          f'signal axis û (as in Fig. SQ1 d); {100 * (1 - S0):.0f}% of its variance lies along m̂ and {100 * S0:.0f}% along û. Middle: noise variance along û at '
+          f'the full recorded N: {100 * S1:.0f}% (95% CI {100 * C1[0]:.0f}–{100 * C1[1]:.0f}%) is independent across neurons (û′Σ_diag û) and averages out as N grows; '
+          f'{100 * cor:.0f}% is correlated (û′(Σ−Σ_diag)û) and sets q. Right: stimulus-dependent subtraction removes {100 * S2:.0f}% '
+          f'(95% CI {100 * C2[0]:.0f}–{100 * C2[1]:.0f}%) of the correlated part (red, ĝ-driven); the median q drops by {100 * S3:.0f}% '
+          f'(95% CI {100 * C3[0]:.0f}–{100 * C3[1]:.0f}%). 30 mice, medians; CIs bootstrap over mice.')
 
 
 def sq2b(Rl):
@@ -659,12 +681,15 @@ def key_c(Rl):
 if __name__ == '__main__':
     ONLY = sys.argv[2].split(',') if len(sys.argv) > 2 else None      # optional: redraw only these parts (numbers file not rewritten)
     if ONLY:
-        RL = ('sq2', 'sq2b', 'sq2a', 'key_c')
+        RL = ('sq2', 'sq2b', 'sq2a', 'key_c', 'sq3_decomp')
         Rl = real_load() if set(RL) & set(ONLY) else None
         if 'key_c' in ONLY and 'sq2' not in ONLY:
             NUM.update(json.loads((OUT / 'ana_numbers.json').read_text()))
         for f in ONLY:
             globals()[f](Rl) if f in RL else globals()[f]()
+        nf = OUT / 'ana_numbers.json'                                   # merge the redrawn parts' numbers into the existing file
+        if nf.exists():
+            nf.write_text(json.dumps({**json.loads(nf.read_text()), **NUM}, indent=1, default=float))
         sys.exit()
     mechanism(); validation(); gainmodel(); fan_fig(); sq2c()
     Rl = real_load(); sq2(Rl); sq2b(Rl); sq2a(Rl); key_c(Rl)
