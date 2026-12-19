@@ -5,14 +5,15 @@ m_hat and s_hat and divided by |m| (so 1 = the size of the mean response). Per m
   push    regression slope of the 2-D deviation on dg (how the gain moves the trial), and the gain-explained cov
   h, a    half signal separation along s_hat and along m_hat (stimulus means at (1 -/+ a, -/+ h))
 Null: the same with g_hat permuted within condition (20 shuffles). Output: results/mech/plane/plane_<sid>.json
-Usage: python -I src/mech/plane.py <sid> out.json"""
+Usage: python -I src/mech/plane.py <sid> out.json [version=raw|sub]  (sub = stimulus-dependent subtraction, sub10eb as in Nellie's sub_real.py)"""
 import os, sys, json, numpy as np
 sys.path.insert(0, 'src/exp_factors')
 sys.path.insert(0, 'src/prof' if os.path.isdir('src/prof') else '/scratch/qt2113/nellie_repo/allen_bo11_k/src/prof')
 from common import conditions, halves, gain_estimate, VISUAL
-from subcorr import center_within
+from subcorr import center_within, correct_v2, kfolds
 
 sid, out = sys.argv[1], sys.argv[2]
+VER = sys.argv[3] if len(sys.argv) > 3 else 'raw'
 rng = np.random.default_rng(int(sid) + 7)                     # same stream as fan.py -> same fold
 d = np.load(f'results/saturation/dg_{sid}.npz', allow_pickle=True)
 X, AREA, VALID = d['X'].astype(float), d['area'], d['valid']
@@ -26,6 +27,8 @@ if ref.sum() < 20:
     ref = np.isin(AREA, VISUAL) & (AREA != 'VISp') & VALID[m].all(0)
 g0 = np.clip(gain_estimate(X[np.ix_(m, ref)], cond), 0.1, None)
 fold = halves(cond, rng)
+if VER == 'sub':                                               # same 10-fold partition and estimator as sub_real.py
+    Y = correct_v2(Y, cond, g0, kfolds(cond, 10, np.random.default_rng([int(sid), 21])), 'sub', True, n_ori * n_tf)
 
 
 def centred(g):
@@ -70,7 +73,7 @@ def summarise(dg):
     return o
 
 
-res = dict(session=sid, real=summarise(centred(g0)))
+res = dict(session=sid, version=VER, real=summarise(centred(g0)))
 rs = np.random.default_rng([int(sid), 99])
 nulls = []
 for _ in range(20):

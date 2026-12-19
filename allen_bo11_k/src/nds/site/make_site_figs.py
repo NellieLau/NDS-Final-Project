@@ -19,17 +19,18 @@ ABC = json.loads((HERE / 'results_abc.json').read_text())
 
 INK, MU, LINE, SOFT = '#15222b', '#56666f', '#d3dcdf', '#e7efed'
 V1C, PMC, AMC, RED = '#0d6b66', '#6a4fc0', '#bf6410', '#b4432f'
+STIM_A, STIM_B = '#a6761d', '#1b7f8a'          # stimulus A / B in every schematic (ochre / dark cyan)
 plt.rcParams.update({
-    'font.family': 'DejaVu Sans', 'font.size': 10, 'axes.titlesize': 11, 'axes.titleweight': 'bold',
-    'axes.titlelocation': 'left', 'axes.labelsize': 10, 'axes.labelcolor': MU, 'axes.edgecolor': MU,
-    'xtick.color': MU, 'ytick.color': MU, 'axes.spines.top': False, 'axes.spines.right': False,
+    'font.family': 'DejaVu Sans', 'font.size': 10, 'axes.titlesize': 11, 'axes.titleweight': 'normal',
+    'axes.titlelocation': 'left', 'axes.labelsize': 10, 'axes.labelcolor': INK, 'axes.edgecolor': MU,
+    'xtick.color': INK, 'ytick.color': INK, 'axes.spines.top': False, 'axes.spines.right': False,
     'axes.grid': True, 'axes.grid.axis': 'y', 'grid.color': LINE, 'grid.linewidth': 0.7,
     'legend.frameon': False, 'svg.fonttype': 'none', 'savefig.facecolor': 'white', 'figure.facecolor': 'white',
     'mathtext.fontset': 'dejavusans', 'lines.solid_capstyle': 'round'})
 
 
 def save(fig, name):
-    exts = (('png', dict(dpi=300)),) + ((('svg', {}), ('pdf', {})) if os.environ.get('NDS_VECTOR') else ())   # repo AGENTS.md: PNG only by default
+    exts = (('png', dict(dpi=300)), ('svg', {}), ('pdf', {}))     # SVG/PDF requested by the author for the Typst paper
     for ext, kw in exts:
         fig.savefig(OUT / f'{name}.{ext}', bbox_inches='tight', pad_inches=0.08, **kw)
     plt.close(fig)
@@ -44,8 +45,12 @@ def pc(t, _=None):
     return f'{round(t * 100)}%'
 
 
-def panel(ax, letter, title):
-    ax.set_title(f'{letter}   {title}' if letter else title)
+def panel(ax, letter, title, dx=-38):
+    """academic panel title (regular weight) with a separate bold lowercase letter"""
+    ax.set_title(title, loc='left', fontsize=11, fontweight='normal', pad=8)
+    if letter:
+        ax.annotate(letter, xy=(0, 1), xycoords='axes fraction', xytext=(dx, 8), textcoords='offset points',
+                    fontsize=13, fontweight='bold', va='bottom', ha='left')
 
 
 def jit(k):
@@ -158,34 +163,31 @@ def howdrawn():
 
 # ---------------------------------------------------------------- F: baseline I(N) per area
 def fig2():
-    """Prerequisite: Rumyantsev 3f-style I(N) with fit + extrapolation (top), Kafashan 4b-style 1/I vs 1/N zoomed on the
-    intercept (bottom), and the per-mouse saturation strength q in all 8 areas (right)."""
+    """Prerequisite: I(N) with the saturation fit and its extrapolation (a-c), the same data as I0*N/I(N) = 1 + qN (d-f),
+    and the per-mouse saturation strength q in all eight areas (g). Interpretation and statistics are in the caption."""
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
     NC = D['NC']; NX = 200
-    fig = plt.figure(figsize=(15.2, 7.2))
-    gs = fig.add_gridspec(2, 4, width_ratios=[1, 1, 1, 1.15], hspace=0.62, wspace=0.42)
+    fig = plt.figure(figsize=(15.2, 7.0))
+    gs = fig.add_gridspec(2, 4, width_ratios=[1, 1, 1, 1.15], hspace=0.5, wspace=0.42)
     n = np.arange(1, NC + 1); xs = np.linspace(1, NX, 200)
+    LS_FIT, LS_SH, LS_LIN = (0, (5, 3)), (0, (2, 2)), (0, (1, 2.5))
     for j, (a, col) in enumerate([('V1', V1C), ('PM', PMC), ('AM', AMC)]):
-        d = D[a]; b0, sl = d['fit_real']; c = 1 / sl; eps = max(b0, 0) / sl
+        d = D[a]; b0, sl = d['fit_real']; c = 1 / sl; q = max(b0, 0) / sl
         ax = fig.add_subplot(gs[0, j])
         ax.axvspan(NC, NX, color='#eef2f4', lw=0, zorder=0)
         for cv in d['curves']:
             ax.plot(n, cv, color=col, lw=0.7, alpha=.22)
-        ax.plot(n, d['meds'], color=MU, lw=2.2, ls=(0, (6, 4)), label='shuffle (independent neurons)')
-        ax.plot(xs, c * xs, color=INK, lw=1.2, ls=(0, (1.5, 2.5)), label=r'no saturation: $I_0N$')
-        ax.plot(n, d['med'], color=col, lw=3, label='real (median)')
-        if eps > 0:
-            ax.plot(xs, c * xs / (1 + eps * xs), color=col, lw=2, ls=(0, (5, 3)), label=r'fit $I_0N/(1+\varepsilon N)$')
-            ax.annotate('', xy=(NX, c * NX / (1 + eps * NX)), xytext=(NX, c * NX), arrowprops=dict(arrowstyle='<->', color=col, lw=1.4))
-            ax.text(NX - 4, (c * NX + c * NX / (1 + eps * NX)) / 2, f'saturation\n−{100 * (1 - 1 / (1 + eps * NX)):.0f}% at N = {NX}', ha='right', va='center', fontsize=8.5, color=col, fontweight='bold')
-        else:
-            ax.text(NX - 4, c * NX * 0.55, 'no saturation\ndetected', ha='right', va='center', fontsize=8.8, color=col, fontweight='bold')
-        ax.text(NC + 4, 0.04, 'extrapolation', transform=ax.get_xaxis_transform(), fontsize=8.5, color=MU)
+        ax.plot(n, d['meds'], color=MU, lw=2.0, ls=LS_SH)
+        ax.plot(xs, c * xs, color=INK, lw=1.2, ls=LS_LIN)
+        ax.plot(n, d['med'], color=col, lw=3)
+        if q > 0:
+            ax.plot(xs, c * xs / (1 + q * xs), color=col, lw=2, ls=LS_FIT)
         ax.set_xlim(0, NX); ax.set_ylim(0, c * NX * 1.05)
-        ax.set_xlabel(r'number of neurons $N$'); ax.set_ylabel(r'Fisher information $I(N)$ (rad$^{-2}$)')
-        ax.set_title(a, color=col, loc='center', fontsize=12)
-        if j == 0:
-            fig.legend(*ax.get_legend_handles_labels(), loc='upper center', bbox_to_anchor=(0.4, 0.955), ncol=4, fontsize=9, handlelength=2.4)
-        # bottom: I0*N / I(N) = 1 + eps*N  (slope = eps = q); I0 from each mouse's own fit of 1/I vs 1/N over N >= 10
+        ax.set_xlabel(r'Number of neurons $N$'); ax.set_ylabel(r'Fisher information $I(N)$ (rad$^{-2}$)' if j == 0 else '')
+        panel(ax, 'abc'[j], a)
+        ax.title.set_color(col)
+        # bottom: I0*N / I(N) = 1 + qN, I0 from each mouse's own fit of 1/I vs 1/N over N >= 10
         ax = fig.add_subplot(gs[1, j]); ax.grid(True, axis='both')
         m = n >= 10; R = []
         for cv in d['curves']:
@@ -195,39 +197,40 @@ def fig2():
         S_ = np.array(d['meds']); sls = np.linalg.lstsq(np.c_[np.ones(m.sum()), 1 / n[m]], 1 / S_[m], rcond=None)[0][1]
         ax.axhline(1, color=INK, lw=1.2)
         ax.fill_between(n[m], lo_[m], hi_[m], color=col, alpha=.12, lw=0)
-        ax.plot(n[m], (n / sls / S_)[m], color=MU, lw=1.8, ls=(0, (6, 4)))
-        ax.plot(n[m], 1 + (b0 / sl) * n[m], color=col, lw=1.6, ls=(0, (1.5, 2)))
+        ax.plot(n[m], (n / sls / S_)[m], color=MU, lw=1.8, ls=LS_SH)
+        ax.plot(n[m], 1 + (b0 / sl) * n[m], color=col, lw=1.8, ls=LS_FIT)
         ax.plot(n[m], md[m], color=col, lw=2.6)
-        e = b0 / sl
-        ax.text(0.05, 0.93, f'$\\varepsilon$ = {e * 1e3:+.1f}' + r'$\times10^{-3}$', transform=ax.transAxes, va='top', fontsize=10, color=col, fontweight='bold')
         ax.set_xlim(10, NC); ax.set_ylim(0.85, 1.25); ax.set_xticks([10, 20, 30, 40, 50])
-        ax.set_xlabel(r'number of neurons $N$')
+        ax.set_xlabel(r'Number of neurons $N$')
         ax.set_ylabel(r'$I_0N\,/\,I(N)$' if j == 0 else '')
-        nh = f'≈ {d["nhalf"]}' if d['nhalf'] else '∞'
-        ax.text(0.5, -0.42, f'{d["posfull"]}/{d["kfull"]} mice intercept > 0 · p = {d["pfull"]:.3f}\n' + r'$n_{1/2}$ ' + nh + ' (1/mean $q$)',
-                transform=ax.transAxes, ha='center', va='top', fontsize=8.8, color=INK)
-    # right: per-mouse q in all 8 areas
+        panel(ax, 'def'[j], r'$I_0N/I(N)=1+qN$')
+    # g: per-mouse q in all 8 areas
     ax = fig.add_subplot(gs[:, 3]); ax.grid(True, axis='x'); ax.grid(False, axis='y')
     rows = D['res']['base']; cmap = {'V1': V1C, 'PM': PMC, 'AM': AMC}
     for i, r in enumerate(rows):
         v = np.array(r['vals']); y = -i; c_ = cmap.get(r['a'], MU)
         jy = (((np.arange(len(v)) * 37) % 11) / 10 - 0.5) * 0.45
         inr = (v >= -10) & (v <= 10)
-        ax.scatter(np.clip(v, -10, 10), y + jy, s=14, color=c_, alpha=.6 if inr.all() else .6, lw=0)
+        ax.scatter(v[inr], (y + jy)[inr], s=16, color=c_, alpha=.65, lw=0)
+        ax.scatter(np.clip(v[~inr], -10, 10), (y + jy)[~inr], s=16, facecolor='white', edgecolor=c_, lw=1.2, clip_on=False)
         ax.plot([r['med']] * 2, [y - .35, y + .35], color=INK, lw=3)
-        ax.text(10.6, y, f"{r['pos']}/{r['n']}", va='center', fontsize=9, color=c_, fontweight='bold' if r['a'] in cmap else 'normal')
+        ax.text(1.03, y, f"{r['pos']}/{r['n']}", transform=ax.get_yaxis_transform(), va='center', fontsize=9.5, color=c_,
+                fontweight='bold' if r['a'] in cmap else 'normal')
+    ax.text(1.03, 0.75, '$q>0$', transform=ax.get_yaxis_transform(), va='center', fontsize=9.5, color=INK)
     ax.axvline(0, color=INK, lw=1.2)
-    ax.axvspan(0, 10, color='#fbe9e4', lw=0, zorder=0)
-    ax.text(5, 0.75, 'q > 0: saturates', ha='center', fontsize=9, color=RED, fontweight='bold')
     ax.set_yticks([-i for i in range(len(rows))]); ax.set_yticklabels([r['a'] for r in rows])
     for t, r in zip(ax.get_yticklabels(), rows):
-        t.set_color(cmap.get(r['a'], MU)); t.set_fontweight('bold' if r['a'] in cmap else 'normal')
+        t.set_color(cmap.get(r['a'], INK)); t.set_fontweight('bold' if r['a'] in cmap else 'normal')
     ax.tick_params(axis='y', length=0); ax.spines['left'].set_visible(False)
     ax.set_xlim(-10, 10); ax.set_ylim(-len(rows) + 0.4, 1.2); ax.set_xticks([-10, -5, 0, 5, 10])
-    ax.set_xlabel('saturation strength per mouse\n' + r'$q=\varepsilon=b_0/\mathrm{slope}=1/n_{1/2}$  $(\times10^{-3})$')
-    ax.set_title('All 8 areas: only V1 is consistently > 0', loc='left', fontsize=10.5)
-    ax.text(1.0, -0.17, 'k/n = mice with q > 0; bar = median', transform=ax.transAxes, ha='right', fontsize=8.5, color=MU)
-    fig.text(0.07, 0.985, 'Top: I(N) with saturation fit (grey = extrapolation).   Bottom: I₀N / I(N) = 1 + εN (flat = no saturation).   Right: ε per mouse.', fontsize=10.5, fontweight='bold')
+    ax.set_xlabel(r'Saturation strength $q$ per mouse $(\times10^{-3})$')
+    panel(ax, 'g', 'Per-mouse $q$ in eight areas', dx=-46)
+    H = [Line2D([], [], color=INK, lw=3), Line2D([], [], color=MU, lw=0.8, alpha=.6), Line2D([], [], color=MU, lw=2, ls=LS_SH),
+         Line2D([], [], color=INK, lw=1.2, ls=LS_LIN), Line2D([], [], color=INK, lw=2, ls=LS_FIT), Patch(fc=MU, alpha=.25), Patch(fc='#eef2f4'),
+         Line2D([], [], ls='', marker='o', ms=5, mfc='white', mec=INK)]
+    L = ['real, median', 'single mouse', 'shuffle (independent neurons)', r'no saturation, $I_0N$', r'fit $I_0N/(1+qN)$', 'IQR',
+         r'extrapolation ($N>50$)', 'outside axis range']
+    fig.legend(H, L, loc='upper center', bbox_to_anchor=(0.45, 1.0), ncol=8, fontsize=9, handlelength=2.2, columnspacing=1.2)
     save(fig, 'fig2_areas')
 
 
@@ -253,38 +256,39 @@ def nhalf():
 
 # ---------------------------------------------------------------- SQ1
 def sq1():
+    from matplotlib.lines import Line2D
     G = D['fig']; sp = G['spec_orig']
-    fig, axs = plt.subplots(1, 3, figsize=(11, 3.4))
+    fig, axs = plt.subplots(1, 3, figsize=(12.4, 3.5), gridspec_kw=dict(width_ratios=[1, 1, 1.15]))
     K = len(sp['lam'][1]); rk = np.arange(1, K + 1)
     ax = axs[0]
     ax.fill_between(rk, sp['lam'][0], sp['lam'][2], color=V1C, alpha=.18, lw=0); ax.plot(rk, sp['lam'][1], color=V1C, lw=2.2)
-    ax.plot(1, sp['lam'][1][0], 'o', color=RED, ms=8)
-    ax.annotate(r'$e_1$ holds ' + pc(sp['lam'][1][0]), (1, sp['lam'][1][0]), (9, -4), textcoords='offset points', color=RED, fontweight='bold')
-    ax.set_yscale('log'); ax.set_ylim(0.004, 0.7); ax.set_xlim(1, K)
+    ax.plot(1, sp['lam'][1][0], 'o', color=RED, ms=8, zorder=5)
+    ax.set_yscale('log'); ax.set_ylim(0.004, 0.7); ax.set_xlim(0.5, K)
     ax.yaxis.set_major_locator(FixedLocator([0.01, 0.03, 0.1, 0.3])); ax.yaxis.set_minor_locator(NullLocator()); ax.yaxis.set_major_formatter(FuncFormatter(pc))
-    ax.set_xticks([1, 10, 20, 30]); ax.set_xlabel(r'mode index $\alpha$'); ax.set_ylabel(r'variance share $\lambda_\alpha \,/\, \Sigma_\beta\, \lambda_\beta$')
+    ax.set_xticks([1, 10, 20, 30]); ax.set_xlabel(r'Mode index $\alpha$'); ax.set_ylabel(r'Variance share $\lambda_\alpha/\mathrm{tr}\,\Sigma$')
     panel(ax, 'a', 'Noise eigenvalue spectrum')
     ax = axs[1]
-    ax.axhline(0.46, color=MU, ls=(0, (5, 4)), lw=1.3); ax.text(K, 0.49, r'null ($e_1$)', ha='right', color=MU)
+    ax.axhline(0.46, color=MU, ls=(0, (5, 4)), lw=1.3)
     ax.fill_between(rk, sp['cos'][0], sp['cos'][2], color=V1C, alpha=.18, lw=0); ax.plot(rk, sp['cos'][1], color=V1C, lw=2.2)
-    ax.plot(1, sp['cos'][1][0], 'o', color=RED, ms=8)
-    ax.annotate(r'$e_1$: ' + f"{sp['cos'][1][0]:.2f}", (1, sp['cos'][1][0]), (9, -4), textcoords='offset points', color=RED, fontweight='bold')
-    ax.annotate(r'$e_2$: ' + f"{sp['cos'][1][1]:.2f}", (2, sp['cos'][1][1]), (8, 6), textcoords='offset points', color=V1C)
-    ax.set_ylim(0, 1); ax.set_xlim(1, K); ax.set_yticks([0, .25, .5, .75, 1]); ax.set_xticks([1, 10, 20, 30])
-    ax.set_xlabel(r'mode index $\alpha$'); ax.set_ylabel(r'$|\cos(e_\alpha, \beta)|$')
-    panel(ax, 'b', r'Alignment with gain coupling $\beta$')
+    ax.plot(1, sp['cos'][1][0], 'o', color=RED, ms=8, zorder=5)
+    ax.set_ylim(0, 1); ax.set_xlim(0.5, K); ax.set_yticks([0, .25, .5, .75, 1]); ax.set_xticks([1, 10, 20, 30])
+    ax.set_xlabel(r'Mode index $\alpha$'); ax.set_ylabel(r'$|\cos(e_\alpha, \beta)|$')
+    panel(ax, 'b', r'Cosine between noise modes and $\beta$')
     ax = axs[2]
     S = np.array(G['scatter'], dtype=float)
     o = S[:, 2] == 0
-    ax.scatter(S[o, 0], S[o, 1], s=8, color=MU, alpha=.45, lw=0, label=r'$e_2$–$e_{15}$')
-    ax.scatter(S[~o, 0], S[~o, 1], s=16, color=RED, alpha=.85, lw=0, label=r'$e_1$ (30 mice)')
+    ax.scatter(S[o, 0], S[o, 1], s=10, color=MU, alpha=.45, lw=0)
+    ax.scatter(S[~o, 0], S[~o, 1], s=10, color=RED, alpha=.85, lw=0)
     ax.set_yscale('log'); ax.set_ylim(0.003, 0.8); ax.set_xlim(0, 0.35)
     ax.yaxis.set_major_locator(FixedLocator([0.01, 0.03, 0.1, 0.3])); ax.yaxis.set_minor_locator(NullLocator()); ax.yaxis.set_major_formatter(FuncFormatter(pc))
     ax.set_xticks([0, .1, .2, .3]); ax.xaxis.set_major_formatter(FuncFormatter(pc))
-    ax.set_xlabel(r'signal share $(e_\alpha^\top \Delta\mu)^2 / \|\Delta\mu\|^2$'); ax.set_ylabel(r'variance share $\lambda_\alpha \,/\, \Sigma_\beta\, \lambda_\beta$')
-    ax.legend(loc='lower right', handletextpad=0.2, fontsize=9)
-    panel(ax, 'c', r'High variance $\neq$ signal')
-    fig.tight_layout(w_pad=2)
+    ax.set_xlabel(r'Signal share $\cos^2(e_\alpha,\Delta\mu)$'); ax.set_ylabel(r'Variance share $\lambda_\alpha/\mathrm{tr}\,\Sigma$')
+    panel(ax, 'c', 'Variance share vs. signal share of noise modes')
+    H = [Line2D([], [], color=V1C, lw=2.2), Line2D([], [], ls='', marker='o', ms=7, color=RED), Line2D([], [], ls='', marker='o', ms=4, color=MU, alpha=.6),
+         Line2D([], [], color=MU, lw=1.3, ls=(0, (5, 4)))]
+    fig.legend(H, ['median over mice (IQR shaded)', r'first mode $e_1$', r'modes $e_2$–$e_{15}$ (c)', r'null for $e_1$, $\hat g$ shuffled (b)'],
+               loc='upper center', bbox_to_anchor=(0.5, 1.07), ncol=4, fontsize=9.5)
+    fig.tight_layout(w_pad=2.2)
     save(fig, 'sq1')
 
 
@@ -302,7 +306,7 @@ def sq1_plane():
     shs = float(np.median([[r['real'][s]['gain_cov'][1][1] / r['real'][s]['cov'][1][1] for s in ('-1', '1')] for r in R]))
     nul = {k: float(np.median([[np.median([n[s][k] ** 2 for n in r['null_push']]) * r['real'][s]['sd_dg'] ** 2 / r['real'][s]['cov'][k][k]
                                 for s in ('-1', '1')] for r in R])) for k in (0, 1)}
-    CA, CB, GREY, REDC = '#4a7ab0', '#8c76b0', '#8a969c', '#b4432f'
+    CA, CB, GREY, REDC = STIM_A, STIM_B, '#8a969c', '#b4432f'           # stimulus colours never reuse a method colour
     cen = {s: np.array([1 + int(s) * a, int(s) * h]) for s in ('-1', '1')}
     vec = {s: S[s]['push'] * 2 * S[s]['sd'] for s in ('-1', '1')}            # displacement on a +2 SD gain trial
     DEC = '1'                                                                  # stimulus that carries the decomposition (B)
@@ -330,7 +334,7 @@ def sq1_plane():
     ax.annotate('', xy=cen['1'], xytext=cen['-1'], arrowprops=dict(arrowstyle='<|-|>', color=INK, lw=1.3, shrinkA=6, shrinkB=6), zorder=5)
     ax.text(cen['1'][0] + 0.02, 0.0, r'signal $\Delta\mu$', fontsize=9.5, va='center', color=INK)
     ax.plot(0, 0, 'o', color=INK, ms=4.5, zorder=6, clip_on=False)
-    ax.text(0.02, -0.045, '0 (no response)', fontsize=9, color=INK, va='top')
+    ax.text(-0.02, 0.05, '0', fontsize=10, color=INK, ha='right', va='bottom')
     ray_x = 0.3; slope_a = cen['-1'][1] / cen['-1'][0]
     ax.text(ray_x, slope_a * ray_x - 0.025, 'gain direction', fontsize=8.8, color=MU, rotation=np.degrees(np.arctan(slope_a)),
             rotation_mode='anchor', va='top')
@@ -341,8 +345,8 @@ def sq1_plane():
                 arrowprops=dict(arrowstyle='-', color=MU, lw=0.8))
     ax.set_aspect('equal'); ax.set_xlim(-0.06, 1.66); ax.set_ylim(-0.56, 0.56)
     ax.set_xticks([0, 0.5, 1.0, 1.5]); ax.set_yticks([-0.4, 0, 0.4]); ax.grid(False)
-    ax.set_xlabel(r'mean-response axis $\hat m$  (1 = size of the mean response)'); ax.set_ylabel(r'signal axis $\hat s$')
-    ax.set_title('d  Gain noise mostly moves responses along the mean axis,\n     not along the signal axis', loc='left', fontsize=11, fontweight='bold')
+    ax.set_xlabel(r'Mean-response axis $\hat m$  (1 = norm of the mean response)'); ax.set_ylabel(r'Signal axis $\hat u$')
+    panel(ax, 'd', r'Noise covariance and $\hat g$-driven displacement in the $(\hat m,\hat u)$ plane')
     # inset: zoom on the decomposition, same data coordinates
     zx = (corner[0] - 0.15, corner[0] + 0.05); zy = (corner[1] - 0.06, tip[1] + 0.025)
     ins = ax.inset_axes([0.035, 0.6, 0.33, 0.37])
@@ -350,8 +354,8 @@ def sq1_plane():
     ins.set_xlim(*zx); ins.set_ylim(*zy); ins.set_aspect('equal'); ins.set_xticks([]); ins.set_yticks([]); ins.grid(False)
     for sp in ins.spines.values():
         sp.set_visible(True); sp.set_color(MU); sp.set_linewidth(0.8)
-    ins.text(corner[0] - 0.08, corner[1] - 0.008, 'along mean axis\n(harmless)', color=GREY, fontsize=8, ha='center', va='top', fontweight='bold')
-    ins.text(corner[0] - 0.008, (corner[1] + tip[1]) / 2 - 0.006, 'along signal axis\n(limits information)', color=REDC, fontsize=8, ha='right', va='center', fontweight='bold')
+    ins.text(corner[0] - 0.08, corner[1] - 0.008, r'along $\hat m$', color=GREY, fontsize=9, ha='center', va='top', fontweight='bold')
+    ins.text(corner[0] - 0.008, (corner[1] + tip[1]) / 2 - 0.004, r'along $\hat u$', color=REDC, fontsize=9, ha='right', va='center', fontweight='bold')
     mark_inset(ax, ins, loc1=1, loc2=3, fc='none', ec=MU, lw=0.7)
     fig.canvas.draw()
     pm, pi = ax.get_window_extent(), ins.get_window_extent()
@@ -359,7 +363,7 @@ def sq1_plane():
     ins.set_title(f'zoom ×{mag:.1f}', fontsize=8.5, color=MU, loc='left', pad=2)
     # e: share of the noise explained by the gain
     ax = fig.add_subplot(gs[1])
-    rows = [('along\nmean axis', shm, nul[0], GREY), ('along\nsignal axis', shs, nul[1], REDC)]
+    rows = [(r'along $\hat m$', shm, nul[0], GREY), (r'along $\hat u$', shs, nul[1], REDC)]
     for i, (lab, v, n, c) in enumerate(rows):
         ax.barh(i, v, color=c, height=.45)
         ax.text(v + 0.012, i, f'{100 * v:.0f}%', va='center', fontsize=11, fontweight='bold', color=c)
@@ -368,16 +372,16 @@ def sq1_plane():
     ax.set_yticks([0, 1]); ax.set_yticklabels([r[0] for r in rows]); ax.set_ylim(1.6, -0.6); ax.tick_params(axis='y', length=0)
     ax.spines['left'].set_visible(False); ax.grid(False)
     ax.set_xlim(0, 0.5); ax.set_xticks([0, 0.25, 0.5]); ax.xaxis.set_major_formatter(FuncFormatter(lambda t, _: f'{100 * t:.0f}%'))
-    ax.set_xlabel('noise variance explained\nby the gain')
-    ax.set_title('e  Share of the noise', loc='left', fontsize=11, fontweight='bold')
-    for ext, kw in (('png', dict(dpi=300)), ('pdf', {})):
+    ax.set_xlabel(r'Noise variance explained by $\hat g$')
+    panel(ax, 'e', r'Variance explained by $\hat g$, by axis', dx=-60)
+    for ext, kw in (('png', dict(dpi=300)), ('svg', {}), ('pdf', {})):
         fig.savefig(OUT / f'sq1_plane.{ext}', bbox_inches='tight', pad_inches=0.06, **kw)
     plt.close(fig); print('wrote', OUT / 'sq1_plane.png/.pdf')
-    print('CAPTION: (d) Real V1 noise in the plane of the mean-response axis m̂ and the signal axis ŝ of adjacent direction pairs '
+    print('CAPTION: (d) Real V1 noise in the plane of the mean-response axis m̂ and the signal axis û of adjacent direction pairs '
           '(median over 30 mice and all pairs; 1 = size of the mean response). Ellipses: 2 SD of the trial-to-trial noise around each '
           'stimulus mean. Black arrows: displacement on trials with ĝ ±2 SD from its condition mean. Dashed lines: directions from zero response '
-          f'through each mean. On stimulus B the push is split into its component along m̂ (grey) and along ŝ (red); inset ×{mag:.1f}. '
-          f'(e) Share of the noise variance explained by the gain: {100 * shm:.0f}% along m̂, {100 * shs:.0f}% along ŝ; black ticks = the same '
+          f'through each mean. On stimulus B the push is split into its component along m̂ (grey) and along û (red); inset ×{mag:.1f}. '
+          f'(e) Share of the noise variance explained by the gain: {100 * shm:.0f}% along m̂, {100 * shs:.0f}% along û; black ticks = the same '
           f'with ĝ shuffled within condition (null, 20 shuffles per mouse: {100 * nul[0]:.1f}%, {100 * nul[1]:.1f}%).')
 
 

@@ -44,10 +44,18 @@ plt.rcParams.update({
 
 
 def save(fig, name):
-    exts = (('png', dict(dpi=300)),) + ((('svg', {}), ('pdf', {})) if os.environ.get('NDS_VECTOR') else ())   # repo AGENTS.md: PNG only by default
+    exts = (('png', dict(dpi=300)), ('svg', {}), ('pdf', {}))     # SVG/PDF requested by the author for the Typst paper
     for ext, kw in exts:
         fig.savefig(OUT / f'{name}.{ext}', bbox_inches='tight', pad_inches=0.06, **kw)
     plt.close(fig); print('wrote', name)
+
+
+def panel(ax, letter, title, dx=-40):
+    """academic panel title (regular weight) with a separate bold lowercase letter"""
+    ax.set_title(title, loc='left', fontsize=11, fontweight='normal', pad=8)
+    if letter:
+        ax.annotate(letter, xy=(0, 1), xycoords='axes fraction', xytext=(dx, 8), textcoords='offset points',
+                    fontsize=13, fontweight='bold', va='bottom', ha='left')
 
 
 def jl(p):
@@ -266,27 +274,31 @@ def validation():
 
 # =============================================================== F · gain model (real V1)
 def gainmodel():
+    """SQ2b: (a) cross-validated R^2 of five gain models per mouse, (b) stimulus-specific gain slope vs condition rate,
+    real V1 (mean ± s.e.m. over mice) against matched simulations of additive and multiplicative gain (Nellie, results/prof)."""
     df = pd.read_csv(NR / 'gainmodel_per_mouse.csv')
     order = ['ADD', 'K1', 'KC', 'MULT', 'MIX']
-    lab = ['additive $\\beta_i$\n(regression)', '$k_i=1$\n(uniform ÷)', 'common\n$k$', 'neuron-\nspecific $k_i$', 'mixed\n$k_i+\\beta_i$']
+    lab = ['Additive\n($\\beta_i$)', 'Uniform\n($k_i=1$)', 'Common\n($k$)', 'Neuron-\nspecific ($k_i$)', 'Mixed\n($k_i+\\beta_i$)']
     colr = [MC['reg'], MC['div'], '#6f9fd8', MC['nsdiv'], INK]
-    fig, axs = plt.subplots(1, 2, figsize=(11.4, 4.2), gridspec_kw=dict(width_ratios=[1.1, 1], wspace=0.28))
+    fig, axs = plt.subplots(1, 2, figsize=(11.6, 4.3), gridspec_kw=dict(width_ratios=[1.12, 1], wspace=0.32))
+    for ax in axs:
+        ax.grid(False)
     ax = axs[0]
     V = df[order].to_numpy()
     for row in V:
         ax.plot(range(5), row, color=LINE, lw=1, zorder=1)
     for j in range(5):
-        ax.scatter(np.full(len(V), j), V[:, j], s=12, color=colr[j], alpha=.7, lw=0, zorder=2)
-        md = np.median(V[:, j]); ax.plot([j - .25, j + .25], [md, md], color=INK, lw=3, zorder=3)
-        ax.text(j, 0.455, f'{md:.2f}', ha='center', fontsize=9, fontweight='bold')
+        ax.scatter(np.full(len(V), j), V[:, j], s=16, color=colr[j], alpha=.8, lw=0, zorder=2)
+        md = np.median(V[:, j]); ax.plot([j - .26, j + .26], [md, md], color=INK, lw=2.6, zorder=3)
+        ax.text(j, 0.465, f'{md:.2f}', ha='center', fontsize=10, color=INK)
     sh = df[[f'shuf_{m}' for m in order]].median().to_numpy()
-    ax.plot(range(5), sh, 'x', color=MU, ms=7, mew=1.6)
-    ax.text(4.3, sh[-1] + 0.02, 'shuffled $\\hat g$', color=MU, fontsize=8.5, ha='right')
-    ax.set_xticks(range(5)); ax.set_xticklabels(lab, fontsize=8.8); ax.grid(False, axis='x')
-    for t, c in zip(ax.get_xticklabels(), colr):
-        t.set_color(c)
-    ax.set_ylim(-0.08, 0.48); ax.set_ylabel('cross-validated $R^2$\n(within-condition variability)')
-    ax.set_title('a  Which gain model explains V1 trial-to-trial variability?', loc='left', fontsize=10.5)
+    ax.plot(range(5), sh, 'x', color=MU, ms=7, mew=1.6, zorder=3)
+    ax.text(4.35, sh[-1] + 0.035, 'shuffled $\\hat g$', color=MU, fontsize=9.5, ha='right')
+    ax.set_xticks(range(5)); ax.set_xticklabels(lab, fontsize=10)
+    ax.set_xlim(-0.5, 4.5); ax.set_ylim(-0.06, 0.45); ax.set_yticks([0, 0.1, 0.2, 0.3, 0.4])
+    ax.set_ylabel('Cross-validated $R^2$\n(within-condition variability)')
+    ax.set_title('Gain model comparison', loc='left', fontsize=11.5, fontweight='normal', pad=22)
+    ax.text(-0.13, 1.1, 'a', transform=ax.transAxes, fontsize=13, fontweight='bold', va='bottom')
     d1 = df.MULT - df.ADD; d2 = df.MIX - df.MULT; d3 = df.MULT - df.K1
     NUM['gm'] = dict(med={m: float(df[m].median()) for m in order}, mult_gt_add=int((d1 > 0).sum()), p_mult_add=float(wilcoxon(d1).pvalue),
                      dR2_mult_add=float(d1.median()), mix_gt_mult=int((d2 > 0).sum()), dR2_mix_mult=float(d2.median()),
@@ -295,19 +307,24 @@ def gainmodel():
                      dbdmu=float(df.dbdmu.median()), k_med=float(df.k_median.median()), rel_k=float(df.rel_k.median()))
     ax = axs[1]
     G = [jl(NR / 'gainmodel' / f'gm_{sid}.json') for sid in df.session.astype(str)]
-    cr = np.array([g['curve_b_mu'] for g in G])
-    for key, c, lb, st in (('ADD', MC['reg'], 'simulated additive gain', 's--'), ('MULT', MC['nsdiv'], 'simulated multiplicative gain ($k_i$)', 's--')):
+    cr = np.array([g['curve_b_mu'] for g in G])                          # mice x 5 quintiles x (mu, b)
+    xr, yr = cr[:, :, 0].mean(0), cr[:, :, 1].mean(0); se = cr[:, :, 1].std(0, ddof=1) / np.sqrt(len(cr))
+    for key, c, lb, mk in (('ADD', MC['reg'], 'simulated additive', 's'), ('MULT', MC['nsdiv'], 'simulated multiplicative ($k_i$)', 'D')):
         cs = np.array([g['sim']['rel'][key]['curve_b_mu'] for g in G])
-        ax.plot(cs[:, :, 0].mean(0), cs[:, :, 1].mean(0), st, color=c, lw=1.6, ms=4.5, label=lb)
-    ax.plot(cr[:, :, 0].mean(0), cr[:, :, 1].mean(0), 'o-', color=INK, lw=2.4, ms=6.5, label='real V1 (30 mice)', zorder=5)
-    ax.set_xlabel(r'condition mean rate $\mu_i(s)$, half A (Hz; within-neuron quintiles)')
-    ax.set_ylabel(r'gain slope $b_i(s)$, half B (Hz per unit $\hat g$)')
-    ax.legend(loc='upper left', fontsize=8.8)
-    ax.set_title('b  Gain slope grows with the rate: multiplicative', loc='left', fontsize=10.5)
-    ax.text(0.98, 0.04, f'within-neuron $\\rho(b,\\mu)>0$ in {NUM["gm"]["rho_pos"]}/30 mice\nmedian $\\rho$ = {NUM["gm"]["rho_med"]:.2f}', transform=ax.transAxes, ha='right', fontsize=9, color=INK)
-    fig.text(0.07, -0.1, 'Real V1, 30 mice (Plan C inputs; 10-fold condition-stratified CV × 3, identical folds). (a) one line per mouse, bar = median, × = median with $\\hat g$ shuffled within condition. '
-             '(b) $\\mu$ and $b$ from different trial halves; simulated curves = matched simulations with the measured $\\hat g$ reliability (Nellie, results/prof).', fontsize=8.5, color=MU, wrap=True)
+        ax.plot(cs[:, :, 0].mean(0), cs[:, :, 1].mean(0), ls=(0, (4, 2.5)), marker=mk, color=c, lw=1.6, ms=7, mfc=c, mec=c, label=lb, zorder=3)
+    ax.fill_between(xr, yr - se, yr + se, color='#d9dcde', lw=0, zorder=1)
+    ax.plot(xr, yr, 'o-', color=INK, lw=2.4, ms=7.5, label='real V1 (mean ± s.e.m.)', zorder=4)
+    ax.set_xlabel(r'Condition mean rate $\mu_i(s)$ (Hz)'); ax.set_ylabel(r'Gain slope $b_i(s)$ (Hz per unit $\hat g$)')
+    ax.legend(loc='upper left', fontsize=10, frameon=False, handlelength=2.6)
+    ax.set_title('Gain slope versus firing rate', loc='left', fontsize=11.5, fontweight='normal', pad=22)
+    ax.text(-0.15, 1.1, 'b', transform=ax.transAxes, fontsize=13, fontweight='bold', va='bottom')
+    ax.text(0.98, 0.05, f'within-neuron $\\rho(b,\\mu)>0$ in {NUM["gm"]["rho_pos"]}/30 mice\nmedian $\\rho$ = {NUM["gm"]["rho_med"]:.2f}',
+            transform=ax.transAxes, ha='right', fontsize=10, color=INK)
     save(fig, 'F_sq2b_mechanism')
+    print('CAPTION F_sq2b_mechanism: (a) Cross-validated R² of within-condition variability for five models of how ĝ acts on each neuron '
+          '(10-fold condition-stratified CV × 3, identical folds); one line per mouse, bar = median, × = median with ĝ shuffled within condition. '
+          '(b) Stimulus-specific gain slope b_i(s) against the condition mean rate μ_i(s), within-neuron quintiles, μ and b from different trial halves; '
+          'real V1 mean ± s.e.m. over 30 mice; simulated curves = matched simulations with the measured ĝ reliability.')
 
 
 # =============================================================== F · SQ2 (selected method) and SQ2b (all methods, real V1)
@@ -325,74 +342,139 @@ def fit_sat(n, I):
 
 
 def sq2(Rl):
-    fig, axs = plt.subplots(1, 2, figsize=(11.2, 4.3), gridspec_kw=dict(wspace=0.3, width_ratios=[1.25, 1]))
-    ax = axs[0]
+    """SQ3: (a) I(N) original vs subtraction with the saturation model, (b) per-mouse q with the shuffled-g null,
+    (c) noise geometry in the (m_hat, u_hat) plane before vs after subtraction (src/mech/plane.py),
+    (d) correlated noise along the signal per unit signal, eps_par = (u'Su - u'diag(S)u)/|f'|^2 (src/mech/geom_eps.py).
+    All interpretation, statistics and n_half values go to the caption (printed)."""
+    from matplotlib.patches import Ellipse, FancyArrowPatch
+    import glob as _g
+    fig = plt.figure(figsize=(12.0, 10.6))
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.15, 1], hspace=0.78, wspace=0.3)
+    PT = 36                                                               # one marker area for every point type
+    # ---------------- a
+    ax = fig.add_subplot(gs[0, 0])
     sel = [sid for sid in SIDS if Rl[sid]['N'] >= 50]
-    n = np.arange(1, 51); xs = np.geomspace(1, 5000, 80)
-    ax.axvspan(1, 50, color='#eef3f2', lw=0, zorder=0); ax.text(7, 4300, 'measured range', ha='center', color=MU, fontsize=9)
+    n = np.arange(1, 51); xs = np.geomspace(50, 5000, 60)
+    ax.axvspan(1, 50, color='#eef3f2', lw=0, zorder=0)
     res = {}
     boot = np.random.default_rng(0).integers(0, len(SIDS), (10000, len(SIDS)))
     for m in ('orig', 'sub'):
         C = np.array([Rl[sid]['curves'][RK[m]][:50] for sid in sel])
         l, md, h = np.percentile(C, [25, 50, 75], 0)
         ax.fill_between(n, l, h, color=MC[m], alpha=.15, lw=0); ax.plot(n, md, color=MC[m], lw=2.8)
-        # n_half = 1 / median of the per-mouse q (each mouse fitted separately, as in Rumyantsev 2020 / Kafashan 2021)
         qv = np.array([Rl[sid]['q'][RK[m]] for sid in SIDS]); qm = float(np.median(qv))
         qb = np.percentile(np.median(qv[boot], 1), [2.5, 97.5])
         ci = (float(1 / qb[1]), float(1 / qb[0]) if qb[0] > 0 else None)
-        x = 1 / n[9:] + qm; ic = float((x * (1 / md[9:])).sum() / (x * x).sum())     # 1/I = (1/c)(1/N + q), c fitted with q fixed
+        x = 1 / n[9:] + qm; ic = float((x * (1 / md[9:])).sum() / (x * x).sum())     # 1/I = (1/I0)(1/N + q), I0 fitted with q fixed
         res[m] = dict(q_med=qm, nhalf=1 / qm, ci=ci, c=1 / ic)
         ax.plot(xs, (1 / ic) * xs / (1 + qm * xs), color=MC[m], ls=(0, (6, 4)), lw=1.8)
         nh = 1 / qm; yh = 0.5 * (1 / ic) / qm
         ax.plot(nh, yh, 'o', color=MC[m], ms=7, zorder=5)
         ax.plot([nh, nh], [2, yh], color=MC[m], ls=(0, (2, 2)), lw=1.3, zorder=4)
-        cit = f'95% CI {ci[0]:,.0f}–{ci[1]:,.0f}' if ci[1] else f'95% CI > {ci[0]:,.0f}'
-        ax.annotate(r'$n_{1/2}\approx$' + f' {nh:,.0f}\n({cit};\nextrapolated)', (nh, yh), (8, -14) if m == 'orig' else (-10, 10),
-                    textcoords='offset points', color=MC[m], fontweight='bold', fontsize=8.8, ha='left' if m == 'orig' else 'right',
-                    va='top' if m == 'orig' else 'bottom', bbox=dict(fc='white', ec='none', pad=0.5, alpha=.85), zorder=6)
-    n0, n1 = res['orig']['nhalf'], res['sub']['nhalf']
-    ax.annotate('', xy=(n1, 2.6), xytext=(n0, 2.6), arrowprops=dict(arrowstyle='<|-|>', color=INK, lw=1.4, shrinkA=0, shrinkB=0))
-    ax.text(np.sqrt(n0 * n1), 2.9, f'$n_{{1/2}}$ ×{n1 / n0:.1f}', ha='center', va='bottom', fontsize=9.5, fontweight='bold')
     ax.set_xscale('log'); ax.set_yscale('log'); ax.set_xlim(1, 5000); ax.set_ylim(2, 6000)
-    ax.xaxis.set_major_formatter(lambda t, _: f'{int(t)}'); ax.yaxis.set_major_formatter(lambda t, _: f'{int(t / 1000)}k' if t >= 1000 else f'{int(t)}')
-    ax.set_xlabel('$N$ (neurons)'); ax.set_ylabel(r'Fisher information $I$ (rad$^{-2}$)')
-    ax.legend([Line2D([], [], color=MC['orig'], lw=2.8), Line2D([], [], color=MC['sub'], lw=2.8), Line2D([], [], color=MU, ls=(0, (6, 4)))],
-              ['original', 'after subtraction', 'model, $n_{1/2}=1/$median $q$\n(extrapolated)'], loc='upper left', bbox_to_anchor=(0.0, 0.92), fontsize=8.2,
-              handlelength=1.6, borderaxespad=0.3, labelspacing=0.35)
-    ax.set_title(f'a  V1 information vs $N$ (median of {len(sel)} mice with $N\\geq50$)', loc='left', fontsize=10.5)
-    ax.text(1.25, 210, 'higher $I$ =\nmore encoded information', fontsize=8.8, color=INK, style='italic')
+    ax.set_xlabel(r'Number of neurons $N$'); ax.set_ylabel(r'Fisher information $I(N)$ (rad$^{-2}$)')
+    panel(ax, 'a', r'Fisher information $I(N)$: original vs. subtraction')
+    from matplotlib.patches import Patch
+    o_, s_ = res['orig'], res['sub']
+    ax.legend([Line2D([], [], color=MC['orig'], lw=2.8), Line2D([], [], color=MC['sub'], lw=2.8), Patch(fc=MU, alpha=.2),
+               Line2D([], [], color=MU, lw=1.8, ls=(0, (6, 4))), Line2D([], [], ls='', marker='o', ms=7, color=MU), Patch(fc='#eef3f2')],
+              ['original, median', 'subtraction, median', 'IQR', r'model, $n_{1/2}=1/\mathrm{median}\,q$', r'$n_{1/2}$ (extrapolated)', r'recorded range ($N\leq50$)'],
+              loc='upper center', bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=9, handlelength=2.0)
+    ax.text(1.0, -0.47, r'$n_{1/2}$ (95% CI): original ' + f'{o_["nhalf"]:,.0f} ({o_["ci"][0]:,.0f}–{o_["ci"][1]:,.0f}),  subtraction {s_["nhalf"]:,.0f} (> {s_["ci"][0]:,.0f})',
+            transform=ax.transAxes, fontsize=9, va='top', ha='right', color=INK)
     NUM['sq2_fit'] = res; NUM['sq2_k50'] = len(sel)
-    ax = axs[1]; ax.grid(True, axis='both')
+    # ---------------- b
+    ax = fig.add_subplot(gs[0, 1]); ax.grid(True, axis='both')
     q0 = np.array([Rl[sid]['q']['orig'] for sid in SIDS]) * 1e3; q1 = np.array([Rl[sid]['q']['sub10eb'] for sid in SIDS]) * 1e3
-    lo, hi = -8, 12
-    ax.plot([lo, hi], [lo, hi], color=MU, lw=1.2); ax.axhline(0, color=MU, lw=.8, ls=(0, (2, 3))); ax.axvline(0, color=MU, lw=.8, ls=(0, (2, 3)))
-    below = q1 < q0
     qn = q0 + np.array([(np.mean(Rl[sid]['shuf']['sub10eb']['q']) - Rl[sid]['q']['orig']) * 1e3 for sid in SIDS])
+    lo, hi = -8, 12
+    ax.plot([lo, hi], [lo, hi], color=INK, lw=1.1); ax.axhline(0, color=MU, lw=.8, ls=(0, (2, 3))); ax.axvline(0, color=MU, lw=.8, ls=(0, (2, 3)))
     inn = (qn >= lo) & (qn <= hi) & (q0 >= lo) & (q0 <= hi)
-    ax.scatter(q0[inn], qn[inn], s=16, marker='D', color=MU, alpha=.55, lw=0, zorder=3, label=r'null: $\hat g$ shuffled')
-    for x, y, b in zip(q0, q1, below):
-        cx, cy = np.clip(x, lo, hi), np.clip(y, lo, hi); clip = (cx, cy) != (x, y)
-        ax.plot(cx, cy, 'o', ms=6, mfc='white' if clip else (MC['sub'] if b else MC['orig']), mec=MC['sub'] if b else MC['orig'], mew=1.3, alpha=1 if clip else .85, clip_on=False)
+    ax.scatter(q0[inn], qn[inn], s=PT, marker='D', color=MU, alpha=.6, lw=0, zorder=3)
+    inr = (q0 >= lo) & (q0 <= hi) & (q1 >= lo) & (q1 <= hi)
+    ax.scatter(q0[inr], q1[inr], s=PT, color=MC['sub'], alpha=.8, lw=0, zorder=4)
+    ax.scatter(np.clip(q0[~inr], lo, hi), np.clip(q1[~inr], lo, hi), s=PT, facecolor='white', edgecolor=MC['sub'], lw=1.4, zorder=4, clip_on=False)
+    ax.set_xlim(lo, hi); ax.set_ylim(lo, hi); ax.set_xticks([-5, 0, 5, 10]); ax.set_yticks([-5, 0, 5, 10])
+    ax.set_xlabel(r'$q$, original $(\times10^{-3})$'); ax.set_ylabel(r'$q$, after subtraction $(\times10^{-3})$')
+    panel(ax, 'b', r'Per-mouse $q$: original vs. subtraction')
+    ax.legend([Line2D([], [], ls='', marker='o', ms=6, color=MC['sub']), Line2D([], [], ls='', marker='D', ms=5.4, color=MU, alpha=.7),
+               Line2D([], [], ls='', marker='o', ms=6, mfc='white', mec=MC['sub'], mew=1.4), Line2D([], [], color=INK, lw=1.1)],
+              [r'mouse, real $\hat g$', r'mouse, $\hat g$ shuffled (null)', 'outside axis range', 'identity'],
+              loc='upper center', bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=9)
     p = wilcoxon(q1 - q0).pvalue
-    ax.text(hi - 0.4, lo + 2.3, f'{below.sum()}/30 below the diagonal', ha='right', color=MC['sub'], fontweight='bold', fontsize=9.5)
-    ax.text(hi - 0.4, lo + 0.9, f'median {np.median(q0):.2f} → {np.median(q1):.2f}; Wilcoxon p = {p:.1e}', ha='right', color=MC['sub'], fontsize=9)
-    ax.set_xlim(lo, hi); ax.set_ylim(lo, hi); ax.set_xlabel(r'original $q$ $(\times10^{-3})$'); ax.set_ylabel(r'$q$ after subtraction $(\times10^{-3})$')
-    ax.set_title('b  Per mouse: saturation strength $q=1/n_{1/2}$', loc='left', fontsize=10.5)
-    ax.text(lo + 0.5, hi - 1.2, 'lower $q$ = weaker saturation', fontsize=8.8, color=INK, style='italic')
-    # null control (numbers only; drawn in b): the same subtraction with g_hat shuffled within condition (3 shuffles, Nellie sub_real.py)
     dq_real = q1 - q0; dq_null = qn - q0
     i_real = np.array([Rl[sid]['I_end']['sub10eb'] / Rl[sid]['I_end']['orig'] for sid in SIDS])
     i_null = np.array([np.mean(Rl[sid]['shuf']['sub10eb']['I_end']) / Rl[sid]['I_end']['orig'] for sid in SIDS])
-    ax.plot([], [], 'o', color=MC['sub'], ms=6, label=r'real $\hat g$')
-    ax.legend(loc='upper left', bbox_to_anchor=(0.0, 0.93), fontsize=8.6, handletextpad=0.3)
     pn = wilcoxon(dq_real - dq_null).pvalue
     NUM['sq3_null'] = dict(dq_real=float(np.median(dq_real)), dq_null=float(np.median(dq_null)), real_lt_null=int((dq_real < dq_null).sum()), p=float(pn),
                            info_real=float(np.median(i_real)), info_null=float(np.median(i_null)), info_null_up=int((i_null > 1).sum()))
-    NUM['sq2_q'] = dict(orig=float(np.median(q0)), sub=float(np.median(q1)), below=int(below.sum()), p=float(p), dq=float(np.median(q1 - q0)),
+    NUM['sq2_q'] = dict(orig=float(np.median(q0)), sub=float(np.median(q1)), below=int((q1 < q0).sum()), p=float(p), dq=float(np.median(q1 - q0)),
                         sub_pos=int((q1 > 0).sum()), orig_pos=int((q0 > 0).sum()), off=[float(x) for x in q0 if x > hi or x < lo])
-    fig.text(0.07, -0.09, 'Real V1, 30 mice, Plan C inputs (400 neuron orderings, 8 stimulus comparisons). (a) solid = median, shading = IQR; dashed = saturation model with $n_{1/2}$ = 1 / median of the per-mouse $q$ (30 mice), scale fitted to the median curve over N = 10–50; CI = bootstrap over mice. '
-             '(b) one point per mouse; open circles = outside the axis range, drawn at the edge. grey diamonds = the same subtraction with $\\hat g$ permuted within condition (null, mean of 3 shuffles): they stay on the diagonal.', fontsize=8.5, color=MU, wrap=True)
+    # ---------------- c: (m_hat, u_hat) plane before vs after subtraction
+    MECH = ROOT / 'results' / 'mech' if (ROOT / 'results' / 'mech' / 'plane').exists() else Path('/scratch/qt2113/NeuralDataScience/results/mech')
+    def plane(d):
+        R = [jl(f) for f in sorted(_g.glob(str(MECH / d / '*.json')))]
+        h, a = (float(np.median([r['real'][k] for r in R])) for k in ('h', 'a'))
+        out = {s: dict(cov=np.median([r['real'][s]['cov'] for r in R], 0), push=np.median([r['real'][s]['push'] for r in R], 0),
+                       sd=float(np.median([r['real'][s]['sd_dg'] for r in R]))) for s in ('-1', '1')}
+        sh = float(np.median([[r['real'][s]['gain_cov'][1][1] / r['real'][s]['cov'][1][1] for s in ('-1', '1')] for r in R]))
+        return h, a, out, sh
+    ax = fig.add_subplot(gs[1, 0]); ax.grid(False)
+    STA, STB = '#a6761d', '#1b7f8a'
+    sh_ = {}
+    for d, ls, fa, arrow_c in (('plane', (0, (4, 3)), 0.0, MC['orig']), ('plane_sub', '-', 0.16, MC['sub'])):
+        h, a, P, sh = plane(d); sh_[d] = sh
+        for s, col in (('-1', STA), ('1', STB)):
+            c = np.array([1 + int(s) * a, int(s) * h])
+            w, V = np.linalg.eigh(P[s]['cov']); ang = np.degrees(np.arctan2(V[1, 1], V[0, 1]))
+            ax.add_patch(Ellipse(c, 4 * np.sqrt(w[1]), 4 * np.sqrt(w[0]), angle=ang, fc=col if fa else 'none', alpha=fa if fa else 1,
+                                 ec=col, lw=1.4, ls=ls, zorder=2))
+            v = P[s]['push'] * 2 * P[s]['sd']
+            for sg in (1, -1):
+                ax.add_patch(FancyArrowPatch(c, c + sg * v, arrowstyle='-|>', mutation_scale=11, color=arrow_c, lw=1.6, shrinkA=0, shrinkB=0, zorder=5))
+            ax.plot(*c, 'o', mfc='white', mec=INK, mew=1.4, ms=6, zorder=6)
+    ax.set_aspect('equal'); ax.set_xlim(0.5, 1.5); ax.set_ylim(-0.52, 0.52); ax.set_xticks([0.5, 1.0, 1.5]); ax.set_yticks([-0.4, 0, 0.4])
+    ax.set_xlabel(r'Mean-response axis $\hat m$'); ax.set_ylabel(r'Signal axis $\hat u$')
+    panel(ax, 'c', r'Noise covariance in the $(\hat m,\hat u)$ plane')
+    ax.legend([Line2D([], [], color=MU, lw=1.4, ls=(0, (4, 3))), Patch(fc=MU, alpha=.25, ec=MU), Line2D([], [], color=MC['orig'], lw=1.6, marker='>', ms=5),
+               Line2D([], [], color=MC['sub'], lw=1.6, marker='>', ms=5), Patch(fc=STA, alpha=.4), Patch(fc=STB, alpha=.4)],
+              ['2-SD noise, original', '2-SD noise, subtraction', r'$\pm2$ SD $\hat g$ displacement, original', r'$\pm2$ SD $\hat g$ displacement, subtraction',
+               'stimulus A', 'stimulus B'], loc='upper center', bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=9, handlelength=2.0)
+    # ---------------- d: correlated noise along the signal, per unit signal
+    ax = fig.add_subplot(gs[1, 1])
+    G = [jl(f) for f in sorted(_g.glob(str(MECH / 'geom' / 'geom_*.json')))]
+    e0 = np.array([g['orig']['eps_par'][-1] for g in G]) * 1e3; e1 = np.array([g['sub']['eps_par'][-1] for g in G]) * 1e3
+    for a_, b_ in zip(e0, e1):
+        ax.plot([0, 1], [a_, b_], color=LINE, lw=1, zorder=1)
+    TOP = 30
+    for l_ in ax.lines:
+        l_.set_ydata(np.clip(l_.get_ydata(), -2, TOP))
+    for j, (v, c) in enumerate(((e0, MC['orig']), (e1, MC['sub']))):
+        inr = v <= TOP
+        ax.scatter(np.full(inr.sum(), j), v[inr], s=PT, color=c, alpha=.8, lw=0, zorder=2)
+        ax.scatter(np.full((~inr).sum(), j), np.full((~inr).sum(), TOP), s=PT, facecolor='white', edgecolor=c, lw=1.4, zorder=2, clip_on=False)
+        ax.plot([j - .2, j + .2], [np.median(v)] * 2, color=INK, lw=3, zorder=3)
+    ax.set_ylim(-2, TOP)
+    ax.axhline(0, color=MU, lw=.8)
+    ax.set_xticks([0, 1]); ax.set_xticklabels(['original', 'subtraction']); ax.set_xlim(-0.5, 1.5); ax.grid(False, axis='x')
+    ax.set_ylabel(r'$\varepsilon_\parallel=(\hat u^\top\Sigma\hat u-\hat u^\top\Sigma_{\rm diag}\hat u)\,/\,\|f^\prime\|^2$  $(\times10^{-3})$')
+    panel(ax, 'd', 'Correlated noise along the signal, per unit signal')
+    ax.legend([Line2D([], [], color=LINE, lw=1), Line2D([], [], color=INK, lw=3), Line2D([], [], ls='', marker='o', ms=6, mfc='white', mec=MU, mew=1.4)],
+              ['one mouse', 'median', 'outside axis range'],
+              loc='upper center', bbox_to_anchor=(0.5, -0.12), ncol=3, fontsize=9)
+    pe = wilcoxon(e1 - e0).pvalue
+    NUM['sq3_geom'] = dict(eps_orig=float(np.median(e0)), eps_sub=float(np.median(e1)), lower=int((e1 < e0).sum()), p=float(pe),
+                           gain_share_u_orig=sh_['plane'], gain_share_u_sub=sh_['plane_sub'])
     save(fig, 'F_sq3_main')
+    print('CAPTION F_sq3_main: Real V1, 30 mice. (a) Median I(N) of the 23 mice with N ≥ 50 (log–log; shading = IQR); dashed = saturation model '
+          f'I0N/(1+qN) with q = median of the per-mouse q, I0 fitted to the median curve over N = 10–50, extrapolated; dots = n½: original '
+          f'{o_["nhalf"]:,.0f} (95% CI {o_["ci"][0]:,.0f}–{o_["ci"][1]:,.0f}), subtraction {s_["nhalf"]:,.0f} (95% CI > {s_["ci"][0]:,.0f}); bootstrap over mice. '
+          f'(b) Per-mouse q; below the identity line = weaker saturation: {NUM["sq2_q"]["below"]}/30, median {NUM["sq2_q"]["orig"]:.2f} → {NUM["sq2_q"]["sub"]:.2f} '
+          f'(Wilcoxon p = {p:.1e}); diamonds = the same subtraction with ĝ shuffled within condition (mean of 3 shuffles; median Δq {NUM["sq3_null"]["dq_null"]:+.2f}). '
+          f'(c) Median noise geometry of adjacent direction pairs in the plane of the mean-response axis m̂ and the signal axis û (1 = norm of the mean response); '
+          f'after subtraction the ĝ-driven displacement vanishes (share of the noise along û explained by ĝ: {100 * sh_["plane"]:.0f}% → {100 * sh_["plane_sub"]:.1f}%). '
+          f'(d) Correlated noise along the signal per unit squared signal at the full recorded N (the ε of Σ = Σ0 + ε f′f′ᵀ; mean over 50 neuron orderings and 8 pairs): '
+          f'median {np.median(e0):.2f} → {np.median(e1):.2f} ×10⁻³, lower in {(e1 < e0).sum()}/30 mice (Wilcoxon p = {pe:.0e}).')
 
 
 def sq2b(Rl):
@@ -482,14 +564,12 @@ def sq2c():
     conds = [('Gaussian', {'div': (0, 'div_noisy'), 'nsdiv': (2, 'div10eb_noisy'), 'sub': (2, 'sub10eb_noisy')}),
              ('Poisson-like', {'div': (0, 'P_div_noisy'), 'nsdiv': (2, 'P_div10eb_noisy'), 'sub': (2, 'P_sub10eb_noisy')}),
              ('Fully\nmultiplicative', {'div': (1, 'M_div_noisy'), 'nsdiv': (2, 'M_div10eb_noisy'), 'sub': (2, 'M_sub10eb_noisy')}),
-             ('Cross-area\nnoisy gain', {'div': (0, 'div_cross'), 'nsdiv': (2, 'div10eb_cross'), 'sub': (2, 'sub10eb_cross')})]
+             ('Gaussian,\ncross-area $\\hat g$', {'div': (0, 'div_cross'), 'nsdiv': (2, 'div10eb_cross'), 'sub': (2, 'sub10eb_cross')})]
     meth = [('div', 'Uniform division'), ('nsdiv', 'Neuron-specific division'), ('sub', 'Stimulus-dependent subtraction')]
     E = np.array([[abs(np.median([np.mean([e['end'] for e in get(sid, fk[m])]) for sid in SIDS])) * 100 for m, _ in meth] for _, fk in conds])
     fig, ax = plt.subplots(figsize=(9.2, 4.2))
     ax.axvspan(0.5, 1.5, color='#fff3d6', lw=0, zorder=0)
-    ax.text(1, 45.5, 'closest to real V1 noise\n(noise–gain exponent 1.2; Poisson-like = 1)', ha='center', va='top', fontsize=8.8, color='#8a5a00', fontweight='bold')
     ax.axvline(2.5, color=LINE, lw=1.2, ls=(0, (3, 3)))
-    ax.text(2.55, 45.5, 'stress test:\nless reliable $\\hat g$', ha='left', va='top', fontsize=8.8, color=MU)
     w = 0.26
     for j, (m, lab) in enumerate(meth):
         x = np.arange(4) + (j - 1) * w
@@ -498,11 +578,9 @@ def sq2c():
             ax.text(xi, v + 0.6, f'{v:.0f}%', ha='center', va='bottom', fontsize=8.8, fontweight='bold', color=MC[m])
     ax.set_xticks(range(4)); ax.set_xticklabels([c[0] for c in conds], fontsize=9.5); ax.grid(False, axis='x')
     ax.get_xticklabels()[1].set_fontweight('bold')
-    ax.set_ylim(0, 47); ax.set_ylabel('information recovery error (%)\nlower = better')
-    ax.legend(loc='upper left', bbox_to_anchor=(0.0, 0.83), fontsize=8.8)
-    ax.set_title('Error of $I(N)$ at the largest $N$ vs the gain-free truth', loc='left', fontsize=10.5)
-    fig.text(0.02, -0.07, 'Matched simulation (30 template mice × 20 repetitions), measured-reliability $\\hat g$ except the last group (cross-area $\\hat g$, Gaussian private noise). '
-             '|median over mice of the error at the largest $N$|; neuron-specific ÷ and subtraction: 10-fold, same $\\hat k_i$. Data: Nellie, results/prof (fig_sub B).', fontsize=8.3, color=MU, wrap=True)
+    ax.set_ylim(0, 42); ax.set_ylabel(r'$|I_{\rm corr}(N_{\max})/I_{\rm truth}(N_{\max})-1|$ (%)'); ax.set_xlabel('Simulated private-noise model')
+    ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1.1), ncol=3, fontsize=9.5)
+    panel(ax, '', r'Absolute error of $I(N_{\max})$ by noise model and method')
     NUM['sq2c'] = {c[0].replace('\n', ' '): dict(zip([m for m, _ in meth], map(float, e))) for c, e in zip(conds, E)}
     save(fig, 'F_sq2c_robust')
 
@@ -520,16 +598,14 @@ def sq2a(Rl):
         ax.scatter(np.full((~inr).sum(), j), np.clip(v[~inr], lo, hi), s=26, facecolor='white', edgecolor=MC[m], lw=1.3, zorder=2, clip_on=False)
         md = np.median(v); ax.plot([j - .25, j + .25], [md, md], color=INK, lw=3, zorder=3)
     up = int((Q[:, 1] > Q[:, 0]).sum()); dn = int((Q[:, 2] < Q[:, 0]).sum())
-    for j, (m, extra) in enumerate(zip(keys, ['', f'\n$q$ ↑ in {up}/30', f'\n$q$ ↓ in {dn}/30'])):
-        ax.text(j, hi + 0.5, f'{np.median(Q[:, j]):.2f}' + extra, ha='center', va='bottom', fontsize=9.8, color=MC[m], fontweight='bold')
     ax.axhline(0, color=MU, lw=.8)
-    ax.text(-0.45, lo + 0.5, 'lower $q$ = weaker saturation', fontsize=8.6, color=INK, style='italic')
-    ax.set_xticks(range(3)); ax.set_xticklabels(['original', 'regress $\\hat g$', 'divide by $\\hat g$']); ax.grid(False, axis='x')
+    ax.set_xticks(range(3)); ax.set_xticklabels(['original', 'regression', 'uniform division']); ax.grid(False, axis='x')
     for t, m in zip(ax.get_xticklabels(), keys):
         t.set_color(MC[m])
     ax.set_xlim(-0.5, 2.5); ax.set_ylim(lo, hi); ax.set_ylabel(r'$q=1/n_{1/2}$ $(\times10^{-3})$')
-    ax.set_title('Same $\\hat g$, opposite effects on saturation', loc='left', fontsize=10.5, pad=40)
-    fig.text(0.02, -0.06, 'Real V1, 30 mice, identical Plan C inputs; one line per mouse, bar = median; open circles = outside the axis range.', fontsize=8.3, color=MU, wrap=True)
+    panel(ax, '', r'Per-mouse $q$: original, regression and uniform division')
+    ax.legend([Line2D([], [], color=LINE, lw=1), Line2D([], [], color=INK, lw=3), Line2D([], [], ls='', marker='o', ms=6, mfc='white', mec=MU, mew=1.3)],
+              ['one mouse', 'median', 'outside axis range'], loc='upper center', bbox_to_anchor=(0.5, -0.12), ncol=3, fontsize=9)
     NUM['sq2a'] = dict(reg_up=up, div_down=dn)
     save(fig, 'F_sq2a_contra')
 
