@@ -1,0 +1,36 @@
+D1 - Stage 2 with the cortical-complement gain reference (CTX, all 6 pairs)
+          V_M1   V_M2   V_M3   V_M4  V_ceil  dV_spec  rho_rot  V_norm      F
+session                                                                     
+M1       0.824  0.827  0.601  0.842   0.926    0.027    0.096   0.909  0.285
+M2       0.776  0.816  0.666  0.813   0.920    0.041    0.098   0.884  0.413
+M3       0.803  0.808  0.680  0.772   0.900   -0.030    0.187   0.857 -0.158
+M4       0.790  0.798  0.548  0.844   0.918    0.060    0.108   0.919  0.558
+M5       0.853  0.859  0.638  0.853   0.914    0.001    0.105   0.934  0.009
+M6       0.860  0.865  0.676  0.901   0.965    0.045    0.091   0.934  0.499
+M7       0.611  0.930  0.420  0.592   0.936   -0.016    0.139   0.632 -0.113
+M8       0.715  0.895  0.638  0.755   0.961    0.041    0.095   0.785  0.432
+  all 8: V_norm median 0.897; dV_spec > 0 in 6/8, p = 0.0547; F median 0.349 [-0.076, 0.499]; V M4 0.828 vs M1 0.796 (p = 0.0742) vs M2 0.843 (p = 0.7266) vs M3 0.638
+  validation 6: V_norm median 0.888; dV_spec > 0 in 4/6, p = 0.1562; F median 0.220 [-0.135, 0.528]; V M4 0.808 vs M1 0.796 (p = 0.1562) vs M2 0.862 (p = 0.7812) vs M3 0.638
+
+D3 - single-unit affine test across directions (CTX, all units): S_mult = within-unit slope / across-unit slope
+mouse          ref   k_w   k_b  mu_within_var_frac  S_mult  rel_cw
+   M1 cortical LOO 0.844 0.888               0.961   0.951   0.669
+   M1   non-visual 0.822 0.904               0.961   0.909   0.639
+   M2 cortical LOO 0.885 0.809               0.947   1.094   0.632
+   M2   non-visual 0.806 0.721               0.947   1.118   0.701
+   M3 cortical LOO 0.733 0.924               0.975   0.793   0.614
+   M3   non-visual 0.841 1.068               0.975   0.788   0.593
+   M4 cortical LOO 1.159 1.022               0.953   1.133   0.721
+   M4   non-visual 0.857 0.729               0.953   1.176   0.735
+   M5 cortical LOO 0.754 0.909               0.956   0.830   0.523
+   M5   non-visual 0.813 0.964               0.956   0.843   0.438
+   M6 cortical LOO 0.865 1.035               0.949   0.835   0.757
+   M6   non-visual 1.348 1.562               0.949   0.863   0.725
+   M7 cortical LOO 1.127 1.031               0.956   1.093   0.330
+   M7   non-visual 0.557 0.844               0.956   0.660   0.244
+   M8 cortical LOO 1.005 0.864               0.899   1.163   0.512
+   M8   non-visual 1.178 1.004               0.899   1.174   0.603
+  non-visual   all 8: S_mult median 0.886 [0.788, 1.174], > 0 in 8/8 (p = 0.0039), < 1 in 5/8 (p = 0.2734)  ->  multiplicative
+  non-visual   validation 6: S_mult median 0.853 [0.724, 1.175], > 0 in 6/6 (p = 0.0156), < 1 in 4/6 (p = 0.2812)  ->  multiplicative
+  cortical LOO all 8: S_mult median 1.022 [0.830, 1.133], > 0 in 8/8 (p = 0.0039), < 1 in 4/8 (p = 0.3203)  ->  multiplicative
+  cortical LOO validation 6: S_mult median 0.964 [0.811, 1.148], > 0 in 6/6 (p = 0.0156), < 1 in 3/6 (p = 0.2188)  ->  multiplicative

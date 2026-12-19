@@ -1,0 +1,27 @@
+====================================================================================================
+STAGE 3a CORRECTED - signed alignment of e1 vs the gain mode from DISJOINT trial halves (CTX, all 6 pairs)
+====================================================================================================
+mouse  permuted  r_disjoint  r_leaky_within_half  rel_obs  rel_mod  r_unif_disjoint  r_disattenuated
+   M1     False       0.912                0.992    0.885    0.937            0.922            1.001
+   M2     False       0.641                0.962    0.636    0.704            0.608            0.958
+   M3     False       0.863                0.967    0.786    0.946            0.866            1.001
+   M4     False      -0.212                0.944    0.026   -0.413            0.274       -41767.322
+   M5     False       0.049                0.892   -0.193    0.357            0.274         2593.380
+   M6     False       0.261                0.852    0.490    0.333            0.525            0.646
+   M7     False      -0.680                0.352   -0.282    0.165           -0.544       -52931.989
+   M8     False       0.785                0.964    0.829    0.727            0.860            1.012
+   M1      True       0.333                0.911    0.533    0.209              NaN              NaN
+   M2      True      -0.097                0.935   -0.157   -0.080              NaN              NaN
+   M3      True      -0.375                0.750   -0.347   -0.306              NaN              NaN
+   M4      True       0.371                0.980    0.289    0.454              NaN              NaN
+   M5      True       0.034                0.940    0.049    0.016              NaN              NaN
+   M6      True      -0.055                0.905   -0.016   -0.060              NaN              NaN
+   M7      True      -0.137                0.500   -0.216    0.092              NaN              NaN
+   M8      True       0.544                0.910    0.623    0.409              NaN              NaN
+
+Group (real labels: pre-registered 3a correlation criterion on the corrected r; permuted labels: true Delta = 0, unnormalised projections, both designs)
+ permuted       cohort  r_disjoint_median  n_pos  p_one_sided  r_leaky_median  rel_obs_median  rel_mod_median  r_unif_disjoint_median  r_disattenuated_median 3a_correlation 3a_powered
+    False        all 8             0.4511      6       0.0742          0.9531          0.5633          0.5305                  0.5669                  0.9794          False       True
+    False validation 6             0.1551      4       0.2188          0.9179          0.2580          0.3452                  0.3999                  0.8235          False      False
+     True        all 8            -0.0106      4       0.4219          0.9103          0.0168          0.0542                     NaN                     NaN            NaN        NaN
+     True validation 6            -0.0106      3       0.5000          0.9073          0.0168          0.0542                     NaN                     NaN            NaN        NaN

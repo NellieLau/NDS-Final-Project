@@ -1,0 +1,56 @@
+====================================================================================================
+STAGE 1 - geometry of the dominant noise mode vs the signal (A = n cos^2; random geometry A = 1)
+====================================================================================================
+
+Per mouse, PRIMARY (0-2 s, 45 deg pairs): A1 = n cos^2(e1, Delta), angle, references
+ pop mouse     n   A_e1  theta_e1_deg  A_rand  A_e2_10_median  A_noise  rel_e1  lam1_share
+ CTX    M1 100.0 14.842        67.341   1.010           3.880   40.882   0.955       0.409
+ CTX    M2 100.0  2.405        81.078   1.011           4.347   33.205   0.940       0.332
+ CTX    M3 100.0  6.495        75.236   0.992           5.287   39.667   0.950       0.397
+ CTX    M4 100.0  2.924        80.155   0.992           4.747   35.337   0.938       0.353
+ CTX    M5 100.0  0.006        89.555   1.003           4.318   39.362   0.894       0.394
+ CTX    M6 100.0  2.663        80.608   0.975           4.704   56.100   0.981       0.561
+ CTX    M7 100.0  1.245        83.594   1.001           4.491   41.142   0.910       0.411
+ CTX    M8 100.0  1.683        82.545   0.989           5.135   51.531   0.979       0.515
+VISp    M1  40.0  3.913        71.773   1.021           1.953   16.786   0.937       0.420
+VISp    M2  40.0  4.143        71.226   1.000           2.404   18.049   0.950       0.451
+VISp    M3  40.0  6.431        66.361   1.000           3.083   19.711   0.959       0.493
+VISp    M4  40.0  1.093        80.484   0.972           3.119   14.889   0.910       0.372
+VISp    M5  40.0 -0.103        90.000   1.015           2.594   16.235   0.923       0.406
+VISp    M6  40.0  2.872        74.459   0.997           2.682   18.419   0.927       0.460
+VISp    M7  40.0  2.142        76.621   0.976           3.174   14.893   0.846       0.372
+VISp    M8  40.0  6.930        65.403   1.016           1.551   19.124   0.968       0.478
+
+Group results (Wilcoxon exact, two-sided for A1 vs 1; one-sided for A1 < references)
+window  sep  pop       cohort  mice  A1_median  A1_ci_lo  A1_ci_hi  p_A1_vs_1  n_above_1  theta_median  S1_abs                  S1_rand  A_e2_10_median  p_A1_lt_other  n_A1_lt_other  A_noise_median  p_A1_lt_noise  rel_e1_median
+  w0_2   45  CTX        all 8     8     2.5339    1.2447    6.4946     0.0391          7       80.8434    True more aligned than random          4.5978         0.1250              6         40.2746         0.0039         0.9453
+  w0_2   45  CTX validation 6     6     2.1731    0.6254    4.7091     0.1562          5       81.5768    True             inconclusive          4.7255         0.0312              5         40.4043         0.0156         0.9443
+  w0_2   45 VISp        all 8     8     3.3923    1.0932    6.4311     0.0234          7       73.1161   False more aligned than random          2.6379         0.7695              3         17.4173         0.0039         0.9321
+  w0_2   45 VISp validation 6     6     2.5066    0.4953    6.6806     0.0938          5       75.5399   False             inconclusive          2.8825         0.6562              3         17.3272         0.0156         0.9251
+  w0_2   90  CTX        all 8     8     2.7288    1.7462    8.8435     0.0156          7       80.4936    True more aligned than random          4.5456         0.3203              6         39.6722         0.0039         0.9385
+  w0_2   90  CTX validation 6     6     2.7288    1.3177    6.2976     0.0625          5       80.4936    True             inconclusive          4.7102         0.1562              5         39.9015         0.0156         0.9385
+  w0_2   90 VISp        all 8     8     3.8088    0.8154    5.2428     0.0391          6       72.0278   False more aligned than random          2.3489         0.8438              2         16.9575         0.0039         0.9376
+  w0_2   90 VISp validation 6     6     3.8088    0.4121    6.0396     0.1562          4       72.0278   False             inconclusive          2.3489         0.6562              2         16.9903         0.0156         0.9318
+  w0_2  135  CTX        all 8     8     2.4187    1.5010    6.2059     0.0078          8       81.0903    True more aligned than random          4.5753         0.1914              6         39.5936         0.0039         0.9383
+  w0_2  135  CTX validation 6     6     3.3896    1.9018   13.5013     0.0312          6       79.4224    True more aligned than random          4.7836         0.3438              4         39.5936         0.0156         0.9251
+  w0_2  135 VISp        all 8     8     4.9255    0.3869    6.5683     0.0781          6       69.5336   False             inconclusive          2.2869         0.9258              3         16.9793         0.0039         0.9487
+  w0_2  135 VISp validation 6     6     3.5506    0.3571    8.3619     0.3125          4       73.6317   False             inconclusive          2.2869         0.8438              3         16.3670         0.0156         0.9476
+w0_111   45  CTX        all 8     8     3.7261    1.3606    6.5941     0.0156          7       78.8704    True more aligned than random          4.8484         0.2305              5         38.6195         0.0039         0.9462
+w0_111   45  CTX validation 6     6     3.2381    1.0607    5.1740     0.0625          5       79.6590    True             inconclusive          5.0323         0.0469              5         39.9313         0.0156         0.9482
+w0_111   45 VISp        all 8     8     3.5976    1.6449    6.2504     0.0078          8       72.5767   False more aligned than random          2.3639         0.9258              3         16.8001         0.0039         0.9431
+w0_111   45 VISp validation 6     6     2.5499    1.5523    6.7769     0.0312          6       75.4819   False more aligned than random          2.4443         0.7188              3         17.4355         0.0156         0.9434
+w0_111   90  CTX        all 8     8     5.9331    1.8841   11.4920     0.0156          7       75.9023    True more aligned than random          4.4719         0.7695              4         38.2197         0.0039         0.9468
+w0_111   90  CTX validation 6     6     5.9331    1.1006    8.8369     0.0625          5       75.9023    True             inconclusive          4.6392         0.6562              3         39.6013         0.0156         0.9494
+w0_111   90 VISp        all 8     8     4.6254    1.6614    7.1630     0.0078          8       70.2565   False more aligned than random          2.0642         0.9453              2         16.3795         0.0039         0.9419
+w0_111   90 VISp validation 6     6     3.2539    1.4514    6.4579     0.0312          6       73.4392   False more aligned than random          2.3190         0.7812              2         17.1546         0.0156         0.9467
+w0_111  135  CTX        all 8     8     3.1438    0.8924    6.3918     0.0391          6       79.7894    True more aligned than random          4.4956         0.1562              6         37.7261         0.0039         0.9472
+w0_111  135  CTX validation 6     6     3.9614    2.5752   14.1489     0.0312          6       78.5607    True more aligned than random          4.9969         0.3438              4         38.8741         0.0156         0.9446
+w0_111  135 VISp        all 8     8     6.1569    3.1649    7.3674     0.0156          7       66.9469   False more aligned than random          2.4248         0.9922              1         16.1765         0.0039         0.9505
+w0_111  135 VISp validation 6     6     6.1569    1.8645    8.8821     0.0625          5       66.9469   False             inconclusive          2.4487         0.9688              1         16.8558         0.0156         0.9523
+
+Holm across the two populations (primary: 0-2 s, 45 deg):
+ pop       cohort  p_A1_vs_1  p_A1_vs_1_holm
+ CTX        all 8     0.0391          0.0469
+ CTX validation 6     0.1562          0.1875
+VISp        all 8     0.0234          0.0469
+VISp validation 6     0.0938          0.1875

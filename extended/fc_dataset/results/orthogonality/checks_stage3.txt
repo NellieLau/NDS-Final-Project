@@ -1,0 +1,25 @@
+1. Shared-noise check: correlation of across-split deviations of s_obs and s_model (per mouse)
+session
+M1   -0.899
+M2   -0.936
+M3   -0.822
+M4   -0.909
+M5   -0.893
+M6   -0.975
+M7   -0.793
+M8   -0.219
+   median -0.896; max |r| 0.975
+
+2. Decomposition A_model = A_flip x Z (CTX, all 6 pairs; per mouse)
+         A_flip  A_model_chk      Z
+session                            
+M1        3.012       10.859  3.922
+M2        2.197        2.729  1.394
+M3        6.943        8.515  1.282
+M4        2.532        1.610  0.654
+M5        2.826        2.494  0.867
+M6        3.008        2.063  0.773
+M7        1.641        1.837  1.150
+M8        4.147        5.606  1.512
+   all 8: A_flip median 2.92 [2.20, 4.15], > 1 in 8/8 (p = 0.0039); Z median 1.22; A_model median 2.61
+   validation 6: A_flip median 2.92 [2.09, 5.55], > 1 in 6/6 (p = 0.0156); Z median 1.01; A_model median 2.28

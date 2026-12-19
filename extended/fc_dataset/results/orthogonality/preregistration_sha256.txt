@@ -1,0 +1,31 @@
+file: reports/orthogonality_preregistration.md
+sha256: 2214cf5d537d1704ffe837818b5de1951811601300560e27598260d268b2f65b
+recorded: 2026-12-13 23:11:40 EST (before any alignment/covariance/coupling quantity was computed)
+
+amended (estimator aggregation, after synthetic self-test, before any real-data analysis):
+sha256: ea4852b76b6ec03a8f41e97a1db7de46e55751ba6211ee922cf3081a19497417
+recorded: 2026-12-13 23:14:40 EST
+
+stage-1 code frozen after debugging on development mice M1-M2 (no metric changed; added an SNR diagnostic column):
+src/orthogonality.py sha256: 440d10cbf784f4d5b237f6910a77f75c41059acf1b53ff0567ab0eea183aee57
+src/orthogonality_stats.py sha256: 44ae4255a5fbb312437a865e135f9c590412d3ecb365e8b0831386b0c7290c31
+recorded: 2026-12-13 23:15:56 EST
+
+stage-2 code frozen after debugging on M1-M2 (added population option; no metric changed):
+src/orthogonality.py sha256: 7320c819f8c3a751215480b2774285e5b1b94cf76368fa41f01ed60fde8b8192
+src/orthogonality_stats.py sha256: 2f0d00c8f022fc020d09f2bc8b23444901e3ad5a841a758411a31a2a52e369fe
+recorded: 2026-12-13 23:19:00 EST
+
+stage-3 code frozen after debugging on M1-M2 (stage-2 default output verified bit-identical after adding the [DIAG] option; added descriptive r(s_obs, s_unif)):
+src/orthogonality.py sha256: 061393c4aed2d3094d68b200cae25b35279465c3e43f552eabf0ab7471ae0b18
+src/orthogonality_stats.py sha256: 65bd5ed030d1415d02fa938cf142807f14e084967eabf154af142b81e567ab70
+recorded: 2026-12-13 23:23:15 EST
+
+post-hoc correction 3 (disjoint-half 3a; after Stage 3 results) and final diagnostics/figures:
+src/orthogonality.py sha256: 8a03fc5b12f9e47074f3c1d13a959e349042798959188281332baa8c3a5e2257
+src/orthogonality_stats.py sha256: 3077f865f528146efa219b9a076a677354afe7a90eed5ab4020c3252a735409a
+src/orth_checks.py sha256: 5168c110e8b6a0b6f13d79ae5a6ae468644ca1887128075a305892b8d6030d57
+src/orth_diag_n.py sha256: 5de31b30fc3f613e9b97b3e306d5c21bcdb8b8171f8a4f6cb2586d3825f6ed66
+src/orth_diag_stage2.py sha256: 8a097edc9c8adf67fe741c8c2e34715011d066c4d68372560ac5631b2489f6d6
+src/make_orthogonality_figures.py sha256: 922307fd631d64ae6ebfe7bc2ec249d9a9a11426f971613dd4aad9e76f9eda5e
+recorded: 2026-12-13 23:32:59 EST

@@ -1,0 +1,35 @@
+====================================================================================================
+STAGE 2 - held-out prediction of the pair's dominant noise mode (CTX; pre-registered stop for VISp)
+====================================================================================================
+
+Per mouse (all 6 pairs): held-out variance captured V (fraction of the top-mode variance)
+pop mouse  V_M0  V_M1  V_M2  V_M3  V_M4  V_M4shuf  V_ceil  V_norm  dV_spec  rho_rot      F
+CTX    M1 0.268 0.796 0.827 0.601 0.806     0.201   0.926   0.870    0.018    0.100  0.176
+CTX    M2 0.374 0.756 0.816 0.666 0.785     0.251   0.920   0.853    0.036    0.101  0.354
+CTX    M3 0.367 0.792 0.808 0.680 0.754     0.284   0.900   0.837   -0.035    0.196 -0.179
+CTX    M4 0.505 0.780 0.798 0.548 0.828     0.199   0.918   0.902    0.055    0.111  0.493
+CTX    M5 0.250 0.872 0.859 0.638 0.871     0.275   0.914   0.954    0.001    0.089  0.007
+CTX    M6 0.297 0.838 0.865 0.676 0.872     0.277   0.965   0.904    0.038    0.091  0.414
+CTX    M7 0.711 0.864 0.930 0.420 0.836     0.143   0.936   0.893   -0.025    0.086 -0.293
+CTX    M8 0.457 0.713 0.895 0.638 0.754     0.348   0.961   0.785    0.040    0.098  0.413
+
+Group (decision rules: (a) V_norm >= 0.90; (b) dV_spec > 0 one-sided p < .05 and >= 6/8 [5/6]; (c) F >= 0.5; power: rho_rot >= 0.02)
+       pairs pop       cohort  mice  V_norm_median  a_capture  dV_spec_median  n_dV_pos  p_dV_spec  b_specific  rho_rot_median  powered  F_median  F_ci_lo  F_ci_hi  c_practical       verdict  stop_stage3
+ all 6 pairs CTX        all 8     8         0.8816      False          0.0267         6     0.0742       False          0.0987     True    0.2651  -0.1435   0.4140        False not supported        False
+ all 6 pairs CTX validation 6     6         0.8975      False          0.0191         4     0.1562       False          0.0942     True    0.2103  -0.2357   0.4535        False not supported        False
+45 deg pairs CTX        all 8     8         0.8552      False          0.0172         6     0.1250       False          0.1147     True    0.1531  -0.0786   0.3689        False not supported        False
+45 deg pairs CTX validation 6     6         0.8647      False          0.0150         4     0.2188       False          0.1139     True    0.1344  -0.1927   0.4932        False not supported        False
+
+Secondary: model comparisons (median V; one-sided Wilcoxon, mice in favour)
+       pairs pop       cohort   V_M0   V_M1   V_M2   V_M3   V_M4  V_M4shuf  V_ceil  p_M4>M1  n_M4>M1  p_M4>M2  n_M4>M2  p_M4>M3  n_M4>M3  p_M4>M4shuf  n_M4>M4shuf
+ all 6 pairs CTX        all 8 0.3706 0.7937 0.8432 0.6381 0.8174    0.2631  0.9231   0.1562        5   0.9453        3   0.0039        8       0.0039            8
+ all 6 pairs CTX validation 6 0.4123 0.8148 0.8621 0.6381 0.8320    0.2758  0.9270   0.2812        3   0.8438        3   0.0156        6       0.0156            6
+45 deg pairs CTX        all 8 0.3603 0.7711 0.8271 0.6282 0.7872    0.2565  0.9243   0.2305        4   0.9727        2   0.0039        8       0.0039            8
+45 deg pairs CTX validation 6 0.4051 0.7845 0.8388 0.6282 0.8053    0.2649  0.9257   0.2812        3   0.8906        2   0.0156        6       0.0156            6
+
+Secondary: cos^2 with held-out e1, and off-diagonal covariance similarity (medians)
+       pairs pop       cohort  c2e1_M1  c2e1_M2  c2e1_M3  c2e1_M4  c2e1_ceil  sim_M1  sim_M2  sim_M3  sim_M4  sim_ceil
+ all 6 pairs CTX        all 8    0.765    0.804    0.560    0.772      0.887   0.700   0.708   0.538   0.733     0.892
+ all 6 pairs CTX validation 6    0.778    0.810    0.560    0.772      0.867   0.700   0.705   0.563   0.740     0.903
+45 deg pairs CTX        all 8    0.742    0.799    0.546    0.753      0.885   0.679   0.695   0.532   0.713     0.894
+45 deg pairs CTX validation 6    0.742    0.783    0.546    0.743      0.864   0.670   0.675   0.558   0.723     0.906

@@ -1,0 +1,7 @@
+Estimator self-test (n = 100, T = 37 trials per stimulus per half, lambda_1 = 40 along a positive direction, 4000 replicates)
+SNR 10.0, true A =  0.0: per-evaluation ratio  -0.02 (SE 0.04), ratio of means per 20   0.03 (SE 0.04), naive   1.56, random vectors  1.00 (SE 0.01), sign-flip T/G  1.02 (expected 1)
+SNR 10.0, true A =  1.0: per-evaluation ratio   0.86 (SE 0.05), ratio of means per 20   0.97 (SE 0.06), naive   2.37, random vectors  1.01 (SE 0.01), sign-flip T/G  0.96 (expected 1)
+SNR 10.0, true A =  5.0: per-evaluation ratio   4.72 (SE 0.09), ratio of means per 20   5.06 (SE 0.10), naive   5.90, random vectors  1.01 (SE 0.01), sign-flip T/G  1.09 (expected 1)
+SNR  3.0, true A =  0.0: per-evaluation ratio  -0.65 (SE 0.11), ratio of means per 20  -0.11 (SE 0.11), naive   3.98, random vectors  1.03 (SE 0.01), sign-flip T/G  0.85 (expected 1)
+SNR  3.0, true A =  1.0: per-evaluation ratio   0.25 (SE 0.13), ratio of means per 20   0.97 (SE 0.17), naive   4.71, random vectors  1.01 (SE 0.01), sign-flip T/G  0.96 (expected 1)
+SNR  3.0, true A =  5.0: per-evaluation ratio   3.50 (SE 0.17), ratio of means per 20   4.83 (SE 0.19), naive   7.25, random vectors  0.98 (SE 0.01), sign-flip T/G  0.89 (expected 1)

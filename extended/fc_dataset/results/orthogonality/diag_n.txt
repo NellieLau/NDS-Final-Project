@@ -1,0 +1,9 @@
+[EXP] Stage-1 geometry vs population size (0-2 s, 45 deg pairs; per-mouse means, medians over 8 mice)
+          A1_median  c2_median  theta_median  n_premise_holds
+pop  n                                                       
+CTX  20       2.262      0.113        70.350                1
+     40       2.508      0.063        75.500                4
+     100      3.011      0.030        80.009                7
+     150      2.958      0.020        81.953                7
+VISp 20       3.354      0.168        65.835                1
+     40       3.863      0.097        71.949                3
