@@ -254,7 +254,7 @@ def nhalf():
 # ---------------------------------------------------------------- SQ1
 def sq1():
     G = D['fig']; sp = G['spec_orig']
-    fig, axs = plt.subplots(1, 4, figsize=(14.6, 3.5), gridspec_kw=dict(width_ratios=[1, 1, 1, 0.95]))
+    fig, axs = plt.subplots(1, 3, figsize=(11, 3.4))
     K = len(sp['lam'][1]); rk = np.arange(1, K + 1)
     ax = axs[0]
     ax.fill_between(rk, sp['lam'][0], sp['lam'][2], color=V1C, alpha=.18, lw=0); ax.plot(rk, sp['lam'][1], color=V1C, lw=2.2)
@@ -284,27 +284,101 @@ def sq1():
     ax.set_xlabel(r'signal share $(e_\alpha^\top \Delta\mu)^2 / \|\Delta\mu\|^2$'); ax.set_ylabel(r'variance share $\lambda_\alpha \,/\, \Sigma_\beta\, \lambda_\beta$')
     ax.legend(loc='lower right', handletextpad=0.2, fontsize=9)
     panel(ax, 'c', r'High variance $\neq$ signal')
-    # d: how much of the gain lies along the signal (fan, src/mech/fan.py) vs its null with g_hat shuffled (src/mech/fan_null.py)
-    ax = axs[3]
-    MECH = HERE.parents[2] / 'results' / 'mech'
-    nul = [json.loads(f.read_text()) for f in sorted((MECH / 'null').glob('fan_null_*.json'))]
-    e1 = S[~o, 1]
-    real = np.array([r['fan_share'] for r in nul]); null = np.array([np.median(r['null_share']) for r in nul])
-    cols3 = [RED, V1C, MU]
-    for j, (v, c) in enumerate(zip([e1, real, null], cols3)):
-        ax.scatter(j + ((np.arange(len(v)) * 37 % 11) / 10 - 0.5) * 0.36, v, s=13, color=c, alpha=.7, lw=0)
-        md = np.median(v); ax.plot([j - .25, j + .25], [md, md], color=INK, lw=3)
-        ax.text(j, 0.55, pc(md), ha='center', fontsize=9.5, fontweight='bold', color=c)
-    for a_, b_ in zip(real, null):
-        ax.plot([1, 2], [a_, b_], color=LINE, lw=0.8, zorder=0)
-    ax.set_xticks([0, 1, 2]); ax.set_xticklabels(['$e_1$ share of\nall noise', 'gain share of\nnoise along $\\Delta\\mu$', '$\\hat g$ shuffled\n(null)'], fontsize=8.8)
-    for t, c in zip(ax.get_xticklabels(), cols3):
-        t.set_color(c)
-    ax.grid(False, axis='x'); ax.set_xlim(-0.55, 2.55); ax.set_ylim(0, 0.6); ax.yaxis.set_major_formatter(FuncFormatter(pc))
-    ax.set_ylabel('share of trial variance')
-    panel(ax, 'd', 'Signal-aligned part of the gain')
-    fig.tight_layout(w_pad=1.6)
+    fig.tight_layout(w_pad=2)
     save(fig, 'sq1')
+
+
+def sq1_plane():
+    """SQ1 d, e: real V1 noise in the plane of the mean-response axis m_hat and the signal axis s_hat (src/mech/plane.py).
+    Every mark is in data coordinates (1 = size of the mean response). Writes sq1_plane.png (300 dpi) and .pdf."""
+    from matplotlib.patches import Ellipse, FancyArrowPatch
+    from mpl_toolkits.axes_grid1.inset_locator import mark_inset
+    R = [json.loads(f.read_text()) for f in sorted((HERE.parents[2] / 'results' / 'mech' / 'plane').glob('plane_*.json'))]
+    med = lambda k: float(np.median([r['real'][k] for r in R]))
+    h, a = med('h'), med('a')
+    S = {s: dict(cov=np.median([r['real'][s]['cov'] for r in R], 0), push=np.median([r['real'][s]['push'] for r in R], 0),
+                 sd=float(np.median([r['real'][s]['sd_dg'] for r in R]))) for s in ('-1', '1')}
+    shm = float(np.median([[r['real'][s]['gain_cov'][0][0] / r['real'][s]['cov'][0][0] for s in ('-1', '1')] for r in R]))
+    shs = float(np.median([[r['real'][s]['gain_cov'][1][1] / r['real'][s]['cov'][1][1] for s in ('-1', '1')] for r in R]))
+    nul = {k: float(np.median([[np.median([n[s][k] ** 2 for n in r['null_push']]) * r['real'][s]['sd_dg'] ** 2 / r['real'][s]['cov'][k][k]
+                                for s in ('-1', '1')] for r in R])) for k in (0, 1)}
+    CA, CB, GREY, REDC = '#4a7ab0', '#8c76b0', '#8a969c', '#b4432f'
+    cen = {s: np.array([1 + int(s) * a, int(s) * h]) for s in ('-1', '1')}
+    vec = {s: S[s]['push'] * 2 * S[s]['sd'] for s in ('-1', '1')}            # displacement on a +2 SD gain trial
+    DEC = '1'                                                                  # stimulus that carries the decomposition (B)
+    corner = np.array([cen[DEC][0] + vec[DEC][0], cen[DEC][1]]); tip = cen[DEC] + vec[DEC]
+
+    def marks(ax, lw_dec=2.8, ra=0.012):
+        for s, col in (('-1', CA), ('1', CB)):
+            c = cen[s]
+            ax.plot([0, 1.62], [0, c[1] / c[0] * 1.62], ls=(0, (5, 4)), color=col, lw=1, alpha=.8, zorder=1)
+            w, V = np.linalg.eigh(S[s]['cov']); ang = np.degrees(np.arctan2(V[1, 1], V[0, 1]))
+            ax.add_patch(Ellipse(c, 4 * np.sqrt(w[1]), 4 * np.sqrt(w[0]), angle=ang, fc=col, alpha=.14, ec=col, lw=1.3, zorder=2))
+            for sg in (1, -1):                                         # patches are clipped to the axes (also in the inset)
+                ax.add_patch(FancyArrowPatch(c, c + sg * vec[s], arrowstyle='-|>', mutation_scale=12, color=INK, lw=1.5, shrinkA=0, shrinkB=0, zorder=5))
+            ax.plot(*c, 'o', mfc='white', mec=INK, mew=1.5, ms=6.5, zorder=6)
+        c = cen[DEC]
+        ax.plot([c[0], corner[0]], [c[1], c[1]], color=GREY, lw=lw_dec, solid_capstyle='butt', zorder=4)
+        ax.plot([corner[0], corner[0]], [corner[1], tip[1]], color=REDC, lw=lw_dec, solid_capstyle='butt', zorder=4)
+        sgn = np.sign(tip[1] - corner[1])
+        ax.plot([corner[0] - ra, corner[0] - ra, corner[0]], [corner[1], corner[1] + sgn * ra, corner[1] + sgn * ra], color=INK, lw=0.8, zorder=4)
+
+    fig = plt.figure(figsize=(11.2, 5.0))
+    gs = fig.add_gridspec(1, 2, width_ratios=[3.4, 1], wspace=0.16)
+    ax = fig.add_subplot(gs[0])
+    marks(ax)
+    ax.annotate('', xy=cen['1'], xytext=cen['-1'], arrowprops=dict(arrowstyle='<|-|>', color=INK, lw=1.3, shrinkA=6, shrinkB=6), zorder=5)
+    ax.text(cen['1'][0] + 0.02, 0.0, r'signal $\Delta\mu$', fontsize=9.5, va='center', color=INK)
+    ax.plot(0, 0, 'o', color=INK, ms=4.5, zorder=6, clip_on=False)
+    ax.text(0.02, -0.045, '0 (no response)', fontsize=9, color=INK, va='top')
+    ray_x = 0.3; slope_a = cen['-1'][1] / cen['-1'][0]
+    ax.text(ray_x, slope_a * ray_x - 0.025, 'gain direction', fontsize=8.8, color=MU, rotation=np.degrees(np.arctan(slope_a)),
+            rotation_mode='anchor', va='top')
+    ax.text(1.47, 0.17, 'stimulus B', color=CB, fontweight='bold', fontsize=10)
+    ax.text(cen['-1'][0] - 0.36, cen['-1'][1] - 0.22, 'stimulus A', color=CA, fontweight='bold', fontsize=10)
+    e = cen['-1'] + vec['-1']
+    ax.annotate('gain push\n(±2 SD of $\\hat g$)', xy=e, xytext=(e[0] + 0.12, e[1] - 0.12), fontsize=8.8, color=INK,
+                arrowprops=dict(arrowstyle='-', color=MU, lw=0.8))
+    ax.set_aspect('equal'); ax.set_xlim(-0.06, 1.66); ax.set_ylim(-0.56, 0.56)
+    ax.set_xticks([0, 0.5, 1.0, 1.5]); ax.set_yticks([-0.4, 0, 0.4]); ax.grid(False)
+    ax.set_xlabel(r'mean-response axis $\hat m$  (1 = size of the mean response)'); ax.set_ylabel(r'signal axis $\hat s$')
+    ax.set_title('d  Gain noise mostly moves responses along the mean axis,\n     not along the signal axis', loc='left', fontsize=11, fontweight='bold')
+    # inset: zoom on the decomposition, same data coordinates
+    zx = (corner[0] - 0.15, corner[0] + 0.05); zy = (corner[1] - 0.06, tip[1] + 0.025)
+    ins = ax.inset_axes([0.035, 0.6, 0.33, 0.37])
+    marks(ins, lw_dec=4.2, ra=0.006)
+    ins.set_xlim(*zx); ins.set_ylim(*zy); ins.set_aspect('equal'); ins.set_xticks([]); ins.set_yticks([]); ins.grid(False)
+    for sp in ins.spines.values():
+        sp.set_visible(True); sp.set_color(MU); sp.set_linewidth(0.8)
+    ins.text(corner[0] - 0.08, corner[1] - 0.008, 'along mean axis\n(harmless)', color=GREY, fontsize=8, ha='center', va='top', fontweight='bold')
+    ins.text(corner[0] - 0.008, (corner[1] + tip[1]) / 2 - 0.006, 'along signal axis\n(limits information)', color=REDC, fontsize=8, ha='right', va='center', fontweight='bold')
+    mark_inset(ax, ins, loc1=1, loc2=3, fc='none', ec=MU, lw=0.7)
+    fig.canvas.draw()
+    pm, pi = ax.get_window_extent(), ins.get_window_extent()
+    mag = (pi.width / (ins.get_xlim()[1] - ins.get_xlim()[0])) / (pm.width / (ax.get_xlim()[1] - ax.get_xlim()[0]))
+    ins.set_title(f'zoom ×{mag:.1f}', fontsize=8.5, color=MU, loc='left', pad=2)
+    # e: share of the noise explained by the gain
+    ax = fig.add_subplot(gs[1])
+    rows = [('along\nmean axis', shm, nul[0], GREY), ('along\nsignal axis', shs, nul[1], REDC)]
+    for i, (lab, v, n, c) in enumerate(rows):
+        ax.barh(i, v, color=c, height=.45)
+        ax.text(v + 0.012, i, f'{100 * v:.0f}%', va='center', fontsize=11, fontweight='bold', color=c)
+        ax.plot([n, n], [i - .3, i + .3], color=INK, lw=1.2)
+        ax.text(n + 0.01, i - .3, f'null {100 * n:.1f}%', fontsize=7.8, color=INK, va='bottom')
+    ax.set_yticks([0, 1]); ax.set_yticklabels([r[0] for r in rows]); ax.set_ylim(1.6, -0.6); ax.tick_params(axis='y', length=0)
+    ax.spines['left'].set_visible(False); ax.grid(False)
+    ax.set_xlim(0, 0.5); ax.set_xticks([0, 0.25, 0.5]); ax.xaxis.set_major_formatter(FuncFormatter(lambda t, _: f'{100 * t:.0f}%'))
+    ax.set_xlabel('noise variance explained\nby the gain')
+    ax.set_title('e  Share of the noise', loc='left', fontsize=11, fontweight='bold')
+    for ext, kw in (('png', dict(dpi=300)), ('pdf', {})):
+        fig.savefig(OUT / f'sq1_plane.{ext}', bbox_inches='tight', pad_inches=0.06, **kw)
+    plt.close(fig); print('wrote', OUT / 'sq1_plane.png/.pdf')
+    print('CAPTION: (d) Real V1 noise in the plane of the mean-response axis m̂ and the signal axis ŝ of adjacent direction pairs '
+          '(median over 30 mice and all pairs; 1 = size of the mean response). Ellipses: 2 SD of the trial-to-trial noise around each '
+          'stimulus mean. Black arrows: displacement on trials with ĝ ±2 SD from its condition mean. Dashed lines: directions from zero response '
+          f'through each mean. On stimulus B the push is split into its component along m̂ (grey) and along ŝ (red); inset ×{mag:.1f}. '
+          f'(e) Share of the noise variance explained by the gain: {100 * shm:.0f}% along m̂, {100 * shs:.0f}% along ŝ; black ticks = the same '
+          f'with ĝ shuffled within condition (null, 20 shuffles per mouse: {100 * nul[0]:.1f}%, {100 * nul[1]:.1f}%).')
 
 
 # ---------------------------------------------------------------- SQ2
@@ -549,4 +623,4 @@ def cmp():
 
 
 if __name__ == '__main__':
-    gain_schematic(); power(); howdrawn(); fig2(); nhalf(); sq1(); sq2(); sq2b(); sq3(); key(); cmp()
+    gain_schematic(); power(); howdrawn(); fig2(); nhalf(); sq1(); sq1_plane(); sq2(); sq2b(); sq3(); key(); cmp()
