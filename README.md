@@ -1,40 +1,125 @@
-# Ceiling or tax? Brain-wide gain and information saturation in mouse visual cortex
+# Shared gain and information saturation in mouse V1
 
-**Neural Data Science (NYU DS-GA 3000, Fall 2026), final project.** Two Allen Neuropixels datasets, one question: how much of the shared variability in mouse visual cortex limits linear information about grating direction, and how much of that comes from a brain-wide multiplicative gain?
+**Neural Data Science (NYU DS-GA 3000), Fall 2026 — final project.** Team: Xinyu (Nellie) and Qianyin Tan (K).
 
-| Part | Dataset | What it contains | Start here |
-|---|---|---|---|
-| Original analysis (H1–H3) | Functional Connectivity, 8 mice + 6 validation mice, 7 visual-cortical areas pooled | Gain mode identity (H1), uniform-gain ceiling theorem (H2), heterogeneous coupling (H3), surrogate positive controls | [`README_v0.md`](README_v0.md), [`reports/final_research_report.md`](reports/final_research_report.md) |
-| BO1.1 scale-up (K) | Brain Observatory 1.1, 32 mice (30 with V1), 8 areas analysed separately | Saturation metric q = 1/n½ per area; plan A (V1: largest noise mode → remove the gain → what remains), plans B and C, calibration of the gain-removal methods | [`allen_bo11_k/README.md`](allen_bo11_k/README.md) |
-| Gain correction (latest, 2026-12-14) | BO1.1, 30 V1 mice, Plan C pipeline | Professor's matched simulation, alignment analysis, additive vs multiplicative modulation, neuron-specific division, stimulus-dependent subtraction, fair 2×2 (method × cross-fitting folds), stimulus-label audit | [`allen_bo11_k/results/prof/REPORT.md`](allen_bo11_k/results/prof/REPORT.md) |
+| Deliverable | Where |
+|---|---|
+| **Paper (QDAFI, PDF)** | Submitted on Brightspace. _Link / file: **[to be added]**_ |
+| Talk (10 min) | _[to be added]_ |
+| Submitted analysis (code, results, full report) | [`allen_bo11_k/`](allen_bo11_k/README.md); report: [`allen_bo11_k/results/prof/REPORT.md`](allen_bo11_k/results/prof/REPORT.md) |
+| Extended material (not part of the submission) | [`extended/`](extended/README.md) |
 
-**Main results so far (BO1.1, V1, 30 mice).**
+## Question
 
-- The largest noise mode is the brain-wide gain: |cos(e₁, β)| = 0.94 (null 0.46), p = 6.5 × 10⁻⁸; consistent with H1 on the FC mice (0.97).
-- Dividing responses by the gain estimate ĝ weakens saturation: median q 1.83 → 0.86 × 10⁻³ (23/30 mice, p = 0.002). Calibration on synthetic data shows that division cannot create this drop, so the gain accounts for at least about half of V1 saturation.
-- The remaining saturation comes from low-variance, signal-aligned noise that accumulates with N in 7 of 8 areas, so it does not explain why only V1 saturates.
+The linear Fisher information about grating direction in V1 grows sublinearly with population size, i.e. it *saturates*. How much of this saturation comes from a brain-wide shared gain that multiplies V1 responses, and what is the right way to remove that gain before measuring information?
 
-**Latest findings: gain correction (BO1.1, V1, 30 mice, Plan C pipeline; q in 10⁻³).** Full report: [`allen_bo11_k/results/prof/REPORT.md`](allen_bo11_k/results/prof/REPORT.md).
+## Dataset
 
-- **The gain is multiplicative and differs by neuron.** In cross-validated prediction, per-neuron multiplicative coupling beats additive coupling in 29/30 mice. A uniform coupling (k = 1, the assumption behind dividing by ĝ) is the worst model. Plan C's regression on ĝ (fixed coefficients) is therefore misspecified, and uniform division does not hold neuron by neuron.
-- **The professor's simulation shows both existing corrections are biased.**
-  - Regression raises q by about 4, because it cannot remove the stimulus-dependent, signal-aligned part of a multiplicative gain.
-  - Division gets q roughly right but underestimates information I(n) by 13–16%.
-  - Applied to data with no gain, division adds about 4 to q.
-- **Stimulus-dependent subtraction recovers the gain-free information best.** The correction is r − k_i·μ_i(s)·(ĝ − ḡ_s), with k_i and μ_i(s) estimated on other folds.
-  - In matched simulations its I(N) error is 3–4% under Gaussian or Poisson-like noise, against 9–13% for neuron-specific division.
-  - A fair 2×2 shows that ≥92% of the improvement comes from the method, not from more training data.
-  - It creates no artifacts on gain-free data. Real noise is close to Poisson-like (noise–gain exponent about 1.2), the regime where subtraction is exact. Only fully multiplicative noise would favour division.
-- **Real V1: saturation falls after neuron-specific correction.**
-  - Subtraction: q 2.52 → 1.18 (Δq −1.52 [−1.96, −1.06], 26/30 mice); information +34% at n = 10 and +43% at n = N.
-  - Neuron-specific division: Δq −1.23 (25/30).
-  - Saturation is not eliminated: q > 0 in 20/30 mice after correction.
-- **Subtraction's estimate depends on stimulus labels.** It estimates the information of a gain-free counterfactual population and requires the stimulus label. A label-free linear decoder given ĝ cannot achieve it at Plan C's 45° steps: its I(N) is 27% lower, with q = 4.37. Division is label-free given ĝ, so its Δq of −1.23 is the figure achievable by a downstream readout.
-- **Limitations.**
-  - ĝ is a proxy from outside V1 (cross-area reliability about 0.81), so every method under-corrects and the gain's contribution is probably underestimated.
-  - The simulations assume the fitted multiplicative model.
-  - q varies widely across mice.
-  - Only Plan C was analysed, and these corrections were not applied to the 8-mouse Functional Connectivity data.
-  - An earlier note attributed the 10-fold advantage to more training data; the 2×2 shows it came from how ĝ was centred.
+**Recordings.** Allen Brain Observatory, Visual Coding – Neuropixels, `brain_observatory_1.1` sessions. These come from the public Allen S3 bucket; we do not redistribute raw data.
+- 32 sessions downloaded; the **30 mice with V1 units** form the cohort.
+- Median 77 V1 units per mouse.
 
-The two parts keep their own folders, code and results. `README_v0.md` is the original README of this repository, kept unchanged.
+**Stimulus.** Drifting gratings, 8 directions × 5 temporal frequencies = 40 conditions, about 15 trials per condition (≈ 600 trials per mouse).
+
+**Gain estimate ĝ.** Computed per trial from units **outside V1** (non-visual areas; visual areas outside V1 if there are too few), as summed activity divided by its condition mean. Because ĝ is never computed from the V1 neurons being analysed, it cannot be circular with them.
+
+## Methods (Plan C pipeline; K's estimator)
+
+**Saturation.**
+- Bias-corrected linear Fisher information I(n), averaged over 400 random neuron orderings, using the pooled within-condition covariance and adjacent-direction (45°) signal differences.
+- Fitting 1/I against 1/n gives the saturation parameter **q = intercept / slope** (reported ×10⁻³; larger means more saturation).
+
+**How the gain modulates V1.** We compared additive, multiplicative and mixed models by cross-validated prediction. Per-neuron multiplicative coupling beats additive coupling (29/30 mice). The coupling k_i differs strongly between neurons.
+
+**Corrections compared on identical inputs.**
+- regression on ĝ (Plan C's original);
+- uniform division by ĝ;
+- neuron-specific division;
+- **stimulus-dependent subtraction**, r − k_i·μ_i(s)·(ĝ − ḡ_s), with k_i and μ_i(s) cross-fitted on other folds (10-fold).
+
+**Validation.**
+- The professor's matched simulation runs every correction on synthetic populations with a known gain-free truth. Each mouse's own tuning, noise and coupling are used, with ĝ noise matched to its measured reliability.
+- A fair 2×2 (method × number of folds) separates the effect of the method from the amount of training data.
+
+**Statistics.** Mice are the replicates. We use paired Wilcoxon signed-rank tests, with bootstrap 95% CIs of the median.
+
+## Main result (submitted headline)
+
+**Plan C, stimulus-dependent subtraction (10-fold):**
+- Median q falls from **2.52 to 1.18 ×10⁻³**.
+- The median per-mouse change is **Δq = −1.52 ×10⁻³** [−1.96, −1.06], lower in **26/30 mice** (p = 3×10⁻⁷).
+- Information rises by 34% at n = 10 and 43% at n = N (30/30 mice).
+- In the matched simulations, subtraction recovers the gain-free I(N) within about 3–4%, against 9–13% for neuron-specific division. At least 92% of that improvement comes from the method, not from more training data.
+
+**Subtraction needs stimulus labels.**
+- It estimates the information of the gain-free *counterfactual* population, conditioned on the stimulus.
+- What a downstream reader can achieve **without labels** is the **neuron-specific division**: Δq = **−1.23** [−1.70, −0.77], 25/30 mice (median q 1.58).
+
+**Interpretation.**
+- Saturation falls substantially once the gain is removed neuron by neuron, but it does not vanish: q > 0 in 20/30 mice after correction.
+- ĝ is an outside-V1 proxy (cross-area reliability ≈ 0.81), so the measured reduction is probably a lower bound on the gain's contribution.
+- Regression on ĝ raises q, and uniform division is biased, so neither should be used.
+
+**Other numbers.** q values in K's earlier reports, such as Plan A's ÷ĝ 1.83 → 0.86, come from earlier pipelines with a different baseline. All submitted numbers are Plan C.
+
+## Reproduce
+
+**Environment.** Python ≥ 3.11 with the packages in [`requirements.txt`](requirements.txt); exact versions are in `requirements-lock.txt`.
+
+```bash
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+**Without raw data (checks the reported numbers).**
+- Every per-mouse result (JSON) and summary is committed under `allen_bo11_k/results/prof/`.
+- The summarizers rebuild the tables and figures from these files. For example, `cd allen_bo11_k && ../.venv/bin/python -I src/prof/summarize_sub.py real` regenerates `results/prof/sub_real_summary.txt`.
+
+**From raw data.** Run from `allen_bo11_k/`. Each NWB file is about 2–3 GB; `dl_one.sh` uses macOS `stat`.
+
+```bash
+cd allen_bo11_k
+mkdir -p data/allen logs_local
+BASE=https://allen-brain-observatory.s3.amazonaws.com/visual-coding-neuropixels/ecephys-cache
+curl -o data/allen/units.csv $BASE/units.csv && curl -o data/allen/channels.csv $BASE/channels.csv
+for s in $(cat results/exp_factors/v1_sessions.txt); do PY=../.venv/bin/python ./dl_one.sh $s; done   # NWB -> results/saturation/dg_<sid>.npz
+for s in $(cat results/exp_factors/v1_sessions.txt); do ../.venv/bin/python -I src/prof/sub_real.py $s; done
+../.venv/bin/python -I src/prof/summarize_sub.py real
+```
+
+On macOS, set `VECLIB_MAXIMUM_THREADS=1` when running mice in parallel. The per-analysis scripts (simulation, modulation models, fair 2×2, …) are listed in the "Reproduce" table of [`REPORT.md`](allen_bo11_k/results/prof/REPORT.md).
+
+## Repository map
+
+```
+README.md                  this file
+requirements*.txt          Python environment (shared by all analyses)
+allen_bo11_k/              SUBMITTED analysis (BO1.1, 30 V1 mice); run scripts from this folder
+  src/prof/, results/prof/   gain-correction study (simulation, modulation models, corrections, fair 2x2, label audit) <- start here
+  src/exp_factors/           Plan C pipeline (conditions, gain estimate, LFI); imported by src/prof
+  src/saturation/, src/calib/, results/{saturation,calib,exp_factors}/   loader, saturation metric, gain-reliability calibration
+  src/mech/, results/mech/   mechanism check: why regression raises q and multiplicative corrections lower it
+  src/exp_merged/, src/exp_original/, src/smoke_test/, src/nds/, docs/site/   K's earlier plans A/B, smoke test, web pages
+  src/state/, results/state/ EXPLORATORY state-dependent coding extension (2026-12-19)
+  notes/decisions.md         dated log of analysis decisions
+extended/                  NOT part of the submission (see extended/README.md)
+  lean_proofs/               Lean 4 proofs: gain-normalization criterion, skewness criterion (subtract vs divide)
+  fc_dataset/                earlier work: Functional Connectivity sessions (H1-H3), Rumyantsev reanalysis, orthogonality
+  references/                course guidance and reading notes
+```
+
+## Extended material
+
+[`extended/`](extended/README.md) keeps valuable work that is **not** part of the submitted analysis:
+
+- **Lean 4 + Mathlib proofs** (compiled, no `sorry`):
+  - a single scalar gain normalization is optimal iff coupling is uniform on signal-carrying neurons;
+  - at noise exponent 3/2, subtraction beats division when the gain is not right-skewed.
+  - There is a human-readable proof of the general case.
+- **The earlier Functional Connectivity analysis.** Different sessions of the same Allen release plus an external two-photon dataset; hypotheses H1–H3 and a pre-registered orthogonality study. It is kept as exploratory history, not as part of the one-dataset submission.
+
+Inside `allen_bo11_k/`, the exploratory **state-dependent coding extension** (`results/state/RESULTS.md`) asks whether shared state changes V1 coding beyond the fitted gain.
+- It finds only a small extra effect.
+- That effect changes the information estimate by 0.6%.
+- It does not change the interpretation of the correction.
+
+Raw data (`*.nwb`, extracted `*.npz`), Lean build caches (`.lake/`) and local logs are not committed.
