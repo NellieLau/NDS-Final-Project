@@ -1,105 +1,150 @@
-# 实验设计 v1（2026-12-13，等 K / Nellie 确认）
+# 实验设计 v1（2026-12-13，主实验开跑前定下来）
 
-交付顺序：**实验 → 10 min talk（QDAFI）→ ≤5 页 paper（QDAFI）**。Rumyantsev paper talk 已结束。
-评分标准（老师原话）：question 清楚、做了什么清楚、答案清楚。→ 少而清楚的实验，每个实验对应一张图。
+> 顺序：**实验 → 10 min talk → ≤5 页 QDAFI paper**。
+> 本文件定义 Q、假设、判定标准、实验列表、figure 计划。主实验（E2 起）开跑后，判定标准不再改；要改就记一行到 `notes/decisions.md`，写清楚原因。
 
-## 1. Question（Q）
+## 0. 一句话问题（Q）
 
-- **中文**：小鼠视觉系统里，神经元之间"一起涨落"的 noise，会不会让"神经元越多、信息越多"这件事越来越慢？这部分有害的 noise 是不是跑步（running）造成的？
-- **English**: Do shared trial-to-trial fluctuations slow down how direction information grows with the number of neurons in mouse visual areas, and is the harmful part caused by running?
+**神经元越多，信息就越多吗？**
+在小鼠视觉通路的各个脑区里，population 能携带的 grating direction 信息，会不会因为 *shared noise*（神经元一起涨落）
+而越来越难涨？跑步（running）带来的 shared noise 是不是罪魁祸首？
 
-| 子问题 | 对应图 |
-|---|---|
-| Q1 真实数据的信息，是否随 N 越来越落后于"神经元互相独立"时的信息？ | Fig 2 |
-| Q2 running 带来的共享 noise，是有害还是无害？去掉它以后 Q1 还成立吗？ | Fig 3 |
-| Q3 这个效应在 visual hierarchy 各区（LGd → VISp → higher areas, LP）是否不同？ | Fig 4 |
+- 课程方法对应：decoding（LDA / linear d′²）、regression（去掉 running；拟合 `1/I = a·(1/N) + ε`）、
+  curve fitting（Lab 3）、PCA（noise geometry，Lab 9）、shuffle control。
+- 数据：课上 Lab 9 用的就是 session 715093703（`sessions.index[0]`）。
 
-## 2. 核心指标（用简单的话）
+## 1. 假设与判定（registered）
 
-| 名称 | 是什么 | 怎么算 |
-|---|---|---|
-| I_real(N) | N 个神经元区分两个相邻方向（45°）的能力 | 最优 linear decoder 的 d′²，bias-corrected（Kanitscheider 2015） |
-| I_ind(N) | 同样 N 个神经元，假设彼此独立时的能力 | 单个神经元 d′² 之和（= within-condition shuffle 的期望）；trial shuffle 作对照 |
-| R(N) | I_real / I_ind | R > 1：相关性帮忙；R < 1：相关性有害 |
-| **slope** | 1/R 对 N 的直线斜率 | 普通 linear regression |
+| 编号 | 假设（简单说） | 如果对，应该看到 | 判定（每个 area） |
+|---|---|---|---|
+| H1 | shared noise 会"封顶"信息 | real 曲线随 N 弯下来，shuffle 几乎是直线；real/shuffle 比值 R(N) 随 N 下降 | Δε = ε_real − ε_shuf > 0（95% CI 不含 0）**且** R(N_max) < R(10)（CI） |
+| H2 | running 是"无害"的 shared noise，封顶的是别的 noise | 去掉 running 后，小 N 时 real 的优势消失（R(30)→1），但 Δε 仍 > 0 | 去 running 后 R(30) 的 CI 含 1（或 R−1 减半），且 Δε 的 CI 仍 > 0 |
+| H3 | 不同脑区不一样（探索性，不预设方向） | ε、R(30) 沿 hierarchy 有趋势 | 报告 Spearman ρ（area hierarchy rank vs Δε）+ area 两两差值的 CI；单 session 只当描述 |
 
-- 为什么看 1/R：若 1/I = a/N + ε，且 I_ind 随 N 线性增长，则 **1/R(N) = a_real/a_ind + (ε/a_ind)·N**，是一条直线。
-  - **slope > 0 ⇔ information-limiting noise 存在（ε > 0）**。
-  - intercept < 1 ⇔ N 小的时候相关性帮忙。
-  - 不需要把 I∞ = 1/ε 外推到几千个神经元。I∞ 只放 supplement。
-- 同时报告 crossing point N*（R = 1 的地方）：real 曲线在多少个神经元以后开始落后。
+- H2 的另一种结果也有意义：如果去掉 running 后 Δε 也消失 → "running 就是封顶的那种 noise"。两种结果都写进 paper。
+- I∞ = 1/ε 只当 extrapolation，**不当结论**（只有 34–146 个 neurons）。
 
-## 3. Hypotheses（先写下来，再看结果）
-
-| | 预测 | 什么结果算否定 |
-|---|---|---|
-| H1 information-limiting | 去掉 running 后，slope > 0 | slope 的 CI 包含 0（单 session）；或跨 session 没有显著 > 0 |
-| H2 running = 无害的 gain | running 引起的 noise 主要在 gain 轴（平均响应方向）上，和 signal 方向 Δμ 接近垂直；去掉它以后 intercept 从 ~0.8 升到 ~1，slope 不变 | 去掉 running 后 slope 也变成 0（说明有害的部分就是 running） |
-| H3 hierarchy（exploratory） | slope 各区不同（不预设方向） | — |
-
-## 4. 实验列表
-
-| 编号 | 目的 | 内容 | 输出 | Gate / 判断标准 | 优先级 |
-|---|---|---|---|---|---|
-| **E0** | 数据 + 复现 | 下载 → npz → 重跑 smoke test | unit 表、复现对比 | ✅ 970 units，表格全对；✅ 471 个数字和 smoke JSON 一致 | 已完成 |
-| **E1** | estimator 可信吗 | Gaussian surrogate：用本 session 的 condition means 和 noise covariance 造假数据，**真值已知**；trial 数和真实一样（每 condition 15 trials） | 各 N 下 I 的 bias %、slope 的 bias、ε=0 时的 false positive rate、ε>0 时的 power | bias < 10% 的最大 N 定为 N_max；FPR ≤ 5% | Must |
-| **E2** | Q1 主结果（单 session） | 每个 area：I_real(N)、I_ind(N)、R(N)、1/R slope、ε | 曲线 + slope ± CI | slope CI 用 jackknife（每次去掉一个 repeat，15 个） | Must |
-| **E3** | Q2 running | 4 个版本比较：① 原始 ② linear regression 去 speed ③ multiplicative gain model 去 gain（leave-one-neuron-out，Goris 2014 / Lin 2015）④ stationary vs running trials 分开算（trial 数配平） | 每版本的 intercept、slope；noise geometry：noise PC1 和 gain 轴、signal 轴的夹角；signal 方向上的 noise variance（real vs 独立） | H2 的预测是否成立 | Must |
-| **E4** | 跨 session 复制（Q3 的统计基础） | 32 个 brain_observatory_1.1 session，同样的 drifting gratings；每个 area 只用 ≥30 units 的 session | 每 session 一个 slope → 跨 session 检验（Wilcoxon，n = mouse）；各 area 比较 | 需确认老师允许多 session | Should |
-| **E5** | 换 decoder 检查 | 8-way CV LDA accuracy vs N：real / shuffle / running-removed；Lab 5 的 population vector decoder 作为"看不见相关性"的 decoder | accuracy 曲线 | 方向和 E2 一致 | Should |
-| **E6** | Lin 2015 角度预测 | 45° vs 90° vs 180° 方向差 | R(N) 随角度的变化 | — | Could |
-| **E7** | 对齐 Xinyu 的 1.67 | 每次只改一个设定（naive/bias-corrected、只用 responsive units、window、按 TF 分开、QC 开关、固定 subset） | 哪个设定让 V1 ratio 变化最大 | 需要她的代码 / 设定 | Could |
-
-E4 的样本量（default QC，≥30 units 的 session 数）：
-
-| area | LGd | VISp | VISl | VISrl | VISal | VISpm | VISam | LP |
-|---|---|---|---|---|---|---|---|---|
-| sessions ≥30 units | 14 | 30 | 19 | 25 | 22 | 12 | 25 | 16 |
-| sessions ≥50 units | 8 | 23 | 8 | 16 | 14 | 9 | 19 | 12 |
-
-## 5. 固定设定（Settings）
+## 2. 固定设置（所有实验共用，除非实验本身就是改这个）
 
 | 项目 | 设定 |
 |---|---|
-| 数据 | Allen Visual Coding Neuropixels，session 715093703（E4 加其他 BO1.1 session） |
-| stimulus | drifting gratings，8 directions × 5 TFs × 15 repeats |
-| window | 0.05–2.0 s spike count → Hz |
-| QC | isi_violations < 0.5，amplitude_cutoff < 0.1，presence_ratio > 0.9（Lab 9 notebook 默认关闭，论文写清楚） |
-| invalid_times | per-probe，每个 area 只用对所有 unit 都有效的 trials |
-| signal | 相邻方向对（8 对），Δμ 对 5 个 TF 取平均；TF 是 nuisance（noise = 去掉每个 direction×TF 的均值后的 residual） |
-| N grid | 5, 10, 15, 20, 30, 40, 50, 60, 80, 100（≤ N_max，由 E1 决定） |
-| 每个 N 的 subset 数 | 50（subset 之间的 SD 不是 SE） |
-| CI | jackknife over repeats（单 session）；跨 session 统计（E4） |
-| seed | 0 |
-| running 阈值 | stationary = 平均 speed < 1 cm/s（本 session 47% trials） |
+| Session | 715093703（brain_observatory_1.1） |
+| Stimulus | drifting gratings，8 directions × 5 TF，每个 condition 15 trials |
+| Window | 0.05–2.0 s，spike count → Hz |
+| Units | Allen default QC（isi < 0.5, amp_cutoff < 0.1, presence > 0.9）→ 970 units |
+| Areas | LGd, VISp, VISl, VISrl, VISpm, VISam, LP（≥ 30 units；本 session 没有 VISal） |
+| Trials | per-probe `invalid_times` 去掉 → 每个 area 513–598 trials |
+| 信息指标 | bias-corrected linear Fisher（Kanitscheider 2015）= 最优 linear decoder 的 d′²，相邻 direction（45°）pair，TF 当 nuisance，8 个 pair 平均 |
+| Shuffle | 每个 condition（direction × TF）内部，每个 neuron 独立打乱 trial 顺序 |
+| Random seed | 0（每个实验固定） |
 
-## 6. 和课上方法的对应（rubric 要求）
+## 3. 实验列表
 
-| 课上方法 | 我们怎么用 |
+| ID | 问什么 | 做什么 | 判定 / 产出 | 优先级 | 依赖 |
+|---|---|---|---|---|---|
+| **E0** | 数据和代码对不对？ | NWB → npz；跑 smoke-test 代码 | 970 units + per-area 表格一致；复现 `res_allen.json` | Must | — |
+| **E1** | 估计方法在我们的 N/T 下可靠吗？ | 用"已知答案"的模拟数据测 estimator、拟合、CI | 定出 N_max；ε 的 false-positive rate 和 power | Must（gate） | E0 |
+| **E2** | H1：信息会被封顶吗？ | 每个 area 画 I(N)：real vs shuffle | ε_real、ε_shuf、Δε、R(N) + CI | Must | E1 |
+| **E3** | H2：running 是哪种 noise？ | 3 种方法去掉 running，重做 E2 | R(30)、Δε 前后对比 | Must | E2 |
+| **E4** | 为什么 real 有时比 shuffle 好？ | noise covariance 的 PCA：noise 在 signal 方向上有多少 | 角度、variance ratio（前/后去 running） | Should | E2 |
+| **E5** | 换成真正的 decoder 结论一样吗？ | CV LDA（8-way + 相邻 pair），real / shuffle / 去 running | 方向（real − shuffle 的正负）和 E2 一致 | Should | E2 |
+| **E6** | H3：沿 hierarchy 有变化吗？ | 汇总 E2/E3 per area | Spearman ρ + 差值 CI | Should | E3 |
+| **E7** | 结论对设置敏感吗？ | 改一个设置重跑 E2 | 结论是否不变 | Could | E2 |
+| **E8** | 为什么 Xinyu 的 V1 是 1.67，我们是 1.24？ | 一次只改一个设置 | 哪个设置影响最大 | Could | E0 |
+| **E9** | 换别的小鼠还成立吗？ | 同一 pipeline 跑 32 个 BO1.1 sessions | across-session 统计（n = 小鼠） | Gated：等老师同意 | E2–E3 |
+
+### E0 — 数据 + 复现（gate）
+- `load_allen.py` 应输出 970 good units，per-area units / valid trials 和 CLAUDE.md 的表一致。
+- `analysis_allen.py`（seed 0）的数字和 `results/smoke_test/res_allen.json` 对比：Fisher 部分相对误差 < 1e-6；decoding 允许 sklearn 版本差异（< 0.01）。
+- 对不上 → 先停，查原因再往下。
+
+### E1 — 模拟检查 estimator（gate）
+- **模拟数据**（以 VISp 和 LP 为模板，最少和最多 units 的两个代表）：
+  - 每个 condition 的平均反应 = 真实 condition means；noise = 真实 residual covariance（shrinkage 保证可逆）；
+  - 每个相邻 direction pair 加一个 information-limiting 成分 `ε·Δμ Δμᵀ` → 真值 `1/d′²(N) = 1/d′²₀(N) + ε`，每个 subset 都能精确算出来；
+  - trial 数和真实一样（每个 condition ~15，扣掉 invalid）。
+  - ε 取 {0, 0.002, 0.005, 0.01}（覆盖 smoke-test 的范围）。
+- **测什么**：
+  1. bias-corrected vs naive vs CV-LDA d′² 的相对 bias，随 N 变化；
+  2. 拟合 ε 的两种方法：`1/I = a/N + ε` 的 linear regression vs `I = N/(a+εN)` 的 nonlinear fit（N ≥ 10）；
+  3. CI 方法的 coverage：stratified grouped jackknife over trials（20 folds）vs trial bootstrap
+     （bootstrap 会产生重复 trials，可能破坏 bias correction——要验证）；
+  4. ε = 0 时说"ε > 0"的 false-positive rate；各个 ε 下的 power。
+- **决定**：N_max = |relative bias| < 10% 的最大 N；选 coverage 最接近 95% 的 CI 方法和 bias 最小的拟合方法。
+  如果 power 太低（smoke-test 大小的 ε 检出率 < 50%），主指标改为 R(N) 的下降，不以 ε 做结论。
+
+### E2 — 主实验：I(N) 曲线（H1）
+- N grid：5, 10, 15, 20, 30, 40, 50, 60, 80, 100（≤ min(units, N_max)）；每个 N 抽 50 个 random subsets。
+- 修掉 smoke test 的问题：
+  1. N = 全部 units 时，所有 "random subset" 都是同一组 neurons → SD = 0 → 拟合权重 1/1e-3，最后一个点主导了 ε。
+  2. 不同 subsets 共用 neurons，SD 不是 SE → CI 改用 E1 选出的 trial 重采样方法。
+- 产出：每个 area 的 ε_real、ε_shuf、Δε、a、R(10)、R(30)、R(N_max)、crossing point N*（R = 1 的地方，如果有），都带 95% CI。
+
+### E3 — running（H2）
+| 方法 | 做法 | 去掉的是什么 |
+|---|---|---|
+| R1 additive regression（现在的） | residual 对 speed 做 linear regression，减掉 | 跟 speed 线性相关的部分 |
+| R2 shared gain model（Goris 2014 / Lin 2015 affine） | 每个 trial 估一个共享 gain + offset（用**其他** neurons 估，leave-one-out），减掉 | 所有 shared gain（不管是不是 running 引起的） |
+| R3 stationary-only（Rumyantsev 2020 做法） | 只用 speed < 1 cm/s 的 trials | 直接不要 running trials（trials 会变少） |
+- 每种方法重做 E2 的 R(30) 和 Δε；另外报告 speed 能解释多少 shared variance。
+- R3 能不能做取决于 stationary trials 够不够（E0 会给出比例）；不够就只做 R1、R2。
+
+### E4 — noise geometry（PCA）
+- 对 noise covariance 做 PCA：PC1 和 signal 方向（Δμ）的夹角；PC1 和 gain 方向（μ）的夹角；
+  signal 方向上的 noise variance：real vs 只保留对角（= shuffle）。
+- 去 running 前后各算一次 → 解释"running gain 不在 signal 方向上，所以不伤信息"。
+
+### E5 — decoder 一致性检查
+- 5-fold CV LDA（shrinkage），8-way direction 和相邻 pair，N = 10, 30, N_max；real / shuffle / 去 running。
+- 只要求 real − shuffle 的正负和 E2 一致；数值不必一样（CV decoder 在 N 大时有 overfitting，会自己"饱和"，所以不用它拟合 ε）。
+
+### E6 — hierarchy
+- Hierarchy 顺序用 Siegle et al. 2021 的 hierarchy score（数值写 paper 前要核对原文）。
+- 单 session 只有 7 个 area → 只做描述 + 差值 CI；E9 获批才做统计检验。
+
+### E7 — 敏感性（一次改一个）
+| 改什么 | 为什么 |
 |---|---|
-| Curve fitting（Lab 3，`curve_fit`） | 拟合 I(N) = N/(a+εN)；tuning curve（von Mises） |
-| Population decoding（Lab 5） | linear decoder d′²、CV LDA、population vector decoder |
-| PCA（Lab 9） | noise PCA：共享 noise 的主轴是不是 gain 轴 |
-| Regression | 去掉 running；1/R 对 N 的直线 |
-| Shuffle control | within-condition shuffle（独立神经元的 baseline） |
+| 只用一个 TF（2 Hz） | TF 当 nuisance 会不会让 noise 变"脏" |
+| window 0.05–0.5 s | onset response vs 整个 2 s |
+| 90° pair（而不是 45°） | Lin 2015：shared noise 在某些角度更有害 |
+| QC 关掉（Lab 9 默认，2073 units） | 和课上设置一致 |
+| 去掉 slow drift（trial index regression） | 慢漂移也会造成 correlation |
 
-## 7. 图（talk 和 paper 共用）
+### E8 — 对齐 Xinyu 的 1.67
+- 只看 VISp，N = 30，一次改一个：naive vs bias-corrected、只要 responsive units、window、分不分 TF、pair 定义、QC、固定 subset。
+- 最好先拿到她的代码/设置；拿不到就扫这几个因素，报告哪个能把 1.24 推到 1.67。
 
-| 图 | 内容 |
-|---|---|
-| Fig 1 | 设定：area 位置、gratings、"real vs shuffle" 示意图、一个例子 tuning curve |
-| Fig 2 | Q1：VISp 的 I_real(N)、I_ind(N)；所有 area 的 1/R(N) 直线 |
-| Fig 3 | Q2：running 去除前后 intercept / slope；noise 几何（gain 轴 vs signal 轴） |
-| Fig 4 | Q3：各 area 的 slope ± CI（E4 有的话用跨 session） |
+### E9 — 多 session（等老师同意）
+- 32 个 brain_observatory_1.1 sessions 都有同样的 drifting gratings。default QC 下 ≥ 30 units 的 session 数：
 
-## 8. 已知风险
+| LGd | VISp | VISl | VISrl | VISal | VISpm | VISam | LP |
+|---|---|---|---|---|---|---|---|
+| 14 | 30 | 19 | 25 | 22 | 12 | 25 | 16 |
 
-- N 和 trial 数接近时 Fisher 估计不稳：每个方向对只有约 150 trials，N = 100 时 ν − N − 1 ≈ 40。E1 决定 N_max。
-- 单 session 只有 34–146 个 units：ε 的 CI 会很宽。所以主指标用 slope，不用 I∞。
-- stationary-only 每个 condition 约 7 trials，只够 N ≲ 30。所以 E3 主要用 regression / gain model，④ 只作补充。
+- 下载 ≈ 32 × 2.5 GB ≈ 80 GB。每个 session 跑 E2 + E3（R1），across-session 用 Wilcoxon signed-rank（Δε、R(30) − 1），hierarchy 用 mixed model 或 Spearman。
 
-## 9. 需要 K / Nellie 决定
+## 4. Figure 计划（paper ≤ 5 页，talk 同一套图）
 
-1. E4 用不用 32 个 session（老师还没回邮件）？
-2. 截止日期：talk 哪天？paper 哪天交？
-3. 和 Nellie 怎么分工？
+| Fig | 内容 | 来自 |
+|---|---|---|
+| 1 | 问题 + 方法：areas、gratings、"noise 沿 signal 方向 vs 不沿"示意、real vs shuffle 示意 | 示意 + E0 |
+| 2 | I(N) 曲线 real / shuffle（每 area 一个小 panel）+ R(N) | E2 |
+| 3 | running：R(30) 和 Δε 在 R1/R2/R3 前后对比 + signal 方向上的 noise variance | E3, E4 |
+| 4 | 沿 hierarchy 的 Δε、R(30)（± CI） | E6（E9 若获批） |
+| Methods 小图/表 | E1 的 estimator bias vs N、ε recovery | E1 |
+
+## 5. Talk 大纲（10 min，QDAFI）
+
+| 段 | 时间 | 内容 |
+|---|---|---|
+| Q | 1 min | 神经元越多，信息就越多吗？ |
+| 背景 | 1.5 min | noise 的方向为什么重要（一张示意图） |
+| D | 1.5 min | 数据、real vs shuffle、d′² |
+| A | 1 min | "如果 noise 会封顶，那么 real 曲线弯、shuffle 直" |
+| F | 4 min | Fig 2、3、4 |
+| I | 1 min | 结论 + 局限（N 小、单 session、I∞ 只是外推） |
+
+## 6. 自动化
+- 每个实验一个脚本（`src/nds/eX_*.py`）+ 一个 sbatch；结果写 `results/eX_*/` 的 JSON；figure 脚本单独。
+- 进度和结果表写在 `STATUS.md`（每个实验跑完自动追加）。

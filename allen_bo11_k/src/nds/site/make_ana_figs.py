@@ -692,6 +692,6 @@ if __name__ == '__main__':
             nf.write_text(json.dumps({**json.loads(nf.read_text()), **NUM}, indent=1, default=float))
         sys.exit()
     mechanism(); validation(); gainmodel(); fan_fig(); sq2c()
-    Rl = real_load(); sq2(Rl); sq2b(Rl); sq2a(Rl); key_c(Rl)
+    Rl = real_load(); sq2(Rl); sq3_decomp(Rl); sq2b(Rl); sq2a(Rl); key_c(Rl)
     (OUT / 'ana_numbers.json').write_text(json.dumps(NUM, indent=1, default=float))
     print(json.dumps(NUM, indent=1, default=float)[:6000])

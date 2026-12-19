@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="247.28pt" height="191.84pt" viewBox="0 0 247.28 191.84" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-19T16:55:13.684022</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 191.84 
+L 247.28 191.84 
+L 247.28 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 19.76 172.08 
+L 241.52 172.08 
+L 241.52 5.76 
+L 19.76 5.76 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 111.98341 125.47422 
+C 122.341329 118.747709 131.671921 111.364964 137.920232 104.951948 
+C 144.168543 98.538932 146.824426 93.619241 145.302953 91.276378 
+C 143.78148 88.933515 138.206873 89.358766 129.806875 92.458474 
+C 121.406876 95.558181 110.867309 101.079269 100.50939 107.80578 
+C 90.151471 114.532291 80.820879 121.915036 74.572568 128.328052 
+C 68.324257 134.741068 65.668374 139.660759 67.189847 142.003622 
+C 68.71132 144.346485 74.285927 143.921234 82.685925 140.821526 
+C 91.085924 137.721819 101.625491 132.200731 111.98341 125.47422 
+z
+" clip-path="url(#pca3bdfeedf)" style="fill: #0d6b66; opacity: 0.22; stroke: #0d6b66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 158.55301 105.51582 
+C 168.910929 98.789309 178.241521 91.406564 184.489832 84.993548 
+C 190.738143 78.580532 193.394026 73.660841 191.872553 71.317978 
+C 190.35108 68.975115 184.776473 69.400366 176.376475 72.500074 
+C 167.976476 75.599781 157.436909 81.120869 147.07899 87.84738 
+C 136.721071 94.573891 127.390479 101.956636 121.142168 108.369652 
+C 114.893857 114.782668 112.237974 119.702359 113.759447 122.045222 
+C 115.28092 124.388085 120.855527 123.962834 129.255525 120.863126 
+C 137.655524 117.763419 148.195091 112.242331 158.55301 105.51582 
+z
+" clip-path="url(#pca3bdfeedf)" style="fill: #bf6410; opacity: 0.22; stroke: #bf6410; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="text_1">
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #15222b" x="130.64" y="183.677656" transform="rotate(-0 130.64 183.677656)">neuron 1</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="text_2">
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #15222b" x="13.357656" y="88.92" transform="rotate(-90 13.357656 88.92)">neuron 2</text>
+    </g>
+   </g>
+   <g id="line2d_1">
+    <path d="M 19.76 172.08 
+L 230.432 36.8064 
+" clip-path="url(#pca3bdfeedf)" style="fill: none; stroke-dasharray: 4,4; stroke-dashoffset: 0; stroke: #56666f"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 19.76 172.08 
+L 19.76 5.76 
+" style="fill: none; stroke: #56666f; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 19.76 172.08 
+L 241.52 172.08 
+" style="fill: none; stroke: #56666f; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #56666f" x="232.6496" y="25.7184" transform="rotate(-0 232.6496 25.7184)">gain direction</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0d6b66" x="55.2416" y="152.1216" transform="rotate(-0 55.2416 152.1216)">stimulus A</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #bf6410" x="161.6864" y="125.5104" transform="rotate(-0 161.6864 125.5104)">stimulus B</text>
+   </g>
+   <g id="patch_7">
+    <path d="M 109.209516 114.789473 
+Q 129.531056 106.660858 147.568845 99.445742 
+" style="fill: none; stroke: #b4432f; stroke-width: 2.2; stroke-linecap: round"/>
+    <path d="M 143.112156 99.074351 
+L 147.568845 99.445742 
+L 144.597719 102.788258 
+z
+" style="fill: #b4432f; stroke: #b4432f; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_6">
+    <!-- $\Delta$ -->
+    <g style="fill: #b4432f" transform="translate(121.7696 97.7904)">
+     <text>
+      <tspan x="0" y="-0.515625" style="font-size: 13px; font-family: 'DejaVu Sans'; fill: #b4432f">Δ</tspan>
+     </text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pca3bdfeedf">
+   <rect x="19.76" y="5.76" width="221.76" height="166.32"/>
+  </clipPath>
+ </defs>
+</svg>

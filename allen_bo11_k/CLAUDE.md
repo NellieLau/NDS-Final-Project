@@ -131,3 +131,19 @@ nds_final/
 ```
 
 工作习惯：每个分析决定（window、QC、estimator、拟合方法）都在 `notes/decisions.md` 记一行；大计算用 `sbatch`；结果存 JSON + 生成 figure 的脚本分开。
+
+## 10. 当前代码与结果（2026-12-19 清理后）
+
+清理前的完整状态在 git commit `503bf16`（smoke test、stage-0 复现、旧模板、A/B/C 对比页、日志都在那里）。上面 §5/§8 提到的 `src/smoke_test/` 已删除。
+
+| 步骤 | 代码 | 输出 |
+|---|---|---|
+| 数据 | `src/nds/download_allen.sbatch`, `src/saturation/load_allen.py`, `run_session.sbatch` | `results/saturation/dg_<sid>.npz` |
+| 饱和基线（前置） | `src/saturation/saturation.py`, `summarize.py`, `sim_power.py`, `d2_sim.py` + `d2_summary.py` | `results/saturation/`, `results/d2/` |
+| 实验 A/B/C | `src/exp_factors/`（含 `common.py`）, `src/exp_merged/`, `src/exp_original/` | `results/exp_*` |
+| ĝ 可靠性、E1 校准 | `src/calib/` | `results/calib/` |
+| 机制 / 几何 | `src/mech/`（fan, fan_null, three_methods, plane, geom_eps） | `results/mech/` |
+| 页面数据 | `src/nds/site/make_results_data.py` → `make_fig_data.py` → `add_three_data.py` | `src/nds/site/main_data.json` |
+| 图 | `src/nds/site/make_site_figs.py`（前置、SQ1、示意、补充）, `make_ana_figs.py`（A、SQ2、SQ3；还读 Nellie 仓库 `allen_bo11_k/results/prof`） | `docs/site/figs/*.png/svg/pdf`, `ana_numbers.json` |
+| 页面 | `src/nds/site/build_plan_page.py` + `plan_v3_template.html`（中）/ `plan_v3_en_template.html`（英） | `docs/site/nds_plan.html`, `nds_plan_en.html` |
+| 论文 SQ3 c（Typst） | `notes/typst_sq3c_prompt.md` | — |

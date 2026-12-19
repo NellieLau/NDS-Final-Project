@@ -1,8 +1,8 @@
-"""Across-session summary (TORCH_PROMPT step 4), same logic as make_fig.py, plus the checks from the review.
+"""Across-session summary (table B2 + fig_invI_vs_invN.png), plus the checks from the review.
 Usage (from results/saturation): python -I summarize.py [min_units=30]
 Writes table_B2.md / table_B2.csv / fig_invI_vs_invN.png in the current directory.
 
-Main (make_fig.py logic, restricted to areas with N >= min_units):
+Main (restricted to areas with N >= min_units):
   q = intercept/slope of 1/I vs 1/N (= 1/n_half), one-sided t-test q > 0 across sessions per area,
   pooled sign test over all area x session, real / shuffle at max N, masked lin extrapolation error.
 Extra controls (review 2026-12-13, no method change):

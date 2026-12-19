@@ -1,7 +1,6 @@
-"""Draw every figure of the plan / comparison pages with matplotlib (PNG only).
+"""Draw the prerequisite, SQ1, schematic and supplement figures of the plan pages with matplotlib (PNG/SVG/PDF).
 Usage: .venv/bin/python -I src/nds/site/make_site_figs.py [out_dir=docs/site/figs]
-Inputs: src/nds/site/main_data.json (plan pages), src/nds/site/results_abc.json (comparison pages).
-Ports the former inline-SVG charts (charts.js + page templates) one to one; labels in English, math via mathtext.
+Inputs: src/nds/site/main_data.json (built by add_three_data.py), results/mech/plane/plane_*.json (SQ1 d-e).
 """
 import json, os, sys
 from pathlib import Path
@@ -15,7 +14,6 @@ HERE = Path(__file__).resolve().parent
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else 'docs/site/figs')
 OUT.mkdir(parents=True, exist_ok=True)
 D = json.loads((HERE / 'main_data.json').read_text())
-ABC = json.loads((HERE / 'results_abc.json').read_text())
 
 INK, MU, LINE, SOFT = '#15222b', '#56666f', '#d3dcdf', '#e7efed'
 V1C, PMC, AMC, RED = '#0d6b66', '#6a4fc0', '#bf6410', '#b4432f'
@@ -122,43 +120,6 @@ def howdrawn():
     panel(a2, 'b', r'$N/I$ against $N$')
     fig.tight_layout(w_pad=2.5)
     save(fig, 'howdrawn_ab')
-
-    rng = np.random.default_rng(11)
-    muA, muB = np.array([3.1, 1.15]), np.array([1.2, 3.0])
-    mm = (muA + muB) / 2
-    s = np.arange(140) % 2
-    g = 1 + 0.22 * rng.standard_normal(140)
-    e = 0.17 * rng.standard_normal((140, 2))
-    mu = np.where(s[:, None] == 1, muB, muA)
-    X = g[:, None] * mu + e
-    maps = [X, X - (g[:, None] - 1) * mm, X / g[:, None]]
-    titles = ['Raw: gain pushes along each mean', 'Subtract one fixed vector', r'$\div\,\hat g$, or subtract $k_i\,\mu_i(s)\,\hat g$']
-    fig, axs = plt.subplots(1, 3, figsize=(10.2, 3.2))
-    for j, (ax, Z, ttl) in enumerate(zip(axs, maps, titles)):
-        ax.grid(False); ax.set_xticks([]); ax.set_yticks([])
-        ax.set_xlim(0, 5); ax.set_ylim(-0.9, 5)
-        ax.set_xlabel('neuron 1 response'); ax.set_ylabel('neuron 2 response')
-        def ray(m, col):
-            t = min(5 / m[0], 5 / m[1]); ax.plot([0, m[0] * t], [0, m[1] * t], ls=(0, (5, 4)), color=col, lw=1.3)
-        if j == 0:
-            ray(muA, AMC); ray(muB, PMC)
-            ax.text(4.9, -0.65, 'each stimulus has its own gain line', ha='right', color=MU, fontsize=9)
-        elif j == 1:
-            ray(mm, MU)
-            d = (muA - muB) / 2
-            ax.plot([muA[0] + 1.1 * d[0], muB[0] - 1.1 * d[0]], [muA[1] + 1.1 * d[1], muB[1] - 1.1 * d[1]], ls=(0, (1.5, 3.5)), color=INK, lw=1.3)
-            ax.text(0.15, 4.7, r'fixed direction $\beta$ (dashed)', ha='left', color=MU, fontsize=9)
-            ax.text(4.9, -0.65, 'stretch left along A–B = signal', ha='right', color=RED, fontsize=9)
-        else:
-            ax.text(4.9, -0.65, 'both round again', ha='right', color=MU, fontsize=9)
-        for k, col in [(0, AMC), (1, PMC)]:
-            ax.scatter(Z[s == k, 0], Z[s == k, 1], s=7, color=col, alpha=.6, lw=0)
-        for m, lab, col, off in [(muA, 'A', AMC, (8, -12)), (muB, 'B', PMC, (-14, 2))]:
-            ax.plot(*m, 'o', mfc='white', mec=INK, mew=1.8, ms=7)
-            ax.annotate(lab, m, off, textcoords='offset points', color=col, fontweight='bold')
-        panel(ax, 'cde'[j], ttl)
-    fig.tight_layout(w_pad=1.5)
-    save(fig, 'howdrawn_cde')
 
 
 # ---------------------------------------------------------------- F: baseline I(N) per area
@@ -431,90 +392,6 @@ def sq2():
 
 
 # ---------------------------------------------------------------- SQ2b: three ways to remove the gain
-def sq2b():
-    T = D['three']; nn = np.array(T['n'])
-    CR, CD, CS, CU = RED, PMC, V1C, MU
-    med = lambda v: float(np.median(v))
-    fig, axs = plt.subplots(2, 3, figsize=(11, 7.0))
-    ax = axs[0, 0]; sc = T['sim_curves']
-    ax.axhline(1, color=INK, lw=2); ax.plot(nn, sc['uncorr'], color=CU, lw=2)
-    for k, c in [('reg', CR), ('div', CD), ('sub', CS)]:
-        ax.plot(nn, sc[k + '_true'], color=c, lw=2.2); ax.plot(nn, sc[k + '_noisy'], color=c, lw=2.2, ls=(0, (6, 4)))
-    ax.text(11, 1.008, 'truth', fontsize=9.5)
-    for lab, y, c, dy in [('subtract', sc['sub_noisy'][12], CS, -0.035), ('divide', sc['div_true'][12], CD, 0.012),
-                          ('regress', sc['reg_true'][12], CR, 0.012), ('uncorrected', sc['uncorr'][12], CU, -0.035)]:
-        ax.text(22, y + dy, lab, color=c, fontweight='bold' if lab != 'uncorrected' else 'normal', fontsize=9.5)
-    ax.text(10.5, 0.565, r'solid = true $g$ · dashed = noisy $\hat g$', color=MU, fontsize=9)
-    ax.set_xlim(10, 35); ax.set_ylim(0.55, 1.06); ax.set_xticks([10, 20, 30]); ax.set_yticks([.6, .7, .8, .9, 1])
-    ax.yaxis.set_major_formatter(FuncFormatter(pc)); ax.set_xlabel('neurons $n$'); ax.set_ylabel(r'$I(n) / I_{\mathrm{truth}}(n)$')
-    panel(ax, 'a', 'Recovery of the information curve')
-
-    def strip(ax, cols, vals, meds=None, names=None):
-        for j, (c, v) in enumerate(zip(cols, vals)):
-            ax.scatter([j + jit(i) for i in range(len(v))], v, s=11, color=c, alpha=.6, lw=0)
-            m = med(v); ax.plot([j - .28, j + .28], [m, m], color=INK, lw=3)
-            if meds and meds[j] is not None:
-                ax.plot(j + .36, meds[j], 'D', mfc='white', mec=c, mew=1.8, ms=6)
-        ax.set_xticks(range(len(names))); ax.set_xticklabels(names, fontsize=9 if len(names) > 3 else 10); ax.grid(False, axis='x')
-        ax.set_xlim(-0.6, len(names) - 0.4)
-
-    ax = axs[0, 1]; sq = T['sim_q']
-    ax.axhline(med(sq['truth']), color=INK, ls=(0, (2, 3)), lw=1.2)
-    strip(ax, [INK, CU, CR, CD, CS], [sq['truth'], sq['uncorr'], sq['reg_noisy'], sq['div_noisy'], sq['sub_noisy']],
-          [None, None, med(sq['reg_true']), med(sq['div_true']), med(sq['sub_true'])], ['truth', 'uncorr.', 'regress', 'divide', 'subtract'])
-    ax.set_ylim(-3, 11); ax.set_yticks([0, 4, 8]); ax.set_ylabel(Q3)
-    ax.text(-0.5, 10.2, r'◇ = median with true $g$', color=MU, fontsize=9)
-    panel(ax, 'b', r'Saturation $q$ (noisy $\hat g$)')
-    ax = axs[0, 2]; ng = T['sim_ng']
-    ax.axhline(0, color=INK, lw=1.2)
-    strip(ax, [CR, CD, CS], [ng['reg'], ng['div'], ng['sub']], names=['regress', 'divide', 'subtract'])
-    for j, v in enumerate([ng['reg'], ng['div'], ng['sub']]):
-        m = med(v); ax.text(j, 8.8, '0.00' if abs(m) < 0.005 else ('+' if m >= 0 else '−') + f'{abs(m):.2f}', ha='center', fontweight='bold')
-    ax.set_ylim(-1.5, 9.5); ax.set_yticks([0, 2, 4, 6, 8]); ax.set_ylabel(r'$q - q_{\mathrm{truth}}$ $(\times 10^{-3})$')
-    panel(ax, 'c', 'Control: data with no gain')
-
-    ax = axs[1, 0]; rc = T['real_curves']
-    ax.axhline(1, color=INK, lw=1.2)
-    for k, c in [('reg', CR), ('div', CD), ('sub', CS)]:
-        ax.fill_between(nn, rc[k]['lo'], rc[k]['hi'], color=c, alpha=.15, lw=0); ax.plot(nn, rc[k]['med'], color=c, lw=2.4)
-    for lab, k, c, dy in [('subtract', 'sub', CS, 0.02), ('divide', 'div', CD, -0.045), ('regress', 'reg', CR, 0.02)]:
-        ax.text(34.6, rc[k]['med'][25] + dy, lab, ha='right', color=c, fontweight='bold', fontsize=9.5)
-    ax.set_xlim(10, 35); ax.set_ylim(0.95, 1.5); ax.set_xticks([10, 20, 30])
-    ax.set_yticks([1, 1.1, 1.2, 1.3, 1.4, 1.5]); ax.yaxis.set_major_formatter(FuncFormatter(lambda t, _: f'×{t:.1f}'))
-    ax.set_xlabel('neurons $n$'); ax.set_ylabel(r'$I_{\mathrm{corr}}(n) / I_{\mathrm{raw}}(n)$')
-    panel(ax, 'd', 'Information after correction')
-
-    def pstrip(ax, top, keys, lo, hi, ticks, ylab, ref, show_med):
-        cols = [CU, CR, CD, CS]
-        V = [np.array(T[top][k], dtype=float) for k in keys]
-        ax.axhline(0, color=MU, lw=1)
-        if ref is not None:
-            ax.axhline(ref, color=MU, lw=1, ls=(0, (4, 4)))
-        for i in range(len(V[0])):
-            ax.plot(range(len(V)), np.clip([v[i] for v in V], lo, hi), color=LINE, lw=1, zorder=1)
-        for j, v in enumerate(V):
-            inr = (v >= lo) & (v <= hi)
-            ax.scatter(np.full(inr.sum(), j), v[inr], s=11, color=cols[j], alpha=.75, lw=0, zorder=3)
-            if (~inr).any():
-                ax.scatter(np.full((~inr).sum(), j), np.clip(v[~inr], lo, hi), s=22, facecolor='white', edgecolor=cols[j], lw=1.3, zorder=3, clip_on=False)
-            m = med(v); ax.plot([j - .26, j + .26], [m, m], color=INK, lw=3, zorder=4)
-        meds = [med(v) for v in V]
-        names = ['raw', 'regress', 'divide', 'subtract']
-        ax.set_xticks(range(4)); ax.grid(False, axis='x')
-        ax.set_xticklabels([f'{n}\n{m:.2f}' for n, m in zip(names, meds)] if show_med else names)
-        ax.set_xlim(-0.5, 3.5); ax.set_ylim(lo, hi); ax.set_yticks(ticks); ax.set_ylabel(ylab)
-
-    pstrip(axs[1, 1], 'real_q', ['orig', 'reg', 'div', 'sub'], -8, 16, [-5, 0, 5, 10, 15], Q3, None, True)
-    panel(axs[1, 1], 'e', r'Saturation $q$ per mouse')
-    pstrip(axs[1, 2], 'fan', ['raw', 'reg', 'div', 'sub'], -0.6, 2.4, [0, 1, 2], 'fan (1 = full multiplicative)', 1, False)
-    panel(axs[1, 2], 'f', 'Fan on the signal axis')
-    fig.text(0.01, 1.0, 'Simulation (matched populations with / without gain; 30 template mice × 20 repetitions)', fontsize=10, color=MU, va='bottom')
-    fig.text(0.01, 0.495, 'Real V1, 30 mice (plan C pipeline)', fontsize=10, color=MU, va='bottom')
-    fig.tight_layout(h_pad=3.2, w_pad=2)
-    save(fig, 'sq2b')
-
-
-# ---------------------------------------------------------------- SQ3
 def sq3():
     G = D['fig']; c = G['cum']; x = np.array(c['x'])
     fig = plt.figure(figsize=(11.4, 3.9))
@@ -579,52 +456,5 @@ def key():
     save(fig, 'key')
 
 
-# ---------------------------------------------------------------- comparison page strips
-def strip_h(rows, lo, hi, ticks, xlab, name, w=5.6, notew=1.4, labw=0.9):
-    h = 0.42 * len(rows) + 0.9
-    fig, ax = plt.subplots(figsize=(w, h))
-    ax.grid(True, axis='x'); ax.grid(False, axis='y'); ax.spines['left'].set_visible(False)
-    ax.axvline(0, color=MU, lw=1)
-    for i, r in enumerate(rows):
-        y = -i; c = r.get('col') or MU
-        v = np.array(r['vals'], dtype=float)
-        jy = np.array([((k * 37) % 11) / 10 - 0.5 for k in range(len(v))]) * 0.4
-        inr = (v >= lo) & (v <= hi)
-        ax.scatter(v[inr], y + jy[inr], s=12, color=c, alpha=.5, lw=0)
-        if (~inr).any():
-            ax.scatter(np.clip(v[~inr], lo, hi), y + jy[~inr], s=20, facecolor='white', edgecolor=c, lw=1.2, clip_on=False)
-        if r.get('med') is not None:
-            ax.plot([r['med']] * 2, [y - .36, y + .36], color=INK, lw=3)
-        if r.get('note'):
-            ax.text(1.02, y, r['note'], transform=ax.get_yaxis_transform(), va='center', fontsize=9.5,
-                    color=INK if r.get('col') else MU, fontweight='bold' if r.get('col') else 'normal')
-    ax.set_yticks([-i for i in range(len(rows))]); ax.set_yticklabels([r['a'] for r in rows])
-    for t, r in zip(ax.get_yticklabels(), rows):
-        if r.get('col'):
-            t.set_color(r['col']); t.set_fontweight('bold')
-        else:
-            t.set_color(MU)
-    ax.tick_params(axis='y', length=0)
-    ax.set_xlim(lo, hi); ax.set_ylim(-len(rows) + 0.4, 0.6); ax.set_xticks(ticks); ax.set_xlabel(xlab)
-    save(fig, name)
-
-
-def cmp():
-    A = ABC
-    colr = lambda a: V1C if a == 'V1' else (PMC if a == 'PM' else None)
-    strip_h([{'a': r['a'], 'vals': r['vals'], 'med': r['med'], 'col': colr(r['a']), 'note': f"{r['pos']}/{r['n']}"} for r in A['base']],
-            -10, 10, [-10, -5, 0, 5, 10], Q3, 'cmp_base', w=4.6)
-    fp = lambda p: f'{p:.3f}' if p >= 0.001 else f'{p:.0e}'
-    strip_h([{'a': r['a'], 'vals': r['slope'], 'med': r['med'], 'col': colr(r['a']), 'note': f"{r['pos']} · p {fp(r['pw'])}"} for r in A['B']],
-            -8, 12, [-8, -4, 0, 4, 8, 12], r'slope of $1/R$ vs $N$ $(\times 10^{-3})$', 'cmp_slope', w=4.6)
-    EN = {'÷ ĝ（除法）': r'$\div\,\hat g$ (division)', 'ĝ 回归': r'regress $\hat g$', '跑速回归': 'regress speed', '慢漂移': 'slow drift',
-          '瞳孔回归': 'regress pupil', 'LGd 输入回归': 'regress LGd input'}
-    rows = [{'a': r'A · $\div\,\hat g$', 'vals': A['dA']['norm'], 'col': V1C}, {'a': 'A · stationary only', 'vals': A['dA']['stat'], 'col': V1C}]
-    rows += [{'a': 'C · ' + EN.get(c['f'], c['f']), 'vals': c['vals'], 'col': AMC} for c in A['C']]
-    for r in rows:
-        r['med'] = float(np.median(r['vals'])); r['note'] = f"{'+' if r['med'] > 0 else ''}{r['med']:.2f} ({len(r['vals'])} mice)"
-    strip_h(rows, -8, 8, [-8, -4, 0, 4, 8], r'$\Delta q = q(\mathrm{after\ removal}) - q(\mathrm{raw})$, $\times 10^{-3}$;  < 0 = weaker saturation', 'cmp_remove', w=7.4)
-
-
 if __name__ == '__main__':
-    gain_schematic(); power(); howdrawn(); fig2(); nhalf(); sq1(); sq1_plane(); sq2(); sq2b(); sq3(); key(); cmp()
+    gain_schematic(); power(); howdrawn(); fig2(); nhalf(); sq1(); sq1_plane(); sq2(); sq3(); key()
