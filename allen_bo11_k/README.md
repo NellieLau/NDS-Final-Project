@@ -16,6 +16,7 @@ This folder is K's half of the NDS final project, merged with Nellie's H1–H3. 
 | `docs/site/` | Built English pages (`nds_plan_en.html`, `nds_abc_compare_en.html`) and their figures; every number quoted on the page is in `docs/site/figs/ana_numbers.json` |
 | `results/*/REPORT.md` | One report per analysis (Chinese, with tables) |
 | `src/prof/`, `results/prof/` | Gain-correction analysis (2026-12-14, English): professor's simulation, alignment, modulation models, neuron-specific division, stimulus-dependent subtraction, fair 2×2, label audit. Start at [`results/prof/REPORT.md`](results/prof/REPORT.md) |
+| `src/state/`, `results/state/` | **Exploratory extension (2026-12-19), not part of the submitted result.** Does shared state change V1 coding beyond the fitted heterogeneous gain? Held-out encoding (MIX vs extra stimulus × state terms), within/cross-state and state-aware decoding, feature interaction, matched gain-only simulations with positive controls; design frozen after a 2-mouse pilot, post hoc checks labelled. Start at [`results/state/RESULTS.md`](results/state/RESULTS.md) |
 | `dl_one.sh`, `run_session.sh` | Resumable download + extraction of one BO1.1 session; per-session reproduction / simulation / alignment runner |
 | `logs/` | Slurm logs |
 
