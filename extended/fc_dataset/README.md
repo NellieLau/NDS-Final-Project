@@ -187,7 +187,7 @@ NDS-final-project/
 │   ├── final_research_report.md  FINAL report (frozen H1–H3): evidence table, statistics, established vs not
 │   ├── proposal_v2.md          8-mouse write-up (findings F1–F6, κ law, calcium comparison)
 │   └── proposal_v1.md          2-mouse pilot (historical)
-├── references/                 course guidance; professor's recommended-paper notes (docx)  [now ../references/]
+├── references/                 course guidance; course dataset/method notes  [now ../references/]
 ├── src/                        all analysis code (see table below)
 ├── results/                    every number in the reports (CSV/TXT, ~170 MB)
 ├── figures/                    paper figures (PNG); final/ = final-report figures F1–F4; archive_v0_2mice/ = pilot figures

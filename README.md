@@ -104,7 +104,7 @@ allen_bo11_k/              SUBMITTED analysis (BO1.1, 30 V1 mice); run scripts f
 extended/                  NOT part of the submission (see extended/README.md)
   lean_proofs/               Lean 4 proofs: gain-normalization criterion, skewness criterion (subtract vs divide)
   fc_dataset/                earlier work: Functional Connectivity sessions (H1-H3), Rumyantsev reanalysis, orthogonality
-  references/                course guidance and reading notes
+  references/                course guidance and dataset/method notes
 ```
 
 ## Extended material

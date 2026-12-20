@@ -6,7 +6,7 @@ The submitted analysis is the BO1.1 V1 gain-correction study in [`../allen_bo11_
 |---|---|---|
 | [`lean_proofs/`](lean_proofs/README.md) | Lean 4 + Mathlib proofs plus a human-readable proof. **GainNormalization:** one scalar gain normalization is optimal for every gain estimate iff coupling is uniform on signal-carrying neurons. **SkewCriterion:** at noise exponent α = 3/2, oracle subtraction leaves no more noise than oracle division when the gain is not right-skewed. | Formal backing for two design choices: a neuron-specific correction, and subtraction vs division. Compiles with no `sorry`; the stated modeling assumptions apply. |
 | [`fc_dataset/`](fc_dataset/README.md) | **Earlier, exploratory work on different recordings.** Allen Visual Coding Neuropixels *functional-connectivity* sessions (8 mice + 6 validation mice), hypotheses H1–H3 ("ceiling or tax"), the κ law, a reanalysis of Rumyantsev et al. (2020) two-photon data (a separate dataset, Zenodo 12522419), and a pre-registered orthogonality analysis (2026-12-13). | Scope and methods came before the BO1.1 study. H1 (the dominant noise mode is the brain-wide gain) was later confirmed on BO1.1 V1. The BO1.1 corrections were **not** applied to these mice, and these results are not used as replication. |
-| [`references/`](references/) | Course project guidance, the course dataset/method notes, and the professor's recommended-paper QDAFI notes (Chinese, .docx). | Background only. |
+| [`references/`](references/) | Course project guidance and the course dataset/method notes. | Background only. |
 
 ## `fc_dataset/` in brief
 
@@ -35,6 +35,6 @@ These scripts read the submitted pipeline's inputs by relative path, so they liv
 - **K's earlier plans:**
   - Plan A (`src/exp_merged/`) and Plan B (`src/exp_original/`);
   - the smoke test and stage 0 reproduction;
-  - the mechanism ("fan") analysis, `src/mech/` and `results/mech/` (report in Chinese);
+  - the mechanism ("fan") analysis, `src/mech/` and `results/mech/`;
   - the web-page sources, `src/nds/site/` and `docs/site/`.
 - Plan C (`src/exp_factors/`) and the calibration (`src/calib/`) are **inputs** to the submitted analysis.

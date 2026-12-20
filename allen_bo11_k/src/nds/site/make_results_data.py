@@ -45,8 +45,8 @@ for a in areas:
 # ---- C: factors (main set, V1)
 e = pd.read_csv(R + 'exp_factors/per_mouse_effects.csv')
 out['C'] = []
-for setname, f, name in [(None, 'gain', '÷ ĝ（除法）'), (None, 'gainreg', 'ĝ 回归'), (None, 'speed', '跑速回归'),
-                         (None, 'drift', '慢漂移'), ('pupil', 'pupil', '瞳孔回归'), ('lgd', 'lgd', 'LGd 输入回归')]:
+for setname, f, name in [(None, 'gain', '÷ ĝ (division)'), (None, 'gainreg', 'ĝ regression'), (None, 'speed', 'speed regression'),
+                         (None, 'drift', 'slow drift'), ('pupil', 'pupil', 'pupil regression'), ('lgd', 'lgd', 'LGd input regression')]:
     x = e[(e.factor == f) & (e.set.isna() if setname is None else e.set == setname)]
     out['C'].append({'f': name, 'vals': (x.total * 1e3).round(3).tolist(), 'med': round(x.total.median() * 1e3, 3),
                      'null': round(x.null.median() * 1e3, 3), 'n': len(x), 'p': float(wilcoxon(x.total).pvalue)})

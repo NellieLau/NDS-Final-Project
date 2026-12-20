@@ -150,7 +150,7 @@ e3 = lambda v: '—' if not np.isfinite(v) else f'{v * 1e3:+.2f}'
 pv = lambda v: '—' if not np.isfinite(v) else (f'{v:.3f}' if v >= .001 else '<0.001')
 pc = lambda v: '—' if not np.isfinite(v) else f'{v * 100:+.0f}%'
 def md_table(T):
-    L = ['| 因素 | n 鼠 | total Δq | p (total ≠ 0, Holm) | null Δq | p (total vs null, Holm) | unique Δq | p (unique ≠ 0, Holm) | Δσ²∥ total | Δσ²∥ null | p (σ²∥ vs null) |', '|---|---|---|---|---|---|---|---|---|---|---|']
+    L = ['| factor | n mice | total Δq | p (total ≠ 0, Holm) | null Δq | p (total vs null, Holm) | unique Δq | p (unique ≠ 0, Holm) | Δσ²∥ total | Δσ²∥ null | p (σ²∥ vs null) |', '|---|---|---|---|---|---|---|---|---|---|---|']
     for r in T.itertuples():
         L.append(f'| {LAB[r.factor]} | {r.n} | {e3(r.total)} | {pv(r.p_total0_holm)} | {e3(r.null)} | {pv(r.p_vs_null_holm)} | {e3(r.unique)} | {pv(r.p_unique_holm)} | {pc(r.sig_total)} | {pc(r.sig_null)} | {pv(r.p_sig)} |')
     return '\n'.join(L)
@@ -159,54 +159,54 @@ T_rank = Tm[Tm.factor != 'gainreg'].sort_values('unique')
 ncov = len(cov)
 v1s = set(main)
 cov['V1'] = cov.session.astype(str).isin(v1s)
-L = ['# Agent C · 多因素拆解：哪个因素解释了 V1 的信息饱和', '',
-     '饱和指标和 `src/saturation/saturation.py` 相同：40 个条件合并估 Σ、Kanitscheider 去偏、400 种神经元加入顺序，q = 截距/斜率（1/I 对 1/N，n ≥ 10）。同一只鼠的所有版本共用同一组加入顺序，所以 Δq 是配对比较。Δq < 0 表示去掉该因素后饱和变弱。', '',
-     '数值单位：Δq 为 ×1e-3；表中给的是跨鼠中位数；p 值来自跨鼠 Wilcoxon 符号秩检验（双侧），并对同一表内的因素做 Holm 校正。', '',
-     '## 1. 瞳孔和眼动覆盖', '',
-     f'BO1.1 共 {ncov} 个 session：有 eye tracking 的 {int(cov.has_eye_tracking.sum())} 个，有瞳孔的 {int(cov.has_pupil.sum())} 个，有 gaze 的 {int(cov.has_gaze.sum())} 个。V1 ≥ 30 的 {int(cov.V1.sum())} 个 session 中，有瞳孔的 {int((cov.V1 & cov.has_pupil).sum())} 个。全窗口重算的计数和 dg npz 一致：{int(cov.full_window_matches.sum())}/{ncov}。', '',
-     '| session | V1 | eye tracking | 瞳孔 | gaze | 瞳孔缺失比例 |', '|---|---|---|---|---|---|']
+L = ['# Agent C · Multi-factor decomposition: which factor explains V1 information saturation', '',
+     'The saturation metric is the same as in `src/saturation/saturation.py`: Σ pooled over the 40 conditions, Kanitscheider bias correction, 400 neuron-addition orders, q = intercept/slope (1/I vs 1/N, n ≥ 10). All versions of the same mouse share the same set of addition orders, so Δq is a paired comparison. Δq < 0 means saturation becomes weaker after the factor is removed.', '',
+     'Units: Δq is in ×1e-3; tables give medians across mice; p values are from two-sided Wilcoxon signed-rank tests across mice, Holm-corrected across the factors within each table.', '',
+     '## 1. Pupil and eye-tracking coverage', '',
+     f'BO1.1 has {ncov} sessions in total: {int(cov.has_eye_tracking.sum())} with eye tracking, {int(cov.has_pupil.sum())} with pupil, {int(cov.has_gaze.sum())} with gaze. Of the {int(cov.V1.sum())} sessions with V1 ≥ 30, {int((cov.V1 & cov.has_pupil).sum())} have pupil. Counts recomputed over the full window match the dg npz: {int(cov.full_window_matches.sum())}/{ncov}.', '',
+     '| session | V1 | eye tracking | pupil | gaze | pupil missing fraction |', '|---|---|---|---|---|---|']
 for r in cov.sort_values('session').itertuples():
     L.append(f"| {r.session} | {'✓' if r.V1 else ''} | {'✓' if r.has_eye_tracking else '—'} | {'✓' if r.has_pupil else '—'} | {'✓' if r.has_gaze else '—'} | {'' if not r.has_pupil or not np.isfinite(getattr(r, 'pupil_nan_frac', np.nan)) else f'{r.pupil_nan_frac:.0%}'} |")
-L += ['', '## 2. 饱和指标本身的水平', '',
-      f'V1 {len(lev)} 只鼠（中位数，×1e-3）：原始 q {e3(lev.orig.median())}；去掉 gain、跑速、漂移三者后 q {e3(lev.all_removed.median())}；原始数据 shuffle 后 q {e3(lev.shuffle.median())}；三者都去掉后再 shuffle 的 q {e3(lev.all_removed_shuffle.median())}。gain 参照：非视觉区 {int((lev.ref == "nonvisual").sum())} 只，退回 V1 以外视觉区的 {int((lev.ref == "outside").sum())} 只。', '',
-      '注意：只改变加入顺序的随机种子，同一份数据的 q 就会在约 ±1e-3 内变动（试跑中 715093703 的 q 在 0.0018–0.0039 之间）。所以这里只解读配对的 Δq，不解读绝对的 q。', '',
-      '## 3. 主排名：全部 V1 鼠（gain、跑速、漂移）', '',
+L += ['', '## 2. Level of the saturation metric itself', '',
+      f'V1, {len(lev)} mice (median, ×1e-3): original q {e3(lev.orig.median())}; q after removing all three of gain, speed and drift {e3(lev.all_removed.median())}; q of the shuffled original data {e3(lev.shuffle.median())}; q after removing all three and then shuffling {e3(lev.all_removed_shuffle.median())}. Gain reference: non-visual areas in {int((lev.ref == "nonvisual").sum())} mice, fallback to visual areas outside V1 in {int((lev.ref == "outside").sum())} mice.', '',
+      'Note: changing only the random seed of the addition orders moves q of the same data by about ±1e-3 (in a trial run, q of 715093703 ranged over 0.0018–0.0039). So only the paired Δq is interpreted here, not the absolute q.', '',
+      '## 3. Main ranking: all V1 mice (gain, speed, drift)', '',
       md_table(Tm), '',
-      '- **total**：只去掉该因素。**unique**：先去掉其他因素，再去掉它带来的额外变化。**null**：把该因素在 trial 时间轴上循环平移 5 次的平均。',
-      '- **slow drift 的 null 也偏保守**：t0 循环平移后，样条仍然是时间的平滑函数，仍能去掉一部分真实的漂移，所以漂移的 null 接近它的 total。漂移的效应以 "total − null" 为准，量很小。',
-      '- **gain ÷ ĝ 的 null 有偏**：除以一个错位的 ĝ 会注入乘性噪声，本身就会让 q 升高。所以 gain 的检验以 "Δq vs 0" 和回归版 **gain (regress)** 作为对照（回归版的 null 不注入噪声）。', '',
+      '- **total**: only this factor removed. **unique**: the additional change from removing it after the other factors have been removed. **null**: mean over 5 circular shifts of the factor along the trial time axis.',
+      '- **The slow-drift null is also conservative**: after a circular shift of t0, the spline is still a smooth function of time and can still remove part of the real drift, so the drift null is close to its total. Read the drift effect as "total − null"; it is small.',
+      '- **The gain ÷ ĝ null is biased**: dividing by a misaligned ĝ injects multiplicative noise, which by itself raises q. So gain is tested by "Δq vs 0", with the regression version **gain (regress)** as the control (the regression null injects no noise).', '',
       '![Δq](fig_factor_dq.png)', '',
-      '## 4. 子集（不进主排名）', '',
-      f'### LGd 输入（{int(Tl.n.max()) if len(Tl) else 0} 只鼠，V1 和 LGd 都 ≥ 30 个有效 unit）', '', md_table(Tl) if len(Tl) else '无', '']
+      '## 4. Subsets (not in the main ranking)', '',
+      f'### LGd input ({int(Tl.n.max()) if len(Tl) else 0} mice, both V1 and LGd with ≥ 30 valid units)', '', md_table(Tl) if len(Tl) else 'None', '']
 if len(Tp):
-    L += [f'### 瞳孔（{int(Tp.n.max())} 只鼠）', '', md_table(Tp), '']
+    L += [f'### Pupil ({int(Tp.n.max())} mice)', '', md_table(Tp), '']
 else:
-    L += ['### 瞳孔', '', '有瞳孔数据、且缺失 < 20% 的 V1 鼠不足以分析，或少于 10 只，所以没有做瞳孔因素。', '']
-L += ['## 5. 时间窗口（早期窗口为 exploratory）', '']
+    L += ['### Pupil', '', 'Too few V1 mice have pupil data with < 20% missing (fewer than 10), so the pupil factor was not analysed.', '']
+L += ['## 5. Time windows (the early window is exploratory)', '']
 if len(W):
-    L += [f'{len(W)} 只鼠。q 的中位数（×1e-3）：早期 0.05–0.25 s 为 {e3(W.early.median())}（shuffle {e3(W.early_sh.median())}）；晚期 0.25–2.0 s 为 {e3(W.late.median())}（shuffle {e3(W.late_sh.median())}）。早期 vs 晚期配对 Wilcoxon p = {pv(wil(W.early - W.late))}；早期 q > 0 的鼠 {int((W.early > 0).sum())}/{len(W)}，晚期 {int((W.late > 0).sum())}/{len(W)}。',
-          '早期窗口只有 200 ms，计数少；D2 校准的是 2 s 窗口、15 次重复的情况，没有校准这么少的计数，所以早期窗口的结果只作探索性参考。', '', '![windows](fig_window_q.png)', '']
+    L += [f'{len(W)} mice. Median q (×1e-3): early 0.05–0.25 s {e3(W.early.median())} (shuffle {e3(W.early_sh.median())}); late 0.25–2.0 s {e3(W.late.median())} (shuffle {e3(W.late_sh.median())}). Early vs late paired Wilcoxon p = {pv(wil(W.early - W.late))}; mice with q > 0: early {int((W.early > 0).sum())}/{len(W)}, late {int((W.late > 0).sum())}/{len(W)}.',
+          'The early window is only 200 ms, so counts are low; D2 calibrated the 2 s window with 15 repeats and did not calibrate counts this low, so the early-window result is exploratory only.', '', '![windows](fig_window_q.png)', '']
 else:
-    L += ['窗口数据未完成。', '']
-L += ['## 6. 因素之间的相关（共线性）', '', '| 因素对 | 中位数 ρ | IQR | n 鼠 |', '|---|---|---|---|']
+    L += ['Window data not complete.', '']
+L += ['## 6. Correlations between factors (collinearity)', '', '| factor pair | median ρ | IQR | n mice |', '|---|---|---|---|']
 for k, (med, a, b, n) in Cq.items():
     L.append(f'| {k} | {med:+.2f} | [{a:+.2f}, {b:+.2f}] | {n} |')
 L += ['', '![corr](fig_factor_corr.png)', '',
-      '## 7. 排名和结论', '', '按 unique Δq 排序（主集合，越负说明独有贡献越大）：', '']
+      '## 7. Ranking and conclusions', '', 'Sorted by unique Δq (main set; more negative = larger unique contribution):', '']
 for i, r in enumerate(T_rank.itertuples(), 1):
-    L.append(f'{i}. {LAB[r.factor]}：unique {e3(r.unique)}（Holm p {pv(r.p_unique_holm)}），total {e3(r.total)}，null {e3(r.null)}')
+    L.append(f'{i}. {LAB[r.factor]}: unique {e3(r.unique)} (Holm p {pv(r.p_unique_holm)}), total {e3(r.total)}, null {e3(r.null)}')
 g_ = Tm.set_index('factor')
-L += ['', '### 解读（推测，需要讨论）', '',
-      f"- **只有“除以 ĝ”会让饱和变弱**（total {e3(g_.loc['gain','total'])}，unique {e3(g_.loc['gain','unique'])}）。其他去除方式（跑速、漂移、瞳孔、LGd，以及用回归去掉 ĝ）都让 q **升高**。",
-      f"- 同一个 ĝ，两种去法方向相反：除法 {e3(g_.loc['gain','total'])}，回归 {e3(g_.loc['gainreg','total'])}。一种解释是：乘性 gain 产生的噪声在条件 c 下是 (g−1)μ_c，其中沿信号方向的一项 ¼ΔΔᵀ 随条件变化。系数固定的回归只能去掉沿平均响应方向的那部分（这部分和信号垂直，原本是“帮忙”的），却留下了沿 Δ 的那部分，所以 q 反而上升；除法把两部分一起去掉，所以 q 下降。这和 Nellie H2 的恒等式 ½(μ_Aμ_Aᵀ+μ_Bμ_Bᵀ) = mmᵀ + ¼ΔΔᵀ 一致。",
-      '- 跑速、瞳孔、LGd 这些“加性”共享波动被去掉后 q 升高，说明它们在 V1 里主要沿与信号垂直的方向、起“帮忙”作用，并不是饱和的来源。',
-      '- 去掉三个主因素后 V1 仍有饱和（第 2 节），说明还有其他来源，这留给 SQ3（沿信号方向的噪声）。']
-L += ['', '## 8. 局限', '',
-      '- ĝ 和跑速高度相关（见第 6 节），两者的 total 效应有大量重叠，主要应看 unique。',
-      '- gain 的除法版本改变了信号尺度；q 与尺度无关，但 σ²∥ 不是，所以 gain 的 Δσ²∥ 要谨慎解读。',
-      '- 回归去除只去掉线性（以及平方项）关系；交叉验证防止过拟合，但也让去除得不完全，结果偏保守。',
-      '- q 的绝对值受加入顺序影响较大（约 ±1e-3），所以只解读配对的 Δq。',
-      '- LGd 只有 13 只鼠；早期窗口没有经过校准。']
+L += ['', '### Interpretation (speculative, to be discussed)', '',
+      f"- **Only “dividing by ĝ” weakens saturation** (total {e3(g_.loc['gain','total'])}, unique {e3(g_.loc['gain','unique'])}). Every other removal (speed, drift, pupil, LGd, and removing ĝ by regression) **raises** q.",
+      f"- The same ĝ, removed in two ways, moves q in opposite directions: division {e3(g_.loc['gain','total'])}, regression {e3(g_.loc['gainreg','total'])}. One explanation: the noise produced by a multiplicative gain in condition c is (g−1)μ_c, and its along-signal term ¼ΔΔᵀ varies with the condition. A regression with fixed coefficients can only remove the part along the mean-response direction (which is orthogonal to the signal and was originally “helping”) and leaves the part along Δ, so q rises instead; division removes both parts together, so q falls. This agrees with Nellie's H2 identity ½(μ_Aμ_Aᵀ+μ_Bμ_Bᵀ) = mmᵀ + ¼ΔΔᵀ.",
+      '- Removing the “additive” shared fluctuations (speed, pupil, LGd) raises q, which shows that in V1 they lie mainly along directions orthogonal to the signal and “help”; they are not the source of saturation.',
+      '- V1 is still saturated after the three main factors are removed (Section 2), so there are other sources; this is left to SQ3 (noise along the signal direction).']
+L += ['', '## 8. Limitations', '',
+      '- ĝ and speed are highly correlated (see Section 6), so their total effects overlap heavily; read mainly the unique effects.',
+      '- The division version of gain changes the signal scale; q is scale-invariant but σ²∥ is not, so interpret the gain Δσ²∥ with caution.',
+      '- Regression removal only removes linear (and squared-term) relations; cross-validation prevents overfitting but also makes the removal incomplete, so the results are conservative.',
+      '- The absolute value of q depends strongly on the addition order (about ±1e-3), so only the paired Δq is interpreted.',
+      '- LGd has only 13 mice; the early window has not been calibrated.']
 open(f'{OUT}/REPORT.md', 'w').write('\n'.join(L) + '\n')
 print(Tm[['factor', 'n', 'total', 'p_total0_holm', 'null', 'p_vs_null_holm', 'unique', 'p_unique_holm', 'sig_total']].to_string())
 if len(Tl): print(Tl[['factor', 'n', 'total', 'null', 'p_vs_null_holm', 'unique', 'p_unique_holm']].to_string())

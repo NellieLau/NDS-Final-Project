@@ -1,44 +1,44 @@
-# 机制图：为什么"回归 ĝ"和"除以 ĝ"让饱和朝相反方向变（30 只 V1 鼠，Plan C 流程）
+# Mechanism figure: why "regress ĝ" and "divide by ĝ" move saturation in opposite directions (30 V1 mice, Plan C pipeline)
 
-代码：`src/mech/fan.py`（每只鼠）、`src/mech/fan_summary.py`（汇总 + `fig_fan.png`）。q / 截距 / 斜率来自 Plan C（`results/exp_factors/fac_*_main.json`）；按刺激相减的 q 来自 Nellie（`results/prof/sub_real_per_mouse.csv`, `q_sub10`）。
+Code: `src/mech/fan.py` (per mouse), `src/mech/fan_summary.py` (summary + `fig_fan.png`). q / intercept / slope come from Plan C (`results/exp_factors/fac_*_main.json`); the q after stimulus-dependent subtraction comes from Nellie (`results/prof/sub_real_per_mouse.csv`, `q_sub10`).
 
-**做法**：对每个相邻方向对 (A, B) × 每个 TF，用另一半试次的均值定义
-- 均值轴 m̂ = (μ_A + μ_B)/2 的方向（大噪声方向，≈ e₁ ≈ β）
-- 信号轴 ŝ = Δμ = μ_B − μ_A 去掉 m̂ 分量后的方向
+**Method**: for each adjacent direction pair (A, B) × each TF, the means of the other half of the trials define
+- the mean axis m̂ = direction of (μ_A + μ_B)/2 (the large-noise direction, ≈ e₁ ≈ β)
+- the signal axis ŝ = direction of Δμ = μ_B − μ_A after removing its m̂ component
 
-乘法 gain 下，ĝ 高时 A 沿 ŝ 往 −1 外移、B 往 +1 外移（"扇形"，fan = 1 表示完全乘法）。回归对 A、B 减同一个向量 βĝ，扇形按构造不变；除法和按刺激相减才能去掉它。
+Under a multiplicative gain, when ĝ is high A moves outward along ŝ towards −1 and B towards +1 (a "fan"; fan = 1 means fully multiplicative). Regression subtracts the same vector βĝ from A and B, so by construction the fan is unchanged; only division and stimulus-dependent subtraction can remove it.
 
-| 指标（中位数，30 只） | 原始 | 回归 ĝ | 除以 ĝ | 按刺激相减 |
+| measure (median, 30 mice) | raw | regress ĝ | divide by ĝ | stimulus-dependent subtraction |
 |---|---|---|---|---|
-| 均值轴上随 ĝ 的拉伸（1 = 像均值一样被拉） | 0.86 | 0.10（29/30 降） | −0.21（30/30） | 0.01（30/30） |
-| 信号轴上的扇形 fan | 0.90 | 0.91（不变，11/30 降，p = 0.07） | −0.04（30/30） | −0.10（30/30） |
-| 截距 1/I∞（×10⁻³） | 0.98 | 1.17（30/30 升） | 0.38（26/30 降） | — |
-| 斜率 1/c | 0.363 | 0.349（30/30 降） | 0.318（29/30 降） | — |
-| q（×10⁻³） | 2.52 | 3.62（30/30 升） | 1.41（27/30 降） | 1.18（26/30 降） |
+| stretch with ĝ along the mean axis (1 = stretched like the mean) | 0.86 | 0.10 (29/30 down) | −0.21 (30/30) | 0.01 (30/30) |
+| fan on the signal axis | 0.90 | 0.91 (unchanged, 11/30 down, p = 0.07) | −0.04 (30/30) | −0.10 (30/30) |
+| intercept 1/I∞ (×10⁻³) | 0.98 | 1.17 (30/30 up) | 0.38 (26/30 down) | — |
+| slope 1/c | 0.363 | 0.349 (30/30 down) | 0.318 (29/30 down) | — |
+| q (×10⁻³) | 2.52 | 3.62 (30/30 up) | 1.41 (27/30 down) | 1.18 (26/30 down) |
 
-**解读**：回归只去掉均值轴上"大但不沿信号"的拉伸，大 N 时解码器本来就能绕开它，所以只抬高小 N 的信息（斜率降），截距反而升 → q 升。除法去掉了信号轴上的扇形，大 N 信息上升（截距降）→ q 降。扇形只占信号轴试次方差的约 14%（中位数），方差小但正好沿信号方向 —— 这就是 SQ1 c 图"最大噪声不沿信号"与"去 gain 能减弱饱和"并不矛盾的原因。
+**Interpretation**: regression removes only the "large but not along the signal" stretch on the mean axis, which a decoder can already avoid at large N, so it raises information only at small N (slope down) while the intercept goes up → q up. Division removes the fan on the signal axis, so information at large N rises (intercept down) → q down. The fan accounts for only about 14% (median) of the trial variance on the signal axis: the variance is small but lies exactly along the signal direction. This is why "the largest noise is not along the signal" (SQ1 panel c) and "removing the gain weakens saturation" do not contradict each other.
 
-**探索性（同一批试次，q 噪声大）**：原始 fan 与除法后 Δq 的 Spearman ρ = −0.34（p = 0.07），与按刺激相减后 Δq ρ = −0.38（p = 0.04）；fan 方差占比与除法 Δq ρ = −0.36（p = 0.049）。需要按老师建议用分开的试次重做。
+**Exploratory (same trials, noisy q)**: Spearman ρ between the raw fan and Δq after division = −0.34 (p = 0.07), and with Δq after stimulus-dependent subtraction ρ = −0.38 (p = 0.04); between the fan's share of the variance and the division Δq ρ = −0.36 (p = 0.049). To be redone with separate trials, as the professor suggested.
 
-**注意**：扇形的大小 ∝ |Δμ|，即随刺激步长（45°）变大；结论针对 45° 的分辨。
+**Note**: the size of the fan ∝ |Δμ|, i.e. it grows with the stimulus step (45°); the conclusions apply to 45° discrimination.
 
-## 三种去 gain 方法的完整对比（`src/mech/three_methods.py` → `fig_three_methods.png`, `three_methods_summary.json`）
+## Full comparison of the three gain-removal methods (`src/mech/three_methods.py` → `fig_three_methods.png`, `three_methods_summary.json`)
 
-输入全部是 Nellie 的逐鼠结果（Plan C 流程；模拟 = K 的 E1 生成模型，30 只模板鼠 × 20 次，高斯私有噪声），按刺激相减为 10 折交叉拟合版本。
+All inputs are Nellie's per-mouse results (Plan C pipeline; simulation = K's E1 generative model, 30 template mice × 20 repeats, Gaussian private noise); stimulus-dependent subtraction is the 10-fold cross-fitted version.
 
-**模拟（老师的设计，已知无 gain 真值）**
+**Simulation (the professor's design, known no-gain ground truth)**
 
-| | 真值 | 不校正 | 回归 ĝ | 除以 ĝ | 按刺激相减 |
+| | truth | uncorrected | regress ĝ | divide by ĝ | stimulus-dependent subtraction |
 |---|---|---|---|---|---|
-| q（真实 g / 带噪 ĝ） | 1.30 | 4.29 | 6.13 / 6.02 | 0.87 / 1.26 | **1.31 / 1.68** |
-| I(n)/I_truth，n = 35（真实 g / 带噪 ĝ） | 1 | 0.69 | 0.71 / 0.70 | 0.86 / 0.84 | **1.00 / 0.97** |
-| 用在没有 gain 的数据上，q − 真值 | — | — | −0.02 | **+4.30** | −0.00 |
+| q (true g / noisy ĝ) | 1.30 | 4.29 | 6.13 / 6.02 | 0.87 / 1.26 | **1.31 / 1.68** |
+| I(n)/I_truth, n = 35 (true g / noisy ĝ) | 1 | 0.69 | 0.71 / 0.70 | 0.86 / 0.84 | **1.00 / 0.97** |
+| applied to data without gain, q − truth | — | — | −0.02 | **+4.30** | −0.00 |
 
-**真实 V1，30 只鼠**
+**Real V1, 30 mice**
 
-| | 原始 | 回归 ĝ | 除以 ĝ | 按刺激相减 |
+| | raw | regress ĝ | divide by ĝ | stimulus-dependent subtraction |
 |---|---|---|---|---|
-| q 中位数（×10⁻³） | 2.52 | 3.62（0/30 降） | 1.41（27/30 降，p = 1×10⁻⁴） | **1.18（26/30 降，p = 3×10⁻⁷）** |
-| 校正后 q 仍 > 0 | 23/30 | 26/30 | 20/30 | 20/30 |
-| 全部神经元时的信息 / 原始 | 1 | 1.00 | 1.32（29/30 升） | **1.43（30/30 升）** |
-| 信号轴上的扇形 | 0.90 | 0.91 | −0.04 | −0.10 |
+| median q (×10⁻³) | 2.52 | 3.62 (0/30 down) | 1.41 (27/30 down, p = 1×10⁻⁴) | **1.18 (26/30 down, p = 3×10⁻⁷)** |
+| q still > 0 after correction | 23/30 | 26/30 | 20/30 | 20/30 |
+| information with all neurons / raw | 1 | 1.00 | 1.32 (29/30 up) | **1.43 (30/30 up)** |
+| fan on the signal axis | 0.90 | 0.91 | −0.04 | −0.10 |
